@@ -1,0 +1,217 @@
+@page "/pedido"
+@using Practica.Blazor.Services
+@inject IPedidoService PedidoService
+@inject NavigationManager NavManager
+@using Practica.Blazor.Services.PedidoService
+@using Practica.Blazor.ViewModels.PedidoViewModels
+@using Practica.Entidades.Enums
+
+<div class="page-container">
+
+    <div class="section-header">
+        <h1 style="margin-bottom:0; flex-shrink:0;">Pedidos</h1>
+
+        @* buscador en tiempo real con lupa integrada *@
+        <div class="search-box">
+            <i class="bi bi-search search-box-icon"></i>
+            <input class="search-box-input"
+                   placeholder="Buscar por cliente..."
+                   value="@BusquedaTexto"
+                   @oninput="OnBusquedaInput" />
+            @* @oninput filtra en cada tecla sin necesitar botón *@
+            @if (!string.IsNullOrEmpty(BusquedaTexto))
+            {
+                <button class="search-box-clear" @onclick="LimpiarBusqueda" title="Limpiar">
+                    <i class="bi bi-x"></i>
+                </button>
+            }
+        </div>
+
+        <button class="btn btn-crear" @onclick="IrACrearPedido">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo pedido
+        </button>
+    </div>
+
+    @* filtros de estado — permiten ver solo los pedidos de un estado en particular *@
+    <div class="filtros-estado">
+        <button class="filtro-btn @(filtroActivo == null ? "activo" : "")"
+                @onclick="() => AplicarFiltro(null)">
+            Todos
+            <span class="filtro-count">@pedidosBackup.Count</span>
+        </button>
+        <button class="filtro-btn @(filtroActivo == EstadoPedido.Pendiente ? "activo" : "")"
+                @onclick="() => AplicarFiltro(EstadoPedido.Pendiente)">
+            Pendientes
+            <span class="filtro-count">@pedidosBackup.Count(p => p.Estado == EstadoPedido.Pendiente)</span>
+        </button>
+        <button class="filtro-btn @(filtroActivo == EstadoPedido.Entregado ? "activo" : "")"
+                @onclick="() => AplicarFiltro(EstadoPedido.Entregado)">
+            Entregados
+            <span class="filtro-count">@pedidosBackup.Count(p => p.Estado == EstadoPedido.Entregado)</span>
+        </button>
+        <button class="filtro-btn @(filtroActivo == EstadoPedido.Cancelado ? "activo" : "")"
+                @onclick="() => AplicarFiltro(EstadoPedido.Cancelado)">
+            Cancelados
+            <span class="filtro-count">@pedidosBackup.Count(p => p.Estado == EstadoPedido.Cancelado)</span>
+        </button>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert-error-loza mb-3">
+            <strong>Error al cargar pedidos:</strong> @errorMessage
+        </div>
+    }
+    else if (isLoading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" style="color: var(--loza-naranja);" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando pedidos...</p>
+        </div>
+    }
+    else if (pedidos == null || pedidos.Count == 0)
+    {
+        <div style="text-align:center; padding:48px; color: var(--loza-muted);">
+            <i class="bi bi-clipboard-x" style="font-size:2.5rem; display:block; margin-bottom:12px;"></i>
+            <p>No se encontraron pedidos.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table-modern">
+            <thead>
+                @* cabecera *@
+                <tr>
+                    <th>NOMBRE CLIENTE</th>
+                    <th>FECHA PEDIDO</th>
+                    <th>ESTADO</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pedido in pedidos) @*recorre la lista de pedidos*@
+                {
+                    <tr>
+                        <td>@pedido.NombreCliente.ToUpper()</td>
+                        <td>@pedido.FechaPedido.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @* badge con color según el estado del pedido *@
+                            <span class="badge-estado @ObtenerClaseBadge(pedido.Estado)">
+                                @pedido.Estado.ToString().ToUpper()
+                            </span>
+                        </td>
+                        <td>
+                            @* solo se permite ver el detalle — los pedidos no se eliminan por auditoria *@
+                            <button class="btn btn-ver btn-sm"
+                                    @onclick="() => IrAVerDetalle(pedido.IdPedido)" type="button"
+                                    title="Ver detalle">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @* modal de eliminacion removido: los pedidos no se eliminan por auditoria,
+           para cancelar un pedido usar el botón Ver y cambiar el estado desde el detalle *@
+    }
+
+</div>
+
+@code {
+
+    // Copia completa para restaurar al limpiar filtros o búsqueda
+    private List<PedidoRespuestaViewModel> pedidosBackup = new();
+
+    // Texto de búsqueda
+    private string BusquedaTexto = "";
+
+    // filtro activo: null = Todos, o el estado seleccionado
+    private EstadoPedido? filtroActivo = null;
+
+    private List<PedidoRespuestaViewModel>? pedidos; //lista para almacenar los pedidos obtenidos
+
+    private bool isLoading = true; //indica si los datos se están cargando
+    private string? errorMessage; //mensaje de error en caso de fallo
+    // eliminacion de pedidos deshabilitada por auditoria — usar Cancelar desde el detalle
+
+    // devuelve la clase CSS del badge según el estado del pedido
+    private string ObtenerClaseBadge(EstadoPedido estado)
+    {
+        return estado switch
+        {
+            EstadoPedido.Pendiente => "badge-pendiente",
+            EstadoPedido.Entregado => "badge-entregado",
+            _ => "badge-cancelado"
+        };
+    }
+
+    protected override async Task OnInitializedAsync() //método que se ejecuta al inicializar el componente carga los pedidos
+    {
+        try
+        {
+            pedidos = await PedidoService.ObtenerTodosAsync(); // ejecuta el método del servicio, await porque es asíncrono ya que espera la resp de la api
+            pedidosBackup = pedidos.ToList();
+        }
+        catch (Exception ex) //manejo de errores
+        {
+            errorMessage = ex.Message; // Guarda el mensaje de la excepción para que el HTML lo muestre
+        }
+        finally
+        {
+            isLoading = false; //indica que la operacion de carga termino para q html muestre los pedidos o el error
+        }
+    }
+
+    // aplica el filtro de estado y respeta la búsqueda activa
+    private void AplicarFiltro(EstadoPedido? estado)
+    {
+        filtroActivo = estado;
+        AplicarFiltros();
+    }
+
+    // se ejecuta en cada tecla — filtra la lista sin necesitar botón
+    private void OnBusquedaInput(ChangeEventArgs e)
+    {
+        BusquedaTexto = e.Value?.ToString() ?? "";
+        AplicarFiltros();
+    }
+
+    // combina el filtro de estado y el texto de búsqueda
+    private void AplicarFiltros()
+    {
+        var resultado = pedidosBackup.AsEnumerable();
+
+        // primero filtra por estado si hay uno seleccionado
+        if (filtroActivo != null)
+            resultado = resultado.Where(p => p.Estado == filtroActivo);
+
+        // luego filtra por texto si hay algo escrito
+        if (!string.IsNullOrWhiteSpace(BusquedaTexto))
+            resultado = resultado.Where(p =>
+                p.NombreCliente?.Contains(BusquedaTexto, StringComparison.OrdinalIgnoreCase) ?? false);
+
+        pedidos = resultado.ToList();
+    }
+
+    private void LimpiarBusqueda()
+    {
+        BusquedaTexto = "";
+        AplicarFiltros();
+    }
+
+    void IrACrearPedido()
+    {
+        NavManager.NavigateTo("/crear/pedido");
+    }
+
+    void IrAVerDetalle(int idPedido)
+    {
+        NavManager.NavigateTo($"/pedido/detalle/{idPedido}");
+    }
+
+
+}

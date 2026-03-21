@@ -1,0 +1,35 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using PracticaReglasDeNegocio.Interfaces.Repositorios;
+using PracticaRepositorio.Contexto;
+using PracticaRepositorio.Repositorios.ClienteRepositorio;
+using PracticaRepositorio.Repositorios.PedidoRepositorio;
+using PracticaRepositorio.Repositorios.TipoProductoRepositorio;
+
+namespace PracticaRepositorio
+{
+    public static class ContenedorDeDependencias
+    {
+        public static IServiceCollection AddServicesRepositorios(this IServiceCollection services,
+            IConfiguration configuration, string connectionStringName)
+        // Este método extiende IServiceCollection para registrar los servicios y repositorios de la aplicación.
+        {
+            services.AddDbContext<PracticaContexto>(options =>
+                options.UseMySql(configuration.GetConnectionString(connectionStringName),
+                ServerVersion.AutoDetect(configuration.GetConnectionString(connectionStringName))
+                ));// Registra el contexto de la base de datos PracticaContexto con MySQL usando la cadena de conexión especificada.
+
+            services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
+            services.AddScoped<ITipoProductoRepositorio, TipoProductoRepositorio>();
+            services.AddScoped<IPedidoRepositorio, PedidoRepositorio>();
+
+            return services;
+
+        }
+    }
+
+
+}
+//el contenedor de dependencias es una clase estática que contiene un método para registrar servicios y repositorios
+//en el contenedor de inyección de dependencias de ASP.NET Core.

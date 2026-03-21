@@ -1,0 +1,1039 @@
+:root {
+    --loza-oscuro: #5C1A1A;
+    --loza-medio: #8B2A2A;
+    --loza-naranja: #E8920A;
+    --loza-naranja-h: #C97A08;
+    --loza-crema: #FDF6EC;
+    --loza-crema-b: #F7EDD8;
+    --loza-borde: #E0C898;
+    --loza-texto: #3A2010;
+    --loza-muted: #9A6A3A;
+    /* estado badges */
+    --badge-pend-bg: #FEF3E2;
+    --badge-pend-txt: #854F0B;
+    --badge-pend-brd: #F0C070;
+    --badge-entr-bg: #EAF3DE;
+    --badge-entr-txt: #3B6D11;
+    --badge-entr-brd: #97C459;
+    --badge-canc-bg: #FCEBEB;
+    --badge-canc-txt: #A32D2D;
+    --badge-canc-brd: #F09595;
+    /* legado Bootstrap */
+    --black-cherry: #65000B;
+    --orange: #E8920A;
+}
+
+/* html y body con height 100% es necesario para que el sidebar estire hasta abajo */
+html, body {
+    height: 100%;
+    margin: 0;
+    background-color: var(--loza-crema);
+}
+
+h1:focus {
+    outline: none;
+}
+
+h1 {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--loza-oscuro);
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+}
+
+h3 {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--loza-oscuro);
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+a, .btn-link {
+    color: var(--loza-naranja);
+}
+
+/* ============================= */
+/*  LAYOUT PRINCIPAL             */
+/* ============================= */
+
+/* contenedor raíz: sidebar + main */
+.page {
+    display: flex;
+    height: 100%;
+}
+
+/* sidebar fijo al hacer scroll */
+.sidebar {
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* main ocupa el resto */
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--loza-crema);
+    min-height: 100%;
+}
+
+/* article donde se renderiza @Body */
+.content {
+    flex: 1;
+}
+
+/* ============================= */
+/*  BOTONES GENERALES            */
+/* ============================= */
+
+.btn:focus, .btn:active:focus,
+.form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.15rem rgba(232, 146, 10, 0.35);
+}
+
+.btn-buscar {
+    background-color: var(--loza-oscuro);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+}
+
+    .btn-buscar:hover {
+        background-color: var(--loza-medio);
+        color: #fff;
+    }
+
+.btn-mostrar-todos {
+    background-color: #fff;
+    color: var(--loza-oscuro);
+    border: 1px solid var(--loza-borde);
+    border-radius: 8px;
+}
+
+    .btn-mostrar-todos:hover {
+        background-color: var(--loza-crema-b);
+        color: var(--loza-oscuro);
+    }
+
+.btn-crear, .btn-guardar {
+    background-color: var(--loza-naranja);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+}
+
+    .btn-crear:hover, .btn-guardar:hover {
+        background-color: var(--loza-naranja-h);
+        color: #fff;
+    }
+
+.btn-cancelar {
+    background-color: #fff;
+    color: var(--loza-oscuro);
+    border: 1px solid var(--loza-borde);
+    border-radius: 8px;
+    padding: 8px 18px;
+}
+
+    .btn-cancelar:hover {
+        background-color: var(--loza-crema-b);
+        color: var(--loza-oscuro);
+    }
+
+.btn-editar {
+    background-color: var(--loza-naranja);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+}
+
+    .btn-editar:hover {
+        background-color: var(--loza-naranja-h);
+        color: #fff;
+    }
+
+.btn-ver {
+    background-color: var(--badge-pend-bg);
+    color: var(--loza-naranja);
+    border: 1px solid var(--badge-pend-brd);
+    border-radius: 6px;
+}
+
+    .btn-ver:hover {
+        background-color: #FDE8C0;
+        color: var(--loza-naranja-h);
+    }
+
+/* botón volver — marrón oscuro con texto crema */
+.btn-volver {
+    background: var(--loza-oscuro);
+    border: 1px solid var(--loza-oscuro);
+    border-radius: 8px;
+    color: #F5DEB3;
+    padding: 7px 16px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: background 0.15s;
+}
+
+    .btn-volver:hover {
+        background: var(--loza-medio);
+        border-color: var(--loza-medio);
+    }
+
+/* ============================= */
+/*  TABLA MODERNA (marca)        */
+/* ============================= */
+
+.table-modern {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--loza-borde);
+}
+
+    .table-modern thead tr {
+        background-color: var(--loza-oscuro);
+    }
+
+    .table-modern th {
+        color: #F5DEB3;
+        font-weight: 600;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 12px 16px;
+        text-align: left;
+        border: none;
+    }
+
+    .table-modern td {
+        background-color: #fff;
+        padding: 12px 16px;
+        color: var(--loza-texto);
+        border-bottom: 1px solid var(--loza-crema-b);
+        font-size: 0.92rem;
+        vertical-align: middle;
+    }
+
+    .table-modern tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .table-modern tbody tr:hover td {
+        background-color: #FEF9F0;
+        transition: background-color 0.15s;
+    }
+
+    .table-modern .btn {
+        margin: 0 2px;
+    }
+
+/* ============================= */
+/*  BADGES DE ESTADO             */
+/* ============================= */
+
+.badge-estado {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    border: 1px solid;
+}
+
+.badge-pendiente {
+    background: var(--badge-pend-bg);
+    color: var(--badge-pend-txt);
+    border-color: var(--badge-pend-brd);
+}
+
+.badge-entregado {
+    background: var(--badge-entr-bg);
+    color: var(--badge-entr-txt);
+    border-color: var(--badge-entr-brd);
+}
+
+.badge-cancelado, .badge-rechazado {
+    background: var(--badge-canc-bg);
+    color: var(--badge-canc-txt);
+    border-color: var(--badge-canc-brd);
+}
+
+.badge-enproceso {
+    background: #EEF2FF;
+    color: #3730A3;
+    border-color: #A5B4FC;
+}
+
+/* badge grande con punto de color — usado en el detalle del pedido */
+.badge-estado-grande {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: 1px solid;
+}
+
+    .badge-estado-grande.badge-pendiente {
+        background: var(--badge-pend-bg);
+        color: var(--badge-pend-txt);
+        border-color: var(--badge-pend-brd);
+    }
+
+    .badge-estado-grande.badge-entregado {
+        background: var(--badge-entr-bg);
+        color: var(--badge-entr-txt);
+        border-color: var(--badge-entr-brd);
+    }
+
+    .badge-estado-grande.badge-cancelado {
+        background: var(--badge-canc-bg);
+        color: var(--badge-canc-txt);
+        border-color: var(--badge-canc-brd);
+    }
+
+/* punto de color dentro del badge grande */
+.badge-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+}
+
+/* ============================= */
+/*  FORMULARIO                   */
+/* ============================= */
+
+.form-container {
+    max-width: 520px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1px solid var(--loza-borde);
+    box-shadow: 0 4px 20px rgba(92, 26, 26, 0.08);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--loza-oscuro);
+    margin-bottom: 4px;
+}
+
+.form-input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--loza-borde);
+    margin-top: 2px;
+    margin-bottom: 4px;
+    font-size: 0.95rem;
+    background: #fff;
+    color: var(--loza-texto);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .form-input:focus {
+        outline: none;
+        border-color: var(--loza-naranja);
+        box-shadow: 0 0 0 3px rgba(232, 146, 10, 0.15);
+    }
+
+.validation-message {
+    color: #A32D2D !important;
+    font-size: 0.82rem;
+    display: block !important;
+    margin-top: 2px;
+}
+
+/* ============================= */
+/*  TABLA DETALLES PEDIDO        */
+/* ============================= */
+
+.table-detalles {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-top: 8px;
+}
+
+    .table-detalles thead tr {
+        background: var(--loza-crema-b);
+    }
+
+    .table-detalles th {
+        padding: 8px 12px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--loza-oscuro);
+        border-bottom: 2px solid var(--loza-borde);
+    }
+
+    .table-detalles td {
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--loza-crema-b);
+        color: var(--loza-texto);
+        vertical-align: middle;
+    }
+
+/* ============================= */
+/*  PÁGINA CONTENEDOR            */
+/* ============================= */
+
+.page-container {
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 16px 24px;
+}
+
+/* cabecera: título + buscador + botón */
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.search-input {
+    width: 300px;
+    max-width: 100%;
+}
+
+/* ============================= */
+/*  BUSCADOR CON LUPA            */
+/* ============================= */
+
+.search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1;
+    max-width: 340px;
+}
+/* ícono lupa dentro del input a la izquierda */
+.search-box-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--loza-muted);
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+/* padding a ambos lados para no tapar los íconos */
+.search-box-input {
+    width: 100%;
+    padding: 9px 36px 9px 36px;
+    border-radius: 8px;
+    border: 1px solid var(--loza-borde);
+    background: #fff;
+    color: var(--loza-texto);
+    font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+    .search-box-input:focus {
+        outline: none;
+        border-color: var(--loza-naranja);
+        box-shadow: 0 0 0 3px rgba(232, 146, 10, 0.12);
+    }
+/* botón X para limpiar, aparece solo cuando hay texto */
+.search-box-clear {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    color: var(--loza-muted);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 2px 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+}
+
+    .search-box-clear:hover {
+        color: var(--loza-oscuro);
+        background: var(--loza-crema-b);
+    }
+
+/* ============================= */
+/*  FILTROS DE ESTADO (Pedidos)  */
+/* ============================= */
+
+.filtros-estado {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.filtro-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--loza-borde);
+    background: #fff;
+    color: var(--loza-muted);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+    .filtro-btn:hover {
+        border-color: var(--loza-naranja);
+        color: var(--loza-naranja);
+    }
+
+    .filtro-btn.activo {
+        background: var(--loza-oscuro);
+        border-color: var(--loza-oscuro);
+        color: #F5DEB3;
+    }
+/* contador de pedidos dentro del filtro */
+.filtro-count {
+    background: rgba(0, 0, 0, 0.08);
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.filtro-btn.activo .filtro-count {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+/* ============================= */
+/*  CARD DE DETALLE (genérica)   */
+/* ============================= */
+
+.card-detalle {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid var(--loza-borde);
+    margin-bottom: 16px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(92, 26, 26, 0.06);
+}
+
+.card-detalle-header {
+    padding: 12px 18px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .card-detalle-header.cliente {
+        background: var(--loza-oscuro);
+        color: #F5DEB3;
+    }
+
+    .card-detalle-header.productos {
+        background: #3B6D11;
+        color: #EAF3DE;
+    }
+
+.card-detalle-body {
+    padding: 16px 18px;
+}
+
+    .card-detalle-body p {
+        margin: 0 0 6px;
+        font-size: 0.9rem;
+        color: var(--loza-texto);
+    }
+
+    .card-detalle-body strong {
+        color: var(--loza-oscuro);
+    }
+
+/* ============================= */
+/*  DETALLE PEDIDO               */
+/* ============================= */
+
+/* encabezado: título a la izquierda, botón a la derecha */
+.detalle-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+/* etiqueta "DETALLE" con borde naranja a la izquierda */
+.detalle-seccion-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--loza-naranja);
+    letter-spacing: 0.1em;
+    margin-bottom: 2px;
+    border-left: 3px solid var(--loza-naranja);
+    padding-left: 8px;
+}
+
+/* título con número protagonista */
+.detalle-titulo {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--loza-oscuro);
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* número #N resaltado en naranja */
+.detalle-numero {
+    color: var(--loza-naranja);
+}
+
+/* fecha y hora debajo del título */
+.detalle-fecha-registro {
+    font-size: 0.82rem;
+    color: var(--loza-muted);
+    margin-top: 2px;
+}
+
+/* fila de tarjetas: cliente (2 cols) + estado (1 col) */
+.detalle-info-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+/* cada tarjeta con sombra para que sobresalga del fondo */
+.detalle-info-card {
+    background: #fff;
+    border: 1px solid var(--loza-borde);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 12px rgba(92, 26, 26, 0.07);
+}
+
+/* etiqueta pequeña en mayúsculas dentro de la tarjeta */
+.detalle-info-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--loza-muted);
+    margin-bottom: 0;
+    text-transform: uppercase;
+}
+
+/* nombre grande del cliente */
+.detalle-info-nombre {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--loza-oscuro);
+    margin: 4px 0 10px;
+}
+
+/* fila de campos (teléfono, dirección) dentro de la tarjeta cliente */
+.detalle-cliente-campos {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+}
+
+/* etiqueta de campo */
+.detalle-campo-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--loza-muted);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+/* valor del campo */
+.detalle-campo-valor {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--loza-texto);
+}
+
+/* tarjeta de estado */
+.detalle-estado-card {
+    display: flex;
+    flex-direction: column;
+}
+
+/* mensaje cuando el pedido ya fue entregado */
+.detalle-estado-final {
+    font-size: 0.78rem;
+    color: var(--loza-muted);
+    margin-top: 10px;
+    font-style: italic;
+}
+
+/* tarjeta contenedora de la tabla de productos */
+.detalle-productos-card {
+    background: #fff;
+    border: 1px solid var(--loza-borde);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(92, 26, 26, 0.07);
+}
+
+/* título de la sección productos */
+.detalle-productos-titulo {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--loza-texto);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--loza-crema-b);
+    margin: 0;
+    background: var(--loza-crema-b);
+}
+
+/* ============================= */
+/*  PANTALLA BIENVENIDA (Index)  */
+/* ============================= */
+
+.welcome-content {
+    min-height: 100%;
+    width: 100%;
+    background-color: var(--loza-crema);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    box-sizing: border-box;
+}
+
+.info-box {
+    background-color: #ffffff;
+    border-left: 5px solid var(--loza-naranja);
+    padding: 14px 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+    max-width: 600px;
+    border: 1px solid var(--loza-borde);
+}
+
+    .info-box p {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--loza-oscuro);
+    }
+
+.index-logo {
+    width: 380px; /* agrandado para mejor presencia visual */
+    max-width: 70%;
+    margin-bottom: 2rem;
+}
+
+.welcome-content h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--loza-oscuro); /* marrón oscuro para armonizar con el logo */
+    margin-bottom: 1rem;
+    max-width: 560px;
+    text-align: center;
+    line-height: 1.4;
+}
+
+/* Sidebar: estilos en NavMenu.razor.css */
+
+/* ============================= */
+/*  MODAL ESTILO LOZA            */
+/* ============================= */
+
+/* fondo oscuro con blur */
+.modal-loza-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+}
+
+.modal-loza {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 8px 40px rgba(92, 26, 26, 0.2);
+}
+
+/* header marrón oscuro */
+.modal-loza-header {
+    background: var(--loza-oscuro);
+    border-radius: 16px 16px 0 0;
+    padding: 18px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.modal-loza-title {
+    color: #F5DEB3;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 2px;
+}
+
+.modal-loza-subtitle {
+    color: rgba(245, 222, 179, 0.6);
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+/* botón X cerrar */
+.modal-loza-close {
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    border-radius: 8px;
+    color: #F5DEB3;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+    .modal-loza-close:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+
+.modal-loza-body {
+    padding: 20px 24px;
+}
+
+/* grilla de dos columnas para los campos */
+.modal-loza-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 16px;
+}
+
+/* footer con botones */
+.modal-loza-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--loza-borde);
+}
+
+/* ============================= */
+/*  MODAL BOOTSTRAP (eliminar)   */
+/* ============================= */
+
+.modal-header {
+    border-bottom: 1px solid var(--loza-borde);
+}
+
+.modal-footer {
+    border-top: 1px solid var(--loza-borde);
+}
+
+.modal-title {
+    color: var(--loza-oscuro);
+    font-weight: 700;
+}
+
+/* ============================= */
+/*  ALERTAS                      */
+/* ============================= */
+
+.alert-success-loza {
+    background: var(--badge-entr-bg);
+    border: 1px solid var(--badge-entr-brd);
+    color: var(--badge-entr-txt);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+}
+
+.alert-error-loza {
+    background: var(--badge-canc-bg);
+    border: 1px solid var(--badge-canc-brd);
+    color: var(--badge-canc-txt);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+}
+
+/* ============================= */
+/*  BLAZOR INTERNOS              */
+/* ============================= */
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #3B6D11;
+}
+
+.invalid {
+    outline: 1px solid #A32D2D;
+}
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    left: 0;
+    box-shadow: 0 -1px 2px rgba(0,0,0,.2);
+    display: none;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: .75rem;
+        top: .5rem;
+    }
+
+.loading-progress {
+    position: relative;
+    display: block;
+    width: 8rem;
+    height: 8rem;
+    margin: 20vh auto 1rem auto;
+}
+
+    .loading-progress circle {
+        fill: none;
+        stroke: #e0e0e0;
+        stroke-width: 0.6rem;
+        transform-origin: 50% 50%;
+        transform: rotate(-90deg);
+    }
+
+        .loading-progress circle:last-child {
+            stroke: var(--loza-naranja);
+            stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+            transition: stroke-dasharray 0.05s ease-in-out;
+        }
+
+.loading-progress-text {
+    position: absolute;
+    text-align: center;
+    font-weight: bold;
+    inset: calc(20vh + 3.25rem) 0 auto 0.2rem;
+}
+
+    .loading-progress-text:after {
+        content: var(--blazor-load-percentage-text, "Loading");
+    }
+
+/* ============================= */
+/*  RESPONSIVE                   */
+/* ============================= */
+
+@media (max-width: 700px) {
+    .detalle-info-row {
+        grid-template-columns: 1fr;
+    }
+
+    .detalle-encabezado {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .detalle-titulo {
+        font-size: 1.5rem;
+    }
+
+    .modal-loza-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================= */
+/*  INDEX - TARJETAS ACCESO      */
+/* ============================= */
+
+/* fila de tarjetas de acceso rápido debajo del info-box */
+.index-cards {
+    display: flex;
+    gap: 16px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* cada tarjeta de acceso rápido */
+.index-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid var(--loza-borde);
+    border-radius: 14px;
+    padding: 20px 28px;
+    text-decoration: none;
+    color: var(--loza-oscuro);
+    box-shadow: 0 2px 12px rgba(92, 26, 26, 0.07);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    min-width: 110px;
+}
+
+    .index-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 20px rgba(92, 26, 26, 0.13);
+        border-color: var(--loza-naranja);
+        color: var(--loza-oscuro);
+        text-decoration: none;
+    }
+
+/* ícono grande dentro de la tarjeta */
+.index-card-icon {
+    font-size: 1.8rem;
+    color: var(--loza-naranja);
+}
+
+/* etiqueta debajo del ícono */
+.index-card-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--loza-oscuro);
+}

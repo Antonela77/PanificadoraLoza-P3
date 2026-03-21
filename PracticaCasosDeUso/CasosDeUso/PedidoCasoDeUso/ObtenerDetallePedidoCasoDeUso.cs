@@ -1,0 +1,72 @@
+﻿using Practica.Entidades.Entidades;
+using PracticaReglasDeNegocio.DTOs.PedidoDTOs;
+using PracticaReglasDeNegocio.DTOs.ValidacionDTO;
+using PracticaReglasDeNegocio.Envoltorios.PedidoEnvoltorio;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.PedidoPuertosDeEntrada;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.PedidoPuertosDeSalida;
+using PracticaReglasDeNegocio.Interfaces.Repositorios;
+
+namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
+{
+    public class ObtenerDetallePedidoCasoDeUso : IObtenerDetallePedidoPuertoDeEntrada
+    {
+        readonly IPedidoRepositorio _pedidoRepositorio;
+        readonly IObtenerDetallePedidoPuertoDeSalida _pedidoPresentador; // El presentador recibirá el Envoltorio
+
+        public ObtenerDetallePedidoCasoDeUso(IPedidoRepositorio pedidoRepositorio, IObtenerDetallePedidoPuertoDeSalida pedidoPresentador)
+        {
+            _pedidoRepositorio = pedidoRepositorio;
+            _pedidoPresentador = pedidoPresentador;
+        }
+
+        public async Task Manejar(int idPedido)
+        {
+            // 1. Inicializar el envoltorio de respuesta
+            var detalleRespuesta = new ObtenerDetalleEnvoltorio();
+
+            // 2. Obtener datos completos del Repositorio (Carga Eager: Cliente, Detalles, Producto)
+            var pedido = await _pedidoRepositorio.ObtenerDetallePedido(idPedido);
+
+            if (pedido == null)
+            {
+                detalleRespuesta.ErroresValidacion.Add(new ValidacionErrorDTO
+                {
+                    PropertyName = "Guardado",
+                    ErrorMessage = "El pedido ingresado no existe o fue eliminado"
+
+                });
+
+                await _pedidoPresentador.Manejar(detalleRespuesta);
+                return;
+            }
+            
+
+            // Mapear detalles del pedido
+            var detallesDTO = pedido.Detalles?.Select(d => new DetallePedidoDTO
+            {
+                IdProducto = d.IdProducto,
+                Cantidad = d.Cantidad,
+                Tipo = d.Producto?.Tipo ?? "Producto no encontrado"
+            }).ToList()?? new List<DetallePedidoDTO>();
+
+
+            // Mapear datos del pedido
+            var respuestaDTO = new ListadoPedidoDTO(
+                idPedido: pedido.Id,
+                idCliente: pedido.Cliente.Id,
+                nombreCliente: pedido.Cliente.NombreCliente,
+                direccion: pedido.Cliente.Direccion,
+                telefono: pedido.Cliente.Telefono,
+                estado: pedido.Estado,
+                fechaPedido: pedido.FechaPedido
+            );
+
+            // 5. Asignar el DTO al envoltorio y enviarlo al Presentador
+            detalleRespuesta.Pedido = respuestaDTO;
+            detalleRespuesta.Detalles = detallesDTO;
+            detalleRespuesta.Mensaje = "Detalle de pedido obtenido con éxito.";
+
+            await _pedidoPresentador.Manejar(detalleRespuesta);
+        }
+    }
+}

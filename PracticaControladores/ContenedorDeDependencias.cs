@@ -1,0 +1,47 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using PracticaControladores.ClienteControladores;
+using PracticaControladores.PedidoControladores;
+using PracticaControladores.TipoProductoControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.ClienteControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.PedidoControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.TipoProductoControladores;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace PracticaControladores
+{
+    public static class ContenedorDeDependencias
+    {
+        public static IServiceCollection AddServicesControlador(this IServiceCollection services)
+        {
+            services.AddScoped<ICrearClienteControlador, CrearClienteControlador>();
+
+            services.AddScoped<IEliminarClienteControlador, EliminarClienteControlador>();
+
+            services.AddScoped<IActualizarClienteControlador, ActualizarClienteControlador>();
+
+            services.AddScoped<IObtenerClientePorIdControlador, ObtenerClientePorIdControlador>();
+
+            services.AddScoped<IObtenerTodosClientesControlador, ObtenerTodosClientesControlador>();
+
+
+            services.AddScoped<ICrearTipoProductoControlador, CrearTipoProductoControlador>();
+            services.AddScoped<IEliminarTipoProductoControlador, EliminarTipoProductoControlador>();
+            services.AddScoped<IActualizarTipoProductoControlador, ActualizarTipoProductoControlador>();
+            services.AddScoped<IObtenerTipoProductoPorIdControlador, ObtenerTipoProductoPorIdControlador>();
+            services.AddScoped<IObtenerTodosTipoProductoControlador, ObtenerTodosTipoProductoControlador>();
+
+            services.AddScoped<ICrearPedidoControlador, CrearPedidoControlador>();
+            services.AddScoped<IObtenerPedidoPorIdControlador, ObtenerPorIdPedidoControlador>();
+            services.AddScoped<IObtenerTodosPedidosControlador, ObtenerTodosPedidoControlador>();
+            services.AddScoped<IEliminarPedidoControlador, EliminarPedidoControlador>();
+            services.AddScoped<IActualizarPedidoControlador, ActualizarPedidoControlador>();
+            services.AddScoped<IObtenerDetallePedidoControlador, ObtenerDetallePedidoControlador>();
+            return services;
+
+        }
+    }
+}

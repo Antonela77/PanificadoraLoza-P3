@@ -1,0 +1,161 @@
+@page "/clientes/editar/{id:int}"
+@using Practica.Blazor.Services.ClienteService
+@using Practica.Blazor.ViewModels
+@using Practica.Blazor.ViewModels.ClienteViewModels
+@inject IClienteService ClienteService
+@inject NavigationManager NavManager
+
+<div class="page-container">
+<h3>Editar Cliente</h3>
+
+@if (cargando)
+{
+    <div class="text-center">
+        <div class="spinner-border" style="color: var(--loza-naranja);" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-2">Cargando ...</p>
+    </div>
+}
+else if (error != null)
+{
+    <div class="alert-error-loza">@error</div>
+}
+else
+{
+    <div class="form-container">
+        <EditForm Model="modelo" OnValidSubmit="Guardar">
+            <DataAnnotationsValidator />
+
+            <div class="mb-3">
+                <label class="form-label">Nombre</label>
+                <input class="form-input" @bind="modelo.NombreCliente" />
+                <ValidationMessage For="@(() => modelo.NombreCliente)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">DNI</label>
+                <input class="form-input"
+                       value="@modelo.Dni"
+                       @oninput="e => modelo.Dni = LimpiarNumeros(e.Value?.ToString())" />
+                <ValidationMessage For="@(() => modelo.Dni)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Dirección</label>
+                <input class="form-input" @bind="modelo.Direccion" />
+                <ValidationMessage For="@(() => modelo.Direccion)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Teléfono</label>
+                <input class="form-input"
+                       value="@modelo.Telefono"
+                       @oninput="e => modelo.Telefono = LimpiarNumeros(e.Value?.ToString())" />
+                <ValidationMessage For="@(() => modelo.Telefono)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Correo</label>
+                <input class="form-input"
+                       value="@modelo.Correo"
+                       @oninput="e => modelo.Correo = LimpiarCorreo(e.Value?.ToString())" />
+                <ValidationMessage For="@(() => modelo.Correo)" />
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <button type="submit" class="btn btn-guardar">
+                    Guardar cambios
+                </button>
+                <button type="button" class="btn btn-cancelar" @onclick="Cancelar">
+                    Cancelar
+                </button>
+            </div>
+
+        </EditForm>
+    </div>
+}
+</div>
+
+@code {
+    [Parameter] public int id { get; set; } // parameter significa que es un valor que se recibe desde la URL y lo que se recibe es un entero que es el id del cliente a editar
+
+    ActualizarClienteViewModel modelo = new(); // se crea una instancia del modelo de vista para enlazar los datos del formulario
+
+    bool cargando = true; // indica si los datos se están cargando
+    string? error = null; // para almacenar mensajes de error
+
+    protected override async Task OnInitializedAsync() // este metodo se ejecuta cuando el componente se inicializa
+    {
+        try
+        {
+            var cliente = await ClienteService.ObtenerPorIdAsync(id); // llama al servicio para obtener los datos del cliente por su id
+
+            modelo.IdCliente = cliente.IdCliente; //mapea los datos del cliente obtenido al modelo de vista para mostrarlos en el formulario
+            modelo.NombreCliente = cliente.NombreCliente;
+            modelo.Dni = cliente.Dni;
+            modelo.Direccion = cliente.Direccion;
+            modelo.Telefono = cliente.Telefono;
+            modelo.Correo = cliente.Correo;
+        }
+        catch (Exception ex) // captura cualquier error que ocurra al obtener los datos
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false; //indica que la carga de datos ha finalizado
+        }
+    }
+
+    private string LimpiarNumeros(string? valor) //funcion que limpia todo lo que no sea numero
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return string.Empty;
+
+        return new string(valor.Where(char.IsDigit).ToArray());
+    }
+
+    private string LimpiarCorreo(string? valor) //funcion que limpia espacios y convierte a minusculas
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return string.Empty;
+
+        return valor
+            .Replace(" ", "")
+            .ToLowerInvariant();
+    }
+
+    async Task Guardar() // este metodo se ejecuta cuando el formulario es enviado
+    {
+        try
+        {
+            modelo.NombreCliente = modelo.NombreCliente?.Trim();
+            modelo.Direccion = modelo.Direccion?.Trim();
+            modelo.Correo = modelo.Correo?.Trim().ToLowerInvariant();
+
+            // Usando el constructor en lugar del initializer
+            var dto = new ActualizarClienteSolicitud(
+                modelo.IdCliente,
+                modelo.NombreCliente,
+                modelo.Dni,
+                modelo.Direccion,
+                modelo.Telefono,
+                modelo.Correo
+            );
+
+            await ClienteService.ActualizarAsync(id, dto); // llama al servicio para actualizar los datos del cliente
+
+            NavManager.NavigateTo("/clientes"); // redirige a la lista de clientes después de guardar los cambios
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+    private void Cancelar()
+    {
+        NavManager.NavigateTo("/clientes");
+    }
+}

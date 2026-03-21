@@ -1,0 +1,14 @@
+﻿using PracticaReglasDeNegocio.Envoltorios.ClienteEnvoltorio;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace PracticaReglasDeNegocio.Interfaces.Controladores.ClienteControladores
+{
+    public interface IObtenerClientePorIdControlador
+    {
+        Task<ObtenerClientePorIdEnvoltorio> ObtenerClientePorId(int IdCliente);
+    }
+}

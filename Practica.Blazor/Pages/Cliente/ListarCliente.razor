@@ -1,0 +1,558 @@
+@page "/clientes"
+@using Practica.Blazor.Services
+@inject IClienteService ClienteService
+@inject NavigationManager NavManager
+@using Practica.Blazor.Services.ClienteService
+@using Practica.Blazor.ViewModels
+@using Practica.Blazor.ViewModels.ClienteViewModels
+@using PracticaReglasDeNegocio.DTOs.ClienteDTOs
+@using System.ComponentModel.DataAnnotations
+
+<div class="page-container">
+
+    <div class="section-header">
+        <h1 style="margin-bottom:0; flex-shrink:0;">Lista de Clientes</h1>
+
+        @* Buscador con lupa integrada y búsqueda en tiempo real con @oninput *@
+        <div class="search-box">
+            <i class="bi bi-search search-box-icon"></i>
+            <input class="search-box-input"
+                   placeholder="Buscar por nombre o DNI..."
+                   value="@BusquedaTexto"
+                   @oninput="OnBusquedaInput" />
+            @* @oninput ejecuta el filtro en cada tecla que se presiona, sin necesidad de botón *@
+            @if (!string.IsNullOrEmpty(BusquedaTexto))
+            {
+                @* botón X para limpiar la búsqueda, aparece solo cuando hay texto *@
+                <button class="search-box-clear" @onclick="MostrarTodos" title="Limpiar búsqueda">
+                    <i class="bi bi-x"></i>
+                </button>
+            }
+        </div>
+
+        <button class="btn btn-crear" @onclick="AbrirModalCrear">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo Cliente
+        </button>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert-error-loza mb-3">
+            <strong>Error al cargar los clientes:</strong> @errorMessage
+        </div>
+    }
+    else if (isLoading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" style="color: var(--loza-naranja);" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando Clientes...</p>
+        </div>
+    }
+    else if (clientes == null || clientes.Count == 0)
+    {
+        <div style="text-align:center; padding:48px; color: var(--loza-muted);">
+            <i class="bi bi-people" style="font-size:2.5rem; display:block; margin-bottom:12px;"></i>
+            @if (string.IsNullOrEmpty(BusquedaTexto))
+            {
+                <p>No se encontraron clientes registrados.</p>
+            }
+            else
+            {
+                <p>No se encontraron resultados para "<strong>@BusquedaTexto</strong>".</p>
+            }
+        </div>
+    }
+    else
+    {
+        <table class="table-modern">
+            <thead>
+                @* cabecera *@
+                <tr>
+                    <th>NOMBRE</th>
+                    <th>DNI</th>
+                    <th>DIRECCIÓN</th>
+                    <th>CORREO</th>
+                    <th>TELÉFONO</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cliente in clientes) @*recorre la lista de clientes*@
+                {
+                    <tr>
+                        <td>@cliente.NombreCliente.ToUpper()</td>
+                        <td>@cliente.Dni</td>
+                        <td>@cliente.Direccion.ToUpper()</td>
+                        <td>@cliente.Correo.ToUpper()</td>
+                        <td>@cliente.Telefono</td>
+                        <td>
+                            @* abre el modal de edición cargando los datos del cliente seleccionado *@
+                            <button class="btn btn-editar btn-sm me-2"
+                                    @onclick="() => AbrirModalEditar(cliente.IdCliente)" type="button">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm"
+                                    @onclick="() => ConfirmarEliminar(cliente.IdCliente)" type="button">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @* Modal confirmación eliminar *@
+        @if (MostrarConfirmacion)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Confirmar Eliminación</h5>
+                        </div>
+                        <div class="modal-body">
+                            <p>¿Estás seguro que deseas eliminar el cliente?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-cancelar" @onclick="CancelarEliminar">Cancelar</button>
+                            <button type="button" class="btn btn-danger" @onclick="EliminarCliente">Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+</div>
+
+@* ================================ *@
+@*   MODAL CREAR CLIENTE            *@
+@* ================================ *@
+@if (mostrarModalCrear)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalCrear">
+        <div class="modal-loza" @onclick:stopPropagation="true">
+            @* stopPropagation evita que el click dentro del modal lo cierre *@
+
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Nuevo Cliente</h5>
+                    <p class="modal-loza-subtitle">Completá los datos del nuevo cliente</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalCrear">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-loza-body">
+                <EditForm EditContext="@editContextCrear" OnValidSubmit="GuardarNuevoCliente">
+                    <DataAnnotationsValidator />
+
+                    <div class="modal-loza-grid">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <InputText class="form-input" @bind-Value="nuevoCliente.NombreCliente" />
+                            <ValidationMessage For="@(() => nuevoCliente.NombreCliente)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">DNI</label>
+                            <input class="form-input"
+                                   value="@nuevoCliente.Dni"
+                                   @oninput="e => nuevoCliente.Dni = LimpiarNumeros(e.Value?.ToString())" />
+                            <ValidationMessage For="@(() => nuevoCliente.Dni)" />
+                        </div>
+                    </div>
+
+                    <div class="modal-loza-grid">
+                        <div class="mb-3">
+                            <label class="form-label">Teléfono</label>
+                            <input class="form-input"
+                                   value="@nuevoCliente.Telefono"
+                                   @oninput="e => nuevoCliente.Telefono = LimpiarNumeros(e.Value?.ToString())" />
+                            <ValidationMessage For="@(() => nuevoCliente.Telefono)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Correo electrónico</label>
+                            <input class="form-input"
+                                   value="@nuevoCliente.Correo"
+                                   @oninput="e => nuevoCliente.Correo = LimpiarCorreo(e.Value?.ToString())" />
+                            <ValidationMessage For="@(() => nuevoCliente.Correo)" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Dirección</label>
+                        <InputText class="form-input" @bind-Value="nuevoCliente.Direccion" />
+                        <ValidationMessage For="@(() => nuevoCliente.Direccion)" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(errorModalCrear))
+                    {
+                        <div class="alert-error-loza mb-2">@errorModalCrear</div>
+                    }
+
+                    <div class="modal-loza-footer">
+                        <button type="button" class="btn btn-cancelar" @onclick="CerrarModalCrear">Cancelar</button>
+                        <button type="submit" class="btn btn-guardar">
+                            <i class="bi bi-check-lg me-1"></i> Registrar cliente
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@* ================================ *@
+@*   MODAL EDITAR CLIENTE           *@
+@* ================================ *@
+@if (mostrarModalEditar)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalEditar">
+        <div class="modal-loza" @onclick:stopPropagation="true">
+            @* stopPropagation evita que el click dentro del modal lo cierre *@
+
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Editar Cliente</h5>
+                    <p class="modal-loza-subtitle">Modificá los datos del cliente</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalEditar">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-loza-body">
+                @if (cargandoEditar)
+                {
+                    <div class="text-center py-3">
+                        <div class="spinner-border" style="color: var(--loza-naranja);" role="status"></div>
+                    </div>
+                }
+                else
+                {
+                    <EditForm Model="modeloEditar" OnValidSubmit="GuardarEdicion">
+                        <DataAnnotationsValidator />
+
+                        <div class="modal-loza-grid">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre</label>
+                                <input class="form-input" @bind="modeloEditar.NombreCliente" />
+                                <ValidationMessage For="@(() => modeloEditar.NombreCliente)" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">DNI</label>
+                                <input class="form-input"
+                                       value="@modeloEditar.Dni"
+                                       @oninput="e => modeloEditar.Dni = LimpiarNumeros(e.Value?.ToString())" />
+                                <ValidationMessage For="@(() => modeloEditar.Dni)" />
+                            </div>
+                        </div>
+
+                        <div class="modal-loza-grid">
+                            <div class="mb-3">
+                                <label class="form-label">Teléfono</label>
+                                <input class="form-input"
+                                       value="@modeloEditar.Telefono"
+                                       @oninput="e => modeloEditar.Telefono = LimpiarNumeros(e.Value?.ToString())" />
+                                <ValidationMessage For="@(() => modeloEditar.Telefono)" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Correo</label>
+                                <input class="form-input"
+                                       value="@modeloEditar.Correo"
+                                       @oninput="e => modeloEditar.Correo = LimpiarCorreo(e.Value?.ToString())" />
+                                <ValidationMessage For="@(() => modeloEditar.Correo)" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Dirección</label>
+                            <input class="form-input" @bind="modeloEditar.Direccion" />
+                            <ValidationMessage For="@(() => modeloEditar.Direccion)" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(errorModalEditar))
+                        {
+                            <div class="alert-error-loza mb-2">@errorModalEditar</div>
+                        }
+
+                        <div class="modal-loza-footer">
+                            <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditar">Cancelar</button>
+                            <button type="submit" class="btn btn-guardar">
+                                <i class="bi bi-check-lg me-1"></i> Guardar cambios
+                            </button>
+                        </div>
+                    </EditForm>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+
+    // Copia completa para restaurar al limpiar la búsqueda
+    private List<ClienteRespuestaViewModel> clientesBackup = new();
+
+    // Texto de búsqueda
+    private string BusquedaTexto = "";
+    private List<ClienteRespuestaViewModel>? clientes; //lista para almacenar los clientes obtenidos
+
+    private bool isLoading = true; //indica si los datos se están cargando
+    private string? errorMessage; //mensaje de error en caso de fallo
+    private int ClienteIdAEliminar;
+    private bool MostrarConfirmacion = false;
+
+    // ---- MODAL CREAR ----
+    private bool mostrarModalCrear = false;
+    private CrearClienteViewModel nuevoCliente = new();
+    private EditContext editContextCrear;
+    private ValidationMessageStore messageStoreCrear;
+    private string? errorModalCrear;
+
+    // ---- MODAL EDITAR ----
+    private bool mostrarModalEditar = false;
+    private bool cargandoEditar = false;
+    private int idClienteEditar; // guarda el id del cliente que se está editando
+    private ActualizarClienteViewModel modeloEditar = new();
+    private string? errorModalEditar;
+
+    protected override async Task OnInitializedAsync() //método que se ejecuta al inicializar el componente carga los clientes
+    {
+        try
+        {
+            clientes = await ClienteService.ObtenerTodosAsync(); // ejecuta el método del servicio, await porque es asíncrono ya que espera la resp de la api
+            clientesBackup = clientes.ToList();
+        }
+        catch (Exception ex) //manejo de errores
+        {
+            errorMessage = ex.Message; // Guarda el mensaje de la excepción para que el HTML lo muestre
+        }
+        finally
+        {
+            isLoading = false; //indica que la operacion de carga termino para q html muestre los clientes o el error
+        }
+    }
+
+    // se ejecuta en cada tecla — filtra la lista sin necesitar botón
+    private void OnBusquedaInput(ChangeEventArgs e)
+    {
+        BusquedaTexto = e.Value?.ToString() ?? "";
+        FiltrarClientes();
+    }
+
+    private void FiltrarClientes()
+    {
+        if (string.IsNullOrWhiteSpace(BusquedaTexto))
+        {
+            // si está vacío muestra todos
+            clientes = clientesBackup.ToList();
+            return;
+        }
+
+        var texto = BusquedaTexto.Trim();
+
+        //si son numeros buscar por DNI
+        if (texto.All(char.IsDigit))
+        {
+            clientes = clientesBackup //usar la copia de seguridad para filtrar
+                .Where(c => c.Dni != null && c.Dni.Contains(texto))
+                .ToList();
+        }
+        // Si tiene letras buscar por nombre
+        else
+        {
+            clientes = clientesBackup
+                .Where(c =>
+                    c.NombreCliente != null &&
+                    c.NombreCliente.Contains(texto, StringComparison.OrdinalIgnoreCase)
+                )
+                .ToList();
+        }
+    }
+
+    private void MostrarTodos()
+    {
+        clientes = clientesBackup;
+        BusquedaTexto = "";
+    }
+
+    // ========================
+    //   MODAL CREAR
+    // ========================
+
+    private void AbrirModalCrear()
+    {
+        nuevoCliente = new CrearClienteViewModel(); // resetea el formulario
+        editContextCrear = new EditContext(nuevoCliente);
+        messageStoreCrear = new ValidationMessageStore(editContextCrear);
+        errorModalCrear = null;
+        mostrarModalCrear = true;
+    }
+
+    private void CerrarModalCrear()
+    {
+        mostrarModalCrear = false;
+        errorModalCrear = null;
+    }
+
+    private async Task GuardarNuevoCliente()
+    {
+        try
+        {
+            messageStoreCrear.Clear(); // limpia errores anteriores
+            editContextCrear.NotifyValidationStateChanged();
+            errorModalCrear = null;
+
+            nuevoCliente.NombreCliente = nuevoCliente.NombreCliente?.Trim();
+            nuevoCliente.Direccion = nuevoCliente.Direccion?.Trim();
+            nuevoCliente.Correo = nuevoCliente.Correo?.Trim().ToLowerInvariant();
+
+            var dtoCrear = new CrearClienteSolicitudDTO // convierte el ViewModel al DTO que espera la API
+            {
+                NombreCliente = nuevoCliente.NombreCliente.ToUpperInvariant(),
+                Dni = nuevoCliente.Dni,
+                Direccion = nuevoCliente.Direccion.ToUpperInvariant(),
+                Telefono = nuevoCliente.Telefono,
+                Correo = nuevoCliente.Correo
+            };
+
+            await ClienteService.CrearAsync(dtoCrear); // llama al servicio para crear el cliente
+
+            CerrarModalCrear();
+            await OnInitializedAsync(); // recarga la lista para mostrar el nuevo cliente
+        }
+        catch (Exception ex)
+        {
+            // muestra el error debajo del formulario del modal
+            messageStoreCrear.Add(editContextCrear.Field(nameof(nuevoCliente.Dni)), ex.Message);
+            editContextCrear.NotifyValidationStateChanged();
+        }
+    }
+
+    // ========================
+    //   MODAL EDITAR
+    // ========================
+
+    private async Task AbrirModalEditar(int idCliente)
+    {
+        idClienteEditar = idCliente;
+        modeloEditar = new ActualizarClienteViewModel();
+        errorModalEditar = null;
+        cargandoEditar = true;
+        mostrarModalEditar = true;
+
+        try
+        {
+            var cliente = await ClienteService.ObtenerPorIdAsync(idCliente); // carga los datos del cliente desde la API
+
+            // mapea los datos al modelo de edición para mostrarlos en el formulario
+            modeloEditar.IdCliente = cliente.IdCliente;
+            modeloEditar.NombreCliente = cliente.NombreCliente;
+            modeloEditar.Dni = cliente.Dni;
+            modeloEditar.Direccion = cliente.Direccion;
+            modeloEditar.Telefono = cliente.Telefono;
+            modeloEditar.Correo = cliente.Correo;
+        }
+        catch (Exception ex)
+        {
+            errorModalEditar = ex.Message;
+        }
+        finally
+        {
+            cargandoEditar = false; //indica que la carga de datos ha finalizado
+        }
+    }
+
+    private void CerrarModalEditar()
+    {
+        mostrarModalEditar = false;
+        errorModalEditar = null;
+    }
+
+    private async Task GuardarEdicion()
+    {
+        try
+        {
+            modeloEditar.NombreCliente = modeloEditar.NombreCliente?.Trim();
+            modeloEditar.Direccion = modeloEditar.Direccion?.Trim();
+            modeloEditar.Correo = modeloEditar.Correo?.Trim().ToLowerInvariant();
+
+            // Usando el constructor en lugar del initializer
+            var dto = new ActualizarClienteSolicitud(
+                modeloEditar.IdCliente,
+                modeloEditar.NombreCliente,
+                modeloEditar.Dni,
+                modeloEditar.Direccion,
+                modeloEditar.Telefono,
+                modeloEditar.Correo
+            );
+
+            await ClienteService.ActualizarAsync(idClienteEditar, dto); // llama al servicio para actualizar los datos del cliente
+
+            CerrarModalEditar();
+            await OnInitializedAsync(); // recarga la lista para reflejar los cambios
+        }
+        catch (Exception ex)
+        {
+            errorModalEditar = ex.Message;
+        }
+    }
+
+    // ========================
+    //   ELIMINAR
+    // ========================
+
+    private void ConfirmarEliminar(int idCliente)
+    {
+        ClienteIdAEliminar = idCliente;
+        MostrarConfirmacion = true;
+    }
+
+    private async Task EliminarCliente()
+    {
+        MostrarConfirmacion = false;
+        try
+        {
+            await ClienteService.EliminarAsync(ClienteIdAEliminar);
+
+            // Recargar la lista
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al eliminar el cliente {ClienteIdAEliminar}: {ex.Message}";
+        }
+    }
+
+    private void CancelarEliminar()
+    {
+        MostrarConfirmacion = false;
+        ClienteIdAEliminar = 0;
+    }
+
+    // ========================
+    //   HELPERS
+    // ========================
+
+    private string LimpiarNumeros(string? valor) //funcion que limpia todo lo que no sea numero
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return string.Empty;
+
+        return new string(valor.Where(char.IsDigit).ToArray());
+    }
+
+    private string LimpiarCorreo(string? valor) //funcion que limpia espacios y convierte a minusculas
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return string.Empty;
+
+        return valor
+            .Replace(" ", "")
+            .ToLowerInvariant();
+    }
+}

@@ -1,0 +1,113 @@
+@page "/tipoproducto/editar/{id:int}"
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.ViewModels
+@using Practica.Blazor.ViewModels.ClienteViewModels
+@using Practica.Blazor.ViewModels.TipoProductoViewModels
+@using PracticaReglasDeNegocio.DTOs.TipoProductoDTOs
+@inject ITipoProductoService TipoProductoService
+@inject NavigationManager NavManager
+
+<div class="page-container">
+<h3>Editar Producto</h3>
+
+@if (cargando)
+{
+    <div class="text-center">
+        <div class="spinner-border" style="color: var(--loza-naranja);" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-2">Cargando ...</p>
+    </div>
+}
+else if (error != null)
+{
+    <div class="alert-error-loza">@error</div>
+}
+else
+{
+    <div class="form-container">
+        <EditForm EditContext="@editContext" OnValidSubmit="Guardar">
+            <DataAnnotationsValidator />
+
+            <div class="mb-3">
+                <label class="form-label">Producto</label>
+                <InputText class="form-input" @bind-Value="modelo.TipoProducto" />
+                <ValidationMessage For="@(() => modelo.TipoProducto)" />
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <button type="submit" class="btn btn-guardar">
+                    Guardar cambios
+                </button>
+                <button type="button" class="btn btn-cancelar" @onclick="Cancelar">
+                    Cancelar
+                </button>
+            </div>
+
+        </EditForm>
+    </div>
+}
+</div>
+
+@code {
+    [Parameter] public int id { get; set; } // parameter significa que es un valor que se recibe desde la URL y lo que se recibe es un entero que es el id del tipo a editar
+
+    ActualizarTipoProductoViewModel modelo = new(); // se crea una instancia del modelo de vista para enlazar los datos del formulario
+
+    bool cargando = true; // indica si los datos se están cargando
+    string? error = null; // para almacenar mensajes de error
+    private EditContext editContext;   // Maneja el estado del formulario: los datos, validaciones y campos asociados
+    private ValidationMessageStore messageStore; // Permite agregar y mostrar mensajes de error manualmente en campos específicos
+
+    protected override async Task OnInitializedAsync() // este metodo se ejecuta cuando el componente se inicializa
+    {
+        try
+        {
+            var tipoProducto = await TipoProductoService.ObtenerPorIdAsync(id); // llama al servicio para obtener los datos del tipo por su id
+
+            modelo.IdTipoProducto = tipoProducto.IdTipoProducto; //mapea los datos del tipo obtenido al modelo de vista para mostrarlos en el formulario
+            modelo.TipoProducto = tipoProducto.TipoProducto;
+            editContext = new EditContext(modelo);                // inicializa el EditContext con el modelo de vista
+            messageStore = new ValidationMessageStore(editContext); // inicializa el ValidationMessageStore asociado al EditContext
+        }
+        catch (Exception ex) // captura cualquier error que ocurra al obtener los datos
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false; //indica que la carga de datos ha finalizado
+        }
+    }
+
+    async Task Guardar() // este metodo se ejecuta cuando el formulario es enviado
+    {
+        try
+        {
+            var dto = new ActualizarTipoProductoSolicitud(
+                modelo.IdTipoProducto,
+                modelo.TipoProducto
+            );
+
+            await TipoProductoService.ActualizarAsync(id, dto); // llama al servicio para actualizar los datos del tipo
+
+            NavManager.NavigateTo("/tipoproducto"); // redirige a la lista de tipos después de guardar los cambios
+        }
+        catch (Exception ex)
+        {
+            messageStore.Clear(); // limpia errores anteriores
+
+            messageStore.Add(
+                editContext.Field(nameof(modelo.TipoProducto)), // asocia el error al campo
+                ex.Message                                       // mensaje que viene del back
+            );
+
+            editContext.NotifyValidationStateChanged(); //fuerza a mostrar el error en la pantalla
+        }
+    }
+
+    private void Cancelar()
+    {
+        NavManager.NavigateTo("/tipoproducto");
+    }
+}

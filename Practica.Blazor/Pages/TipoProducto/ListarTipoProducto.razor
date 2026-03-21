@@ -1,0 +1,421 @@
+@page "/tipoproducto"
+@using Practica.Blazor.Services
+@inject ITipoProductoService TipoProductoService
+@inject NavigationManager NavManager
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.ViewModels.TipoProductoViewModels
+@using PracticaReglasDeNegocio.DTOs.TipoProductoDTOs
+@using System.ComponentModel.DataAnnotations
+
+<div class="page-container">
+
+    <div class="section-header">
+        <h1 style="margin-bottom:0; flex-shrink:0;">Productos</h1>
+
+        @* buscador en tiempo real con lupa integrada *@
+        <div class="search-box">
+            <i class="bi bi-search search-box-icon"></i>
+            <input class="search-box-input"
+                   placeholder="Buscar producto..."
+                   value="@BusquedaTexto"
+                   @oninput="OnBusquedaInput" />
+            @* @oninput filtra en cada tecla sin necesitar botón *@
+            @if (!string.IsNullOrEmpty(BusquedaTexto))
+            {
+                <button class="search-box-clear" @onclick="MostrarTodos" title="Limpiar">
+                    <i class="bi bi-x"></i>
+                </button>
+            }
+        </div>
+
+        <button class="btn btn-crear" @onclick="AbrirModalCrear">
+            <i class="bi bi-plus-lg me-1"></i> Nuevo producto
+        </button>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert-error-loza mb-3">
+            <strong>Error al cargar los productos:</strong> @errorMessage
+        </div>
+    }
+    else if (isLoading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" style="color: var(--loza-naranja);" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando Productos...</p>
+        </div>
+    }
+    else if (tiposdeproductos == null || tiposdeproductos.Count == 0)
+    {
+        <div style="text-align:center; padding:48px; color: var(--loza-muted);">
+            <i class="bi bi-box-seam" style="font-size:2.5rem; display:block; margin-bottom:12px;"></i>
+            @if (string.IsNullOrEmpty(BusquedaTexto))
+            {
+                <p>No se encontraron productos registrados.</p>
+            }
+            else
+            {
+                <p>No se encontraron resultados para "<strong>@BusquedaTexto</strong>".</p>
+            }
+        </div>
+    }
+    else
+    {
+        <table class="table-modern">
+            <thead>
+                @* cabecera *@
+                <tr>
+                    <th>PRODUCTO</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tipodeproducto in tiposdeproductos) @*recorre la lista de tipos*@
+                {
+                    <tr>
+                        <td>@tipodeproducto.TipoProducto.ToUpper()</td>
+                        <td>
+                            @* abre el modal de edición con los datos del producto seleccionado *@
+                            <button class="btn btn-editar btn-sm me-2"
+                                    @onclick="() => AbrirModalEditar(tipodeproducto.IdTipoProducto)" type="button">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm"
+                                    @onclick="() => ConfirmarEliminar(tipodeproducto.IdTipoProducto)" type="button">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (MostrarConfirmacion)
+        {
+            <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Confirmar Eliminación</h5>
+                        </div>
+                        <div class="modal-body">
+                            <p>¿Estás seguro que deseas eliminar este producto?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-cancelar" @onclick="CancelarEliminar">Cancelar</button>
+                            <button type="button" class="btn btn-danger" @onclick="EliminarTipoProducto">Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+
+</div>
+
+@* ================================ *@
+@*   MODAL CREAR PRODUCTO           *@
+@* ================================ *@
+@if (mostrarModalCrear)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalCrear">
+        <div class="modal-loza" @onclick:stopPropagation="true">
+            @* stopPropagation evita que el click dentro del modal lo cierre *@
+
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Nuevo Producto</h5>
+                    <p class="modal-loza-subtitle">Ingresá el nombre del nuevo producto</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalCrear">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-loza-body">
+                <EditForm EditContext="@editContextCrear" OnValidSubmit="GuardarNuevoProducto">
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Nombre del producto</label>
+                        @* TrimStart limpia espacios al inicio mientras se escribe *@
+                        <InputText class="form-input"
+                                   @bind-Value="nuevoProducto.TipoProducto"
+                                   @oninput="e => nuevoProducto.TipoProducto = e.Value?.ToString().TrimStart()" />
+                        <ValidationMessage For="@(() => nuevoProducto.TipoProducto)" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(errorModalCrear))
+                    {
+                        <div class="alert-error-loza mb-2">@errorModalCrear</div>
+                    }
+
+                    <div class="modal-loza-footer">
+                        <button type="button" class="btn btn-cancelar" @onclick="CerrarModalCrear">Cancelar</button>
+                        <button type="submit" class="btn btn-guardar">
+                            <i class="bi bi-check-lg me-1"></i> Guardar producto
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@* ================================ *@
+@*   MODAL EDITAR PRODUCTO          *@
+@* ================================ *@
+@if (mostrarModalEditar)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalEditar">
+        <div class="modal-loza" @onclick:stopPropagation="true">
+            @* stopPropagation evita que el click dentro del modal lo cierre *@
+
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Editar Producto</h5>
+                    <p class="modal-loza-subtitle">Modificá el nombre del producto</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalEditar">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-loza-body">
+                <EditForm EditContext="@editContextEditar" OnValidSubmit="GuardarEdicion">
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Nombre del producto</label>
+                        <InputText class="form-input" @bind-Value="modeloEditar.TipoProducto" />
+                        <ValidationMessage For="@(() => modeloEditar.TipoProducto)" />
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(errorModalEditar))
+                    {
+                        <div class="alert-error-loza mb-2">@errorModalEditar</div>
+                    }
+
+                    <div class="modal-loza-footer">
+                        <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditar">Cancelar</button>
+                        <button type="submit" class="btn btn-guardar">
+                            <i class="bi bi-check-lg me-1"></i> Guardar cambios
+                        </button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+
+    // Copia completa para restaurar al limpiar la búsqueda
+    private List<TipoProductoRespuestaViewModel> tiposBackup = new();
+
+    // Texto de búsqueda
+    private string BusquedaTexto = "";
+    private List<TipoProductoRespuestaViewModel>? tiposdeproductos; //lista para almacenar los tipos de productos obtenidos
+
+    private bool isLoading = true; //indica si los datos se están cargando
+    private string? errorMessage; //mensaje de error en caso de fallo
+    private int TipoProductoIdAEliminar;
+    private bool MostrarConfirmacion = false;
+
+    // ---- MODAL CREAR ----
+    private bool mostrarModalCrear = false;
+    private CrearTipoProductoViewModel nuevoProducto = new();
+    private EditContext editContextCrear;
+    private ValidationMessageStore messageStoreCrear;
+    private string? errorModalCrear;
+
+    // ---- MODAL EDITAR ----
+    private bool mostrarModalEditar = false;
+    private int idProductoEditar; // guarda el id del producto que se está editando
+    private ActualizarTipoProductoViewModel modeloEditar = new();
+    private EditContext editContextEditar;
+    private ValidationMessageStore messageStoreEditar;
+    private string? errorModalEditar;
+
+    protected override async Task OnInitializedAsync() //método que se ejecuta al inicializar el componente carga los tipos de productos
+    {
+        try
+        {
+            tiposdeproductos = await TipoProductoService.ObtenerTodosAsync(); // ejecuta el método del servicio, await porque es asíncrono ya que espera la resp de la api
+            tiposBackup = tiposdeproductos.ToList();
+        }
+        catch (Exception ex) //manejo de errores
+        {
+            errorMessage = ex.Message; // Guarda el mensaje de la excepción para que el HTML lo muestre
+        }
+        finally
+        {
+            isLoading = false; //indica que la operacion de carga termino para q html muestre los tipos o el error
+        }
+    }
+
+    // se ejecuta en cada tecla — filtra la lista sin necesitar botón
+    private void OnBusquedaInput(ChangeEventArgs e)
+    {
+        BusquedaTexto = e.Value?.ToString() ?? "";
+        FiltrarProductos();
+    }
+
+    private void FiltrarProductos()
+    {
+        if (string.IsNullOrWhiteSpace(BusquedaTexto))
+        {
+            tiposdeproductos = tiposBackup.ToList();
+            return;
+        }
+
+        tiposdeproductos = tiposBackup
+            .Where(t => t.TipoProducto?.Contains(BusquedaTexto, StringComparison.OrdinalIgnoreCase) ?? false)
+            .ToList();
+    }
+
+    private void MostrarTodos()
+    {
+        tiposdeproductos = tiposBackup;
+        BusquedaTexto = "";
+    }
+
+    // ========================
+    //   MODAL CREAR
+    // ========================
+
+    private void AbrirModalCrear()
+    {
+        nuevoProducto = new CrearTipoProductoViewModel(); // resetea el formulario
+        editContextCrear = new EditContext(nuevoProducto);
+        messageStoreCrear = new ValidationMessageStore(editContextCrear);
+        errorModalCrear = null;
+        mostrarModalCrear = true;
+    }
+
+    private void CerrarModalCrear()
+    {
+        mostrarModalCrear = false;
+        errorModalCrear = null;
+    }
+
+    private async Task GuardarNuevoProducto()
+    {
+        try
+        {
+            messageStoreCrear.Clear(); // limpia errores anteriores
+            editContextCrear.NotifyValidationStateChanged();
+            errorModalCrear = null;
+
+            nuevoProducto.TipoProducto = nuevoProducto.TipoProducto?.Trim();
+
+            var dtoCrear = new CrearTipoProductoSolicitudDTO( // convierte el ViewModel al DTO que espera la API
+                nuevoProducto.TipoProducto.ToUpperInvariant()
+            );
+
+            await TipoProductoService.CrearAsync(dtoCrear); // llama al servicio para crear el producto
+
+            CerrarModalCrear();
+            await OnInitializedAsync(); // recarga la lista para mostrar el nuevo producto
+        }
+        catch (Exception ex)
+        {
+            // muestra el error debajo del formulario del modal
+            messageStoreCrear.Add(editContextCrear.Field(nameof(nuevoProducto.TipoProducto)), ex.Message);
+            editContextCrear.NotifyValidationStateChanged();
+        }
+    }
+
+    // ========================
+    //   MODAL EDITAR
+    // ========================
+
+    private async Task AbrirModalEditar(int idTipo)
+    {
+        idProductoEditar = idTipo;
+        modeloEditar = new ActualizarTipoProductoViewModel();
+        errorModalEditar = null;
+        mostrarModalEditar = true;
+
+        try
+        {
+            var tipo = await TipoProductoService.ObtenerPorIdAsync(idTipo); // carga los datos del producto desde la API
+
+            // mapea los datos al modelo de edición para mostrarlos en el formulario
+            modeloEditar.IdTipoProducto = tipo.IdTipoProducto;
+            modeloEditar.TipoProducto = tipo.TipoProducto;
+
+            editContextEditar = new EditContext(modeloEditar);
+            messageStoreEditar = new ValidationMessageStore(editContextEditar);
+        }
+        catch (Exception ex)
+        {
+            errorModalEditar = ex.Message;
+        }
+    }
+
+    private void CerrarModalEditar()
+    {
+        mostrarModalEditar = false;
+        errorModalEditar = null;
+    }
+
+    private async Task GuardarEdicion()
+    {
+        try
+        {
+            var dto = new ActualizarTipoProductoSolicitud(
+                modeloEditar.IdTipoProducto,
+                modeloEditar.TipoProducto
+            );
+
+            await TipoProductoService.ActualizarAsync(idProductoEditar, dto); // llama al servicio para actualizar el producto
+
+            CerrarModalEditar();
+            await OnInitializedAsync(); // recarga la lista para reflejar los cambios
+        }
+        catch (Exception ex)
+        {
+            // muestra el error debajo del formulario del modal
+            messageStoreEditar.Clear();
+            messageStoreEditar.Add(editContextEditar.Field(nameof(modeloEditar.TipoProducto)), ex.Message);
+            editContextEditar.NotifyValidationStateChanged();
+            errorModalEditar = ex.Message;
+        }
+    }
+
+    // ========================
+    //   ELIMINAR
+    // ========================
+
+    private void ConfirmarEliminar(int idTipoProducto)
+    {
+        TipoProductoIdAEliminar = idTipoProducto;
+        MostrarConfirmacion = true;
+    }
+
+    private async Task EliminarTipoProducto()
+    {
+        MostrarConfirmacion = false;
+        try
+        {
+            await TipoProductoService.EliminarAsync(TipoProductoIdAEliminar);
+
+            // Recargar la lista
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al eliminar el producto {TipoProductoIdAEliminar}: {ex.Message}";
+        }
+    }
+
+    private void CancelarEliminar()
+    {
+        MostrarConfirmacion = false;
+        TipoProductoIdAEliminar = 0;
+    }
+}

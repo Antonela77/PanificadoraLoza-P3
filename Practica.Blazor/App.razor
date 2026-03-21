@@ -1,0 +1,15 @@
+﻿<Router AppAssembly="@typeof(App).Assembly">@*  inicializa el enrutador y le dice que busque las pages dentro del ensamblado de la app  *@
+    <Found Context="routeData">
+        @* Cuando encuentra una ruta válida, guarda la info en routeData *@
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />   @*Renderiza la página correspondiente y aplica el layout MainLayout Toda Page se va a renderizar dentro del <Router> *@
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" /> @* enfoca el h1 cuando cambio de página *@
+    </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle> @* si la url no es válida *@
+        <LayoutView Layout="@typeof(MainLayout)">
+            @* muestra el mensaje en  MainLayout *@
+            <p role="alert">Lo sentimos, no hay nada en esta dirección..</p>
+        </LayoutView>
+    </NotFound>
+</Router>
+@* controla la navegación, el layout y  renderiza la aplicación según la URL. *@

@@ -1,0 +1,116 @@
+@page "/crear/pedido"
+@using Practica.Blazor.Services.ClienteService
+@using System.Linq
+@using Practica.Blazor.Services.PedidoService
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.ViewModels.ClienteViewModels
+@using Practica.Blazor.ViewModels.PedidoViewModels
+@using Practica.Blazor.ViewModels.TipoProductoViewModels
+@using PracticaReglasDeNegocio.DTOs.PedidoDTOs
+@inject IPedidoService pedidoService
+@inject IClienteService clienteService
+@inject ITipoProductoService tipoService
+@inject NavigationManager NavManager
+
+
+<div class="page-container">
+<h3>Crear Pedido</h3>
+<div class="form-container">
+
+@* Formulario de creación de pedido *@
+<EditForm Model="@pedidoModelo" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />  @* Habilita validaciones según las anotaciones del ViewModel*@
+
+    @*selección de Cliente*@
+    <div class="mb-3">
+        <label class="form-label">Cliente</label>
+        <InputSelect class="form-input"
+                     @bind-Value="pedidoModelo.IdCliente"
+                     disabled="@pedidoModelo.DetallesPedido.Any()">
+            @* disabled mientras haya detalles cargados, para no cambiar el cliente a mitad del pedido *@
+            <option value="0">-- Seleccioná un cliente --</option>
+            @foreach (var cliente in clientes)
+            {
+                <option value="@cliente.IdCliente">@cliente.NombreCliente</option>
+            }
+        </InputSelect>
+        <ValidationMessage For="@(() => pedidoModelo.IdCliente)" />
+    </div>
+
+    @* fila con producto + cantidad + botón agregar en línea *@
+    <div style="display:flex; gap:10px; align-items:flex-end; margin-bottom:4px;">
+
+        @* seleccionar producto *@
+        <div style="flex:1;">
+            <label class="form-label">Producto</label>
+            <InputSelect class="form-input" @bind-Value="detallePedido.IdTipoProducto">
+                <option value="0">-- Seleccioná un tipo --</option>
+                @foreach (var tipo in tipos)
+                {
+                    <option value="@tipo.IdTipoProducto">@tipo.TipoProducto</option>
+                }
+            </InputSelect>
+            @if (mostrarErrorDetalle)
+            {
+                <div class="text-danger">Debe seleccionar un tipo de producto</div>
+            }
+        </div>
+
+        <div style="width:110px;">
+            <label class="form-label">Cantidad</label>
+            <InputNumber class="form-input" @bind-Value="detallePedido.Cantidad" />
+            @*InputNumber vinculado al ViewModel *@
+            @if (errorMessage == "La cantidad debe estar entre 1 y 100")
+            {
+                <div class="text-danger">@errorMessage</div>
+            }
+        </div>
+
+        <button type="button" class="btn btn-crear mb-1" @onclick="AgregarDetalle">
+            Agregar detalle
+        </button>
+
+    </div>
+
+    @* tabla que muestra los detalles del pedido ya agregados *@
+    <table class="table table-detalles">
+        <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var detalle in pedidoModelo.DetallesPedido)
+            {
+                <tr>
+                    <td>@tipos.FirstOrDefault(t => t.IdTipoProducto == detalle.IdTipoProducto)?.TipoProducto</td>
+                    <td>@detalle.Cantidad</td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm" @onclick="() => EliminarDetalle(detalle)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @* mensajes de éxito o error generales *@
+    @if (successMessage != null)
+    {
+        <div class="alert-success-loza mb-2">@successMessage</div>
+    }
+    @if (errorMessage != null && errorMessage != "La cantidad debe estar entre 1 y 100")
+    {
+        <div class="alert-error-loza mb-2">@errorMessage</div>
+    }
+
+    @* Botón para enviar formulario *@
+    <div class="d-flex justify-content-between mt-4">
+        <button type="submit" class="btn btn-guardar">Crear Pedido</button>
+        <button type="button" class="btn btn-cancelar" @onclick="Cancelar">Cancelar</button>
+    </div>
+
+</EditForm>
+</div>
+</div>

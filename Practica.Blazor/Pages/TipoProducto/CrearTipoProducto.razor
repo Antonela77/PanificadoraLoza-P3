@@ -1,0 +1,92 @@
+@page "/crear/tipoproducto"
+@using Practica.Blazor.Services
+@inject ITipoProductoService TipoProductoService
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.ViewModels
+@using Practica.Blazor.ViewModels.TipoProductoViewModels
+@using PracticaReglasDeNegocio.DTOs.TipoProductoDTOs
+@inject NavigationManager NavManager
+@using System.ComponentModel.DataAnnotations @* permite usar atributos de validación como [Required] *@
+
+<div class="page-container">
+<h3>Agregar Nuevo Producto</h3>
+
+<div class="form-container">
+    <EditForm EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        @* este formulario dice que todo lo que se escriba se va a guardar en el dto *@
+
+        <div class="mb-3">
+            <label class="form-label">Producto</label>
+            @* InputText con limpieza de espacios al inicio mientras se escribe *@
+            <InputText class="form-input"
+                       @bind-Value="nuevoTipoProducto.TipoProducto"
+                       @oninput="e => nuevoTipoProducto.TipoProducto = e.Value?.ToString().TrimStart()" />
+            <ValidationMessage For="@(() => nuevoTipoProducto.TipoProducto)" />
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <button type="submit" class="btn btn-guardar">Guardar</button>
+            <button type="button" class="btn btn-cancelar" @onclick="Cancelar">Cancelar</button>
+        </div>
+
+    </EditForm>
+</div>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert-error-loza mt-3">
+        <strong>Error al crear el producto:</strong> @errorMessage
+    </div>
+}
+</div>
+
+@code
+{
+    private CrearTipoProductoViewModel nuevoTipoProducto = new CrearTipoProductoViewModel(); //objeto que guarda lo que el usuario escribe en el formulario
+
+    private string? errorMessage; //para errores que vienen de la api
+    private string? successMessage;
+    private EditContext editContext;
+    private ValidationMessageStore messageStore;
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(nuevoTipoProducto);
+        messageStore = new ValidationMessageStore(editContext);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            messageStore.Clear(); // limpia mensajes de error previos para cuando se intente enviar el formulario nuevamente
+            editContext.NotifyValidationStateChanged(); // notifica que el estado de validación ha cambiado para que se actualicen los mensajes en la interfaz
+            nuevoTipoProducto.TipoProducto = nuevoTipoProducto.TipoProducto?.Trim();
+
+            var dtoCrear = new CrearTipoProductoSolicitudDTO( // convierte el ViewModel al DTO que espera la API
+                nuevoTipoProducto.TipoProducto.ToUpperInvariant() // mapea las propiedades que vienen del formulario al DTO para enviarlas
+            );
+
+            // llama al servicio, envía el objeto nuevo producto lleno a la API
+            await TipoProductoService.CrearAsync(dtoCrear);
+            successMessage = "Tipo de producto creado exitosamente. Redirigiendo...";
+            await Task.Delay(1000); //espera un segundo para que el usuario vea el mensaje
+            //redirige
+            NavManager.NavigateTo("/tipoproducto");
+        }
+        catch (Exception ex)
+        {
+            messageStore.Add(editContext.Field(nameof(nuevoTipoProducto.TipoProducto)), ex.Message);
+            /// Asocia el mensaje de error recibido desde el backend al campo TipoProducto del formulario para que Blazor lo muestre debajo del input
+
+            editContext.NotifyValidationStateChanged(); // notifica que el estado de validación ha cambiado para que se muestren los mensajes de error en la interfaz
+        }
+    }
+
+    private void Cancelar()
+    {
+        // Redirige al usuario a la página de la lista de tipos de producto
+        NavManager.NavigateTo("/tipoproducto");
+    }
+}

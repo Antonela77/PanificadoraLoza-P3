@@ -1,0 +1,148 @@
+@page "/crear/cliente"
+@using Practica.Blazor.Services
+@using Practica.Blazor.Services.ClienteService
+@inject IClienteService ClienteService
+@using Practica.Blazor.ViewModels
+@using Practica.Blazor.ViewModels.ClienteViewModels
+@using PracticaReglasDeNegocio.DTOs.ClienteDTOs
+@inject NavigationManager NavManager
+@using System.ComponentModel.DataAnnotations @* permite usar atributos de validación como [Required] *@
+
+<div class="page-container">
+<h3>Agregar Nuevo Cliente</h3>
+
+<div class="form-container">
+    <EditForm EditContext="@editContext" OnValidSubmit="HandleValidSubmit">
+        @* este formulario dice que todo lo que se escriba se va a guardar en el dto *@
+
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <InputText class="form-input" @bind-Value="nuevoCliente.NombreCliente" />
+            <ValidationMessage For="@(() => nuevoCliente.NombreCliente)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">DNI</label>
+            <input class="form-input"
+                   value="@nuevoCliente.Dni"
+                   @oninput="e => nuevoCliente.Dni = LimpiarNumeros(e.Value?.ToString())" />
+            <ValidationMessage For="@(() => nuevoCliente.Dni)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Dirección</label>
+            <InputText class="form-input" @bind-Value="nuevoCliente.Direccion" />
+            <ValidationMessage For="@(() => nuevoCliente.Direccion)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Teléfono</label>
+            <input class="form-input"
+                   value="@nuevoCliente.Telefono"
+                   @oninput="e => nuevoCliente.Telefono = LimpiarNumeros(e.Value?.ToString())" />
+            <ValidationMessage For="@(() => nuevoCliente.Telefono)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Correo electrónico</label>
+            <input class="form-input"
+                   value="@nuevoCliente.Correo"
+                   @oninput="e => nuevoCliente.Correo = LimpiarCorreo(e.Value?.ToString())" />
+            <ValidationMessage For="@(() => nuevoCliente.Correo)" />
+        </div>
+
+        <div class="d-flex justify-content-between mt-4">
+            <button type="submit" class="btn btn-guardar">Registrar</button>
+            <button type="button" class="btn btn-cancelar" @onclick="Cancelar">Cancelar</button>
+        </div>
+
+    </EditForm>
+</div>
+
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert-error-loza mt-3">
+        <strong>Error al crear el cliente:</strong> @errorMessage
+    </div>
+}
+</div>
+
+@code
+{
+    private CrearClienteViewModel nuevoCliente = new CrearClienteViewModel(); //aca se guarda lo que el usuario escribe en el formulario
+    private EditContext editContext;
+    private ValidationMessageStore messageStore;
+
+    private string? errorMessage; //para errores que vienen de la api
+    private string? successMessage;
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(nuevoCliente);
+        messageStore = new ValidationMessageStore(editContext);
+    }
+
+    private string LimpiarNumeros(string? valor) //funcion que limpia todo lo que no sea numero
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return string.Empty;
+
+        return new string(valor.Where(char.IsDigit).ToArray());
+    }
+
+    private string LimpiarCorreo(string? valor) //funcion que limpia espacios y convierte a minusculas
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return string.Empty;
+
+        return valor
+            .Replace(" ", "")
+            .ToLowerInvariant();
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        try
+        {
+            messageStore.Clear(); // clear es que elimina los mensajes de error previos
+            editContext.NotifyValidationStateChanged(); // notifica que el estado de validación ha cambiado
+            errorMessage = null; //si hay un error se inicializa en null
+
+            nuevoCliente.NombreCliente = nuevoCliente.NombreCliente?.Trim();
+            nuevoCliente.Direccion = nuevoCliente.Direccion?.Trim();
+            nuevoCliente.Correo = nuevoCliente.Correo?.Trim().ToLowerInvariant();
+
+            var dtoCrear = new CrearClienteSolicitudDTO // convierte el ViewModel al DTO que espera la API
+            {
+                NombreCliente = nuevoCliente.NombreCliente.ToUpperInvariant(), // mapea las propiedades que vienen del formulario al DTO para enviarlas a la API
+                Dni = nuevoCliente.Dni,
+                Direccion = nuevoCliente.Direccion.ToUpperInvariant(),
+                Telefono = nuevoCliente.Telefono,
+                Correo = nuevoCliente.Correo
+            };
+
+            // llama al servicio, envía el objeto nuevoCliente lleno a la API
+            await ClienteService.CrearAsync(dtoCrear);
+            successMessage = "Cliente creado exitosamente. Redirigiendo...";
+            await Task.Delay(1000); //espera un segundo para que el usuario vea el mensaje
+            //redirige
+            NavManager.NavigateTo("/clientes");
+        }
+        catch (Exception ex)
+        {
+            // Captura y guarda cualquier error
+            messageStore.Add(
+                editContext.Field(nameof(nuevoCliente.Dni)),
+                ex.Message
+            );
+            editContext.NotifyValidationStateChanged();
+        }
+    }
+
+    private void Cancelar()
+    {
+        NavManager.NavigateTo("/clientes");
+    }
+}

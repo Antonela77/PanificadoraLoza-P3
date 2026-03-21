@@ -1,0 +1,261 @@
+@page "/pedido/detalle/{IdPedido:int}"
+@using Practica.Blazor.Services
+@inject IPedidoService PedidoService
+@inject NavigationManager NavManager
+@using Practica.Blazor.Services.PedidoService
+@using Practica.Blazor.ViewModels.PedidoViewModels
+@using PracticaReglasDeNegocio.DTOs.PedidoDTOs
+
+<div class="page-container">
+
+    @if (isLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border" style="color: var(--loza-naranja);" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando detalle del pedido...</p>
+        </div>
+    }
+    else if (errorMessage != null)
+    {
+        <div class="alert-error-loza mb-3">
+            <strong>Error:</strong> @errorMessage
+        </div>
+    }
+    else if (detallePedido == null)
+    {
+        <div class="alert-error-loza">No se encontró el pedido solicitado.</div>
+    }
+    else
+    {
+        @* ---- ENCABEZADO ---- *@
+        <div class="detalle-encabezado">
+            <div>
+                <p class="detalle-seccion-label">DETALLE</p>
+                @* número de pedido como protagonista visual *@
+                <h1 class="detalle-titulo">
+                    Pedido
+                    <span class="detalle-numero">#@detallePedido.IdPedido</span>
+                </h1>
+                <p class="detalle-fecha-registro">
+                    @detallePedido.FechaPedido.ToString("dd/MM/yyyy")
+                    · @detallePedido.FechaPedido.ToString("HH:mm") hs
+                </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button class="btn btn-buscar" @onclick="VolverALista">
+                    <i class="bi bi-arrow-left me-1"></i> Volver
+                </button>
+            </div>
+        </div>
+
+        @* ---- FILA INFO: CLIENTE (izquierda) + ESTADO (derecha) ---- *@
+        @* el grid 2fr 1fr hace que cliente ocupe 2/3 y estado 1/3 del ancho *@
+        <div class="detalle-info-row">
+
+            @* tarjeta cliente — sin grid-column span para que respete el grid *@
+            <div class="detalle-info-card">
+                <p class="detalle-info-label">CLIENTE</p>
+                <p class="detalle-info-nombre mt-1">@detallePedido.NombreCliente.ToUpper()</p>
+                <div class="detalle-cliente-campos">
+                    <div>
+                        <span class="detalle-campo-label">Teléfono</span>
+                        <span class="detalle-campo-valor">@detallePedido.Telefono</span>
+                    </div>
+                    <div>
+                        <span class="detalle-campo-label">Dirección</span>
+                        <span class="detalle-campo-valor">@detallePedido.Direccion</span>
+                    </div>
+                </div>
+            </div>
+
+            @* tarjeta estado — solo aparece UNA vez aquí *@
+            <div class="detalle-info-card detalle-estado-card">
+                <p class="detalle-info-label">ESTADO DEL PEDIDO</p>
+                <div style="margin-top:10px;">
+                    @* badge grande con punto de color *@
+                    <span class="badge-estado-grande @ObtenerClaseBadge(detallePedido.Estado)">
+                        <span class="badge-dot"></span>
+                        @detallePedido.Estado.ToString()
+                    </span>
+                </div>
+                @* botón cambiar estado — solo si no está entregado *@
+                @if (detallePedido.Estado != Practica.Entidades.Enums.EstadoPedido.Entregado)
+                {
+                    <button class="btn btn-editar btn-sm mt-3" @onclick="AbrirModalEstado">
+                        <i class="bi bi-arrow-repeat me-1"></i> Cambiar estado
+                    </button>
+                }
+                else
+                {
+                    <p class="detalle-estado-final">El pedido fue entregado.</p>
+                }
+            </div>
+
+        </div>
+
+        @* ---- TABLA DE PRODUCTOS ---- *@
+        <div class="detalle-productos-card">
+            <p class="detalle-productos-titulo">
+                <i class="bi bi-bag-check me-2"></i> PRODUCTOS DEL PEDIDO
+            </p>
+
+            @if (detallesAgrupados == null || detallesAgrupados.Count == 0)
+            {
+                <p style="color: var(--loza-muted); padding:16px;">No hay productos en este pedido.</p>
+            }
+            else
+            {
+                <table class="table-modern" style="border-radius:0; border:none;">
+                    <thead>
+                        <tr>
+                            <th>PRODUCTO</th>
+                            <th style="text-align:center;">CANTIDAD</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var detalle in detallesAgrupados)
+                        {
+                            <tr>
+                                <td style="font-weight:500;">@detalle.Tipo</td>
+                                <td style="text-align:center;">
+                                    <span class="badge-estado badge-enproceso">@detalle.Cantidad</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+
+    }
+</div>
+
+@* modal para cambiar el estado del pedido *@
+@if (mostrarModalEstado)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalEstado">
+        <div class="modal-loza" style="max-width:380px;" @onclick:stopPropagation="true">
+            @* stopPropagation evita que el click dentro del modal lo cierre *@
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Cambiar estado</h5>
+                    <p class="modal-loza-subtitle">Pedido #@detallePedido?.IdPedido</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalEstado">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-loza-body">
+                <label class="form-label">Nuevo estado</label>
+                <select class="form-input" @bind="estadoSeleccionado">
+                    @foreach (var estado in Enum.GetValues<EstadoPedido>()
+                                        .Where(e => EsCambioPermitido(detallePedido.Estado, e)))
+                    {
+                        <option value="@estado">@estado.ToString()</option>
+                    }
+                </select>
+                <div class="modal-loza-footer">
+                    <button class="btn btn-cancelar" @onclick="CerrarModalEstado">Cancelar</button>
+                    <button class="btn btn-guardar" @onclick="GuardarEstado">
+                        <i class="bi bi-check-lg me-1"></i> Confirmar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int IdPedido { get; set; }
+
+    private DetallePedidoViewModel? detallePedido;
+    private List<DetalleProductoViewModel> detallesAgrupados = new();
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    // Modal
+    private bool mostrarModalEstado = false;
+    private Practica.Entidades.Enums.EstadoPedido estadoSeleccionado;
+
+    // devuelve la clase CSS del badge según el estado
+    private string ObtenerClaseBadge(Practica.Entidades.Enums.EstadoPedido estado)
+    {
+        return estado switch
+        {
+            Practica.Entidades.Enums.EstadoPedido.Pendiente  => "badge-pendiente",
+            Practica.Entidades.Enums.EstadoPedido.Entregado  => "badge-entregado",
+            _ => "badge-cancelado"
+        };
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            detallePedido = await PedidoService.ObtenerDetalleCompletoAsync(IdPedido);
+
+            if (detallePedido != null && detallePedido.Detalles != null)
+            {
+                // agrupa los detalles por producto sumando cantidades
+                detallesAgrupados = detallePedido.Detalles
+                    .GroupBy(d => d.IdProducto)
+                    .Select(g => new DetalleProductoViewModel
+                    {
+                        IdProducto = g.Key,
+                        Tipo       = g.First().Tipo,
+                        Cantidad   = g.Sum(x => x.Cantidad)
+                    }).ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void VolverALista() => NavManager.NavigateTo("/pedido");
+
+    private void AbrirModalEstado()
+    {
+        estadoSeleccionado = detallePedido.Estado;
+        mostrarModalEstado = true;
+    }
+
+    private void CerrarModalEstado() => mostrarModalEstado = false;
+
+    private bool EsCambioPermitido(EstadoPedido actual, EstadoPedido nuevo)
+    {
+        if (actual == EstadoPedido.Entregado && // No permite volver de Entregado a Pendiente
+            nuevo  == EstadoPedido.Pendiente)
+            return false;
+
+        // Se permiten todos los demás cambios
+        return true;
+    }
+
+    private async Task GuardarEstado()
+    {
+        try
+        {
+            var solicitud = new ActualizarPedidoSolicitud(
+                detallePedido.IdPedido,
+                estadoSeleccionado
+            );
+
+            await PedidoService.ActualizarAsync(detallePedido.IdPedido, solicitud);
+            detallePedido.Estado = estadoSeleccionado; // actualiza el estado en la vista sin recargar
+            mostrarModalEstado = false;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+}
