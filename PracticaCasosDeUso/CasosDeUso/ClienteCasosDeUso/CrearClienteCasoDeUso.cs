@@ -28,6 +28,35 @@ namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
 
             var clienteRespuesta = new CrearClienteEnvoltorio();// contiene la respuesta 
 
+            //var listaClientes = await _crearclienterepositorio.ObtenerTodosClientes();
+            //bool dniExiste = listaClientes.Any(c => c.Dni == clienteDTO.Dni);
+
+            //if (dniExiste)
+            //{
+            //    errores.Add(new ValidacionErrorDTO
+            //    {
+            //        PropertyName = "Dni",
+            //        ErrorMessage = "El DNI ya existe en el sistema."
+            //    });
+
+            //    clienteRespuesta.ErroresValidacion = errores;
+
+            //    await _presentador.Manejar(clienteRespuesta);
+            //    return;
+            //}
+            // 1. Primero chequeás si el DNI existe pero está borrado
+            var clienteBorrado = await _crearclienterepositorio.ObtenerClienteBorradoPorDni(clienteDTO.Dni);
+
+            if (clienteBorrado != null)
+            {
+                clienteRespuesta.PuedeRestaurar = true;
+                clienteRespuesta.ClienteEliminadoId = clienteBorrado.Id;
+                clienteRespuesta.Mensaje = "El cliente con ese DNI fue eliminado anteriormente. ¿Desea restaurarlo?";
+                await _presentador.Manejar(clienteRespuesta);
+                return;
+            }
+
+            // 2. Luego chequeás si el DNI existe y está activo (igual que antes)
             var listaClientes = await _crearclienterepositorio.ObtenerTodosClientes();
             bool dniExiste = listaClientes.Any(c => c.Dni == clienteDTO.Dni);
 
@@ -40,7 +69,6 @@ namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
                 });
 
                 clienteRespuesta.ErroresValidacion = errores;
-
                 await _presentador.Manejar(clienteRespuesta);
                 return;
             }

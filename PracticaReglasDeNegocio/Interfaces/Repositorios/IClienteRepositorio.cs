@@ -11,6 +11,10 @@ namespace PracticaReglasDeNegocio.Interfaces.Repositorios
         Task BorrarCliente(int idCliente);
         Task<List<Cliente>> ObtenerTodosClientes();
 
+        Task<Cliente?> ObtenerClienteBorradoPorDni(string dni);
+        Task<Cliente?> ObtenerClienteBorradoPorId(int idCliente);
+        Task RestaurarCliente(int idCliente);
+
     }
 }
 

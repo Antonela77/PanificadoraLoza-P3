@@ -113,7 +113,7 @@
                             <h5 class="modal-title">Confirmar Eliminación</h5>
                         </div>
                         <div class="modal-body">
-                            <p>¿Estás seguro que deseas eliminar el cliente?</p>
+                            <p>¿Estás seguro que deseas eliminar el cliente <strong>@NombreClienteAEliminar</strong>?</p>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-cancelar" @onclick="CancelarEliminar">Cancelar</button>
@@ -304,7 +304,9 @@
     private bool isLoading = true; //indica si los datos se están cargando
     private string? errorMessage; //mensaje de error en caso de fallo
     private int ClienteIdAEliminar;
+    private string NombreClienteAEliminar = "";
     private bool MostrarConfirmacion = false;
+
 
     // ---- MODAL CREAR ----
     private bool mostrarModalCrear = false;
@@ -509,6 +511,7 @@
     private void ConfirmarEliminar(int idCliente)
     {
         ClienteIdAEliminar = idCliente;
+        NombreClienteAEliminar = clientes?.FirstOrDefault(c => c.IdCliente == idCliente)?.NombreCliente ?? "el cliente";
         MostrarConfirmacion = true;
     }
 
@@ -532,6 +535,7 @@
     {
         MostrarConfirmacion = false;
         ClienteIdAEliminar = 0;
+        NombreClienteAEliminar = "";
     }
 
     // ========================
