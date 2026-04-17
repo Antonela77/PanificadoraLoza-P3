@@ -230,13 +230,17 @@
 
     private void CerrarModalEstado() => mostrarModalEstado = false;
 
+    // Bloquea todos los cambios inválidos desde el frontend
     private bool EsCambioPermitido(EstadoPedido actual, EstadoPedido nuevo)
     {
-        if (actual == EstadoPedido.Entregado && // No permite volver de Entregado a Pendiente
-            nuevo  == EstadoPedido.Pendiente)
+        // No se puede volver a Pendiente desde ningún otro estado
+        if (nuevo == EstadoPedido.Pendiente && actual != EstadoPedido.Pendiente)
             return false;
 
-        // Se permiten todos los demás cambios
+        // No tiene sentido seleccionar el mismo estado
+        if (nuevo == actual)
+            return false;
+
         return true;
     }
 
