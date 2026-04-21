@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Components.Forms;
+﻿using Microsoft.AspNetCore.Components.Forms;
 using Practica.Blazor.ViewModels.ClienteViewModels;
 using Practica.Blazor.ViewModels.PedidoViewModels;
 using Practica.Blazor.ViewModels.TipoProductoViewModels;
@@ -17,11 +17,16 @@ namespace Practica.Blazor.Pages.Pedido
         private EditContext? detalleEditContext;
         private bool mostrarErrorDetalle = false;
 
+        // fecha mínima seleccionable en el date picker = hoy + 48hs
+        // se usa como atributo "min" del input type="date" para restricción visual
+        // la validación real de las 48hs vive en CrearPedidoCasoDeUso
+        private string fechaMinima = DateTime.Now.AddHours(48).ToString("yyyy-MM-dd");
+
         // listas que se llenan con los clientes y tipos de productos
         private List<ClienteRespuestaViewModel> clientes = new();
         private List<TipoProductoRespuestaViewModel> tipos = new();
 
-        // M�todo que se ejecuta cuando la p�gina se inicializa
+        // Método que se ejecuta cuando la página se inicializa
         protected override async Task OnInitializedAsync()
         {
             // Traer todos los clientes desde el backend
@@ -33,7 +38,7 @@ namespace Practica.Blazor.Pages.Pedido
             // Inicializar EditContext para el detalle
             detalleEditContext = new EditContext(detallePedido);
         }
-        
+
 
         private void AgregarDetalle()
         {
@@ -42,12 +47,12 @@ namespace Practica.Blazor.Pages.Pedido
             if (detallePedido.IdTipoProducto <= 0)
             {
                 mostrarErrorDetalle = true;
-                
+
                 return;
             }
-            if ( detallePedido.Cantidad < 1 || detallePedido.Cantidad > 100)
+            if (detallePedido.Cantidad < 1 || detallePedido.Cantidad > 100)
             {
-                
+
                 errorMessage = "La cantidad debe estar entre 1 y 100";
                 return;
             }
@@ -60,19 +65,19 @@ namespace Practica.Blazor.Pages.Pedido
 
             detallePedido = new DetallePedido();
         }
-        
+
         private void EliminarDetalle(DetallePedido detalle)
         {
             pedidoModelo.DetallesPedido.Remove(detalle);
         }
-        // M�todo que se ejecuta al enviar el formulario
+        // Método que se ejecuta al enviar el formulario
         private void Cancelar()
         {
             NavManager.NavigateTo("/pedido");
         }
         private async Task HandleValidSubmit()
         {
-            
+
             if (pedidoModelo.DetallesPedido.Count == 0)
             {
                 errorMessage = "Debe agregar al menos un producto al pedido.";
@@ -81,23 +86,24 @@ namespace Practica.Blazor.Pages.Pedido
 
             try
             {
-                // Mapear ViewModel  DTO que espera el servicio
+                // Mapear ViewModel → DTO que espera el servicio
+                // ahora incluimos FechaEntrega que viene del formulario
                 var dtoCrear = new CrearPedidoSolicitudDTO
                 (
-                      pedidoModelo.IdCliente,
-                    pedidoModelo.FechaPedido,
+                    pedidoModelo.IdCliente,
+                    pedidoModelo.FechaPedido,   // fecha en que se registra el pedido = ahora
+                    pedidoModelo.FechaEntrega,  // fecha de entrega elegida por el usuario
                     pedidoModelo.DetallesPedido.Select(d => new DetallePedidoDTO
                     {
                         IdProducto = d.IdTipoProducto,
                         Cantidad = d.Cantidad
                     }).ToList()
-
                 );
 
-                await pedidoService.CrearAsync(dtoCrear); // 
+                await pedidoService.CrearAsync(dtoCrear);
 
                 successMessage = "Pedido creado exitosamente. Redirigiendo...";
-                await Task.Delay(1000);
+                await Task.Delay(1000); //espera un segundo para que el usuario vea el mensaje
                 NavManager.NavigateTo("/pedido");
             }
             catch (Exception ex)

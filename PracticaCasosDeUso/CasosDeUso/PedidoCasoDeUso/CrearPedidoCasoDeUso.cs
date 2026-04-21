@@ -17,6 +17,9 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
         private readonly IClienteRepositorio _clienteRepositorio;
         private readonly ITipoProductoRepositorio _tipoProductoRepositorio;
 
+        // cantidad mínima de horas de anticipación requeridas para hacer un pedido
+        // se define como constante para que sea fácil de modificar en el futuro
+        private const int HorasMinimas = 48;
         public CrearPedidoCasoDeUso(IPedidoRepositorio pedidoRepositorio,
                                      ICrearPedidoPuertoDeSalida pedidoPresentador,
                                      IClienteRepositorio clienteRepositorio,
@@ -45,7 +48,28 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                     errores.Add(new ValidacionErrorDTO { PropertyName = "IdProducto", ErrorMessage = $"El tipo de producto con ID {detalle.IdProducto} no existe." });
             }
 
+            // ---- anticipación mínima de 48 horas ----
+            // Calculamos la diferencia entre la fecha de entrega pedida y el momento actual.
+            // Si la diferencia es menor a 48hs, el pedido no puede registrarse 
 
+            var horasDeAnticipacion = (pedidoDTO.FechaEntrega - DateTime.Now).TotalHours;
+            if (horasDeAnticipacion < HorasMinimas)
+            {
+                errores.Add(new ValidacionErrorDTO
+                {
+                    PropertyName = "FechaEntrega",
+                    ErrorMessage = $"La fecha de entrega debe ser al menos {HorasMinimas} horas después de la fecha actual. " +
+                                   $"La fecha mínima permitida es {DateTime.Now.AddHours(HorasMinimas):dd/MM/yyyy HH:mm} hs."
+                });
+            }
+
+            // si hay errores de validación...
+            if (errores.Any())
+            {
+                pedidoRespuesta.ErroresValidacion = errores;
+                await _pedidoPresentador.Manejar(pedidoRespuesta);
+                return;
+            }
 
 
             // Validaciones básicas
@@ -92,7 +116,7 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 {
                     FechaCreado = DateTime.Now,
                     FechaActualizado = DateTime.Now
-                }; ;
+                };
                 await _pedidoRepositorio.CrearDetallePedido(detallePedido);
 
 

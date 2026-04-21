@@ -60,7 +60,8 @@
             <label class="form-label">Cantidad</label>
             <InputNumber class="form-input" @bind-Value="detallePedido.Cantidad" />
             @*InputNumber vinculado al ViewModel *@
-            @if (errorMessage == "La cantidad debe estar entre 1 y 100")
+
+            @if (errorMessage == "La cantidad debe estar entre 1 y 10000")
             {
                 <div class="text-danger">@errorMessage</div>
             }
@@ -100,7 +101,7 @@
     {
         <div class="alert-success-loza mb-2">@successMessage</div>
     }
-    @if (errorMessage != null && errorMessage != "La cantidad debe estar entre 1 y 100")
+    @if (errorMessage != null && errorMessage != "La cantidad debe estar entre 1 y 10000")
     {
         <div class="alert-error-loza mb-2">@errorMessage</div>
     }
