@@ -15,26 +15,42 @@ namespace Practica.Blazor.Services.ClienteService
             _http = http; // Asigna el HttpClient al campo privado _http
         }
         // Crear cliente
-        public async Task CrearAsync(CrearClienteSolicitudDTO cliente)
-        {   //le envía un post a la api con el cliente
+        public async Task<int?> CrearAsync(CrearClienteSolicitudDTO cliente)
+        {
             var httpResponse = await _http.PostAsJsonAsync("/crear/cliente", cliente);
-            //envía una solicitud POST a la URL "cliente" con el objeto cliente serializado como JSON
-            var response = await httpResponse.Content.ReadFromJsonAsync<CrearClienteEnvoltorio>();
-            //lee la respuesta de la api y la convierte a un objeto CrearClienteEnvoltorio
 
-            // si vino un error de validación
+            // leer como string primero para evitar excepciones en status 4xx
+            var json = await httpResponse.Content.ReadAsStringAsync();
+
+
+
+            // deserializar manualmente
+            var response = System.Text.Json.JsonSerializer.Deserialize<CrearClienteEnvoltorio>(
+                json,
+                new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+            );
+
+            // 409 = cliente eliminado
+            if (httpResponse.StatusCode == System.Net.HttpStatusCode.Conflict)
+                return response?.ClienteEliminadoId;
+
+            // errores de validación
             if (response?.ErroresValidacion?.Any() == true)
                 throw new Exception(response.ErroresValidacion.First().ErrorMessage);
 
-            // si el server devolvió error y no hubo envoltorio válido
+            // error genérico
             if (!httpResponse.IsSuccessStatusCode)
                 throw new Exception("Error del servidor.");
 
-            
-
-            // Si no hubo errores, la ejecución continúa y el Task termina.¿
+            return null;
         }
-       
+        public async Task RestaurarAsync(int idCliente)
+        {
+            var httpResponse = await _http.PutAsync($"cliente/restaurar/{idCliente}", null);
+
+            if (!httpResponse.IsSuccessStatusCode)
+                throw new Exception("Error al restaurar el cliente.");
+        }
 
 
         // Obtener todos los clientes

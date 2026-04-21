@@ -67,6 +67,44 @@
         <strong>Error al crear el cliente:</strong> @errorMessage
     </div>
 }
+
+    @* ================================ *@
+    @*   MODAL RESTAURAR CLIENTE        *@
+    @* ================================ *@
+    @if (mostrarModalRestaurar)
+    {
+        <div class="modal-loza-overlay">
+            <div class="modal-loza" @onclick:stopPropagation="true">
+
+                <div class="modal-loza-header">
+                    <div>
+                        <h5 class="modal-loza-title">Cliente eliminado</h5>
+                        <p class="modal-loza-subtitle">Este DNI pertenece a un cliente eliminado anteriormente</p>
+                    </div>
+                </div>
+
+                <div class="modal-loza-body">
+                    <p>El DNI ingresado corresponde a un cliente que fue eliminado del sistema.</p>
+                    <p>¿Deseas <strong>restaurarlo</strong> con sus datos originales?</p>
+
+                    @if (!string.IsNullOrEmpty(errorModalRestaurar))
+                    {
+                        <div class="alert-error-loza mb-2">@errorModalRestaurar</div>
+                    }
+                </div>
+
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="CancelarRestaurar">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarRestaurar">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar cliente
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    }
 </div>
 
 @code
@@ -77,6 +115,11 @@
 
     private string? errorMessage; //para errores que vienen de la api
     private string? successMessage;
+
+    // ---- MODAL RESTAURAR ----
+    private bool mostrarModalRestaurar = false;
+    private int idClienteARestaurar;
+    private string? errorModalRestaurar;
 
     protected override void OnInitialized()
     {
@@ -123,8 +166,20 @@
                 Correo = nuevoCliente.Correo
             };
 
+            var idEliminado = await ClienteService.CrearAsync(dtoCrear);
+
+
             // llama al servicio, envía el objeto nuevoCliente lleno a la API
-            await ClienteService.CrearAsync(dtoCrear);
+            if (idEliminado.HasValue)
+            {
+                // 409  hay cliente eliminado con ese DNI, mostrar modal
+                idClienteARestaurar = idEliminado.Value;
+                mostrarModalRestaurar = true;
+                StateHasChanged(); // fuerza que Blazor re-renderice y muestre el modal
+                return; // no redirige, espera la decisión del usuario
+            }
+           
+            // await ClienteService.CrearAsync(dtoCrear);
             successMessage = "Cliente creado exitosamente. Redirigiendo...";
             await Task.Delay(1000); //espera un segundo para que el usuario vea el mensaje
             //redirige
@@ -144,5 +199,28 @@
     private void Cancelar()
     {
         NavManager.NavigateTo("/clientes");
+    }
+
+    private async Task ConfirmarRestaurar()
+    {
+        try
+        {
+            errorModalRestaurar = null;
+            await ClienteService.RestaurarAsync(idClienteARestaurar);
+            mostrarModalRestaurar = false;
+            NavManager.NavigateTo("/clientes"); // redirige a la lista con el cliente restaurado
+        }
+        catch (Exception ex)
+        {
+            errorModalRestaurar = ex.Message;
+        }
+    }
+
+    private void CancelarRestaurar()
+    {
+        mostrarModalRestaurar = false;
+        errorModalRestaurar = null;
+        idClienteARestaurar = 0;
+        // el formulario queda abierto para que el usuario corrija el DNI
     }
 }
