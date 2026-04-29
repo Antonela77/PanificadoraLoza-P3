@@ -9,7 +9,6 @@ namespace Practica.Blazor.Pages.Pedido
     public partial class CrearPedido
     {
         // el viewmodel que va a usar el formulario
-
         private CrearPedidoViewModel pedidoModelo = new();
         private string? errorMessage; //para errores que vienen de la api
         private string? successMessage;
@@ -39,7 +38,6 @@ namespace Practica.Blazor.Pages.Pedido
             detalleEditContext = new EditContext(detallePedido);
         }
 
-
         private void AgregarDetalle()
         {
             mostrarErrorDetalle = false;
@@ -47,13 +45,11 @@ namespace Practica.Blazor.Pages.Pedido
             if (detallePedido.IdTipoProducto <= 0)
             {
                 mostrarErrorDetalle = true;
-
                 return;
             }
-            if (detallePedido.Cantidad < 1 || detallePedido.Cantidad > 100)
+            if (detallePedido.Cantidad < 1 || detallePedido.Cantidad > 10000)
             {
-
-                errorMessage = "La cantidad debe estar entre 1 y 100";
+                errorMessage = "La cantidad debe estar entre 1 y 10000";
                 return;
             }
 
@@ -70,14 +66,16 @@ namespace Practica.Blazor.Pages.Pedido
         {
             pedidoModelo.DetallesPedido.Remove(detalle);
         }
-        // Método que se ejecuta al enviar el formulario
+
+        // Método que se ejecuta al hacer click en Cancelar
         private void Cancelar()
         {
             NavManager.NavigateTo("/pedido");
         }
+
+        // Método que se ejecuta al enviar el formulario
         private async Task HandleValidSubmit()
         {
-
             if (pedidoModelo.DetallesPedido.Count == 0)
             {
                 errorMessage = "Debe agregar al menos un producto al pedido.";

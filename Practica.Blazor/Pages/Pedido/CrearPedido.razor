@@ -37,6 +37,22 @@
         <ValidationMessage For="@(() => pedidoModelo.IdCliente)" />
     </div>
 
+    @* fecha de entrega — mínimo 2 días desde hoy
+       la validación real vive en el caso de uso (CrearPedidoCasoDeUso),
+       este campo solo restringe visualmente para mejorar la experiencia del usuario *@
+    <div class="mb-3">
+        <label class="form-label">Fecha de entrega</label>
+        <input type="date"
+               class="form-input"
+               min="@fechaMinima"
+               @bind="pedidoModelo.FechaEntrega"
+               @bind:format="yyyy-MM-dd" />
+        <small style="color: var(--loza-muted); font-size:0.78rem;">
+            El pedido debe realizarse con al menos 48 horas de anticipación.
+        </small>
+        <ValidationMessage For="@(() => pedidoModelo.FechaEntrega)" />
+    </div>
+
     @* fila con producto + cantidad + botón agregar en línea *@
     <div style="display:flex; gap:10px; align-items:flex-end; margin-bottom:4px;">
 
@@ -60,7 +76,6 @@
             <label class="form-label">Cantidad</label>
             <InputNumber class="form-input" @bind-Value="detallePedido.Cantidad" />
             @*InputNumber vinculado al ViewModel *@
-
             @if (errorMessage == "La cantidad debe estar entre 1 y 10000")
             {
                 <div class="text-danger">@errorMessage</div>
