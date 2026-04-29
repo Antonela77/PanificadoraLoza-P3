@@ -75,6 +75,7 @@ namespace Practica.Blazor.Services.ClienteService
             {
                 IdCliente = dto.IdCliente,
                 NombreCliente = dto.NombreCliente,
+                ApellidoCliente= dto.ApellidoCliente,
                 Dni = dto.Dni,
                 Direccion = dto.Direccion,
                 Telefono = dto.Telefono,
@@ -102,6 +103,7 @@ namespace Practica.Blazor.Services.ClienteService
             {
                 IdCliente = dto.IdCliente,//asigna las propiedades del DTO a las propiedades del ViewModel
                 NombreCliente = dto.NombreCliente,
+                ApellidoCliente= dto.ApellidoCliente,
                 Dni = dto.Dni,
                 Direccion = dto.Direccion,
                 Telefono = dto.Telefono,

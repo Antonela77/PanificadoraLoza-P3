@@ -13,6 +13,7 @@ namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
         public int IdPedido { get; }
         public int IdCliente { get; }
         public string NombreCliente { get; } // Viene de la entidad Cliente
+        public string ApellidoCliente { get; } // Viene de la entidad Cliente
         public string Direccion { get; }
         public string Telefono { get; }
         public DateTime FechaPedido { get; }
@@ -20,11 +21,12 @@ namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
         
 
         // Constructor para garantizar la inmutabilidad
-        public ListadoPedidoDTO(int idPedido, int idCliente, string nombreCliente, string direccion, string telefono, DateTime fechaPedido, EstadoPedido estado)
+        public ListadoPedidoDTO(int idPedido, int idCliente, string nombreCliente, string apellidoCliente, string direccion, string telefono, DateTime fechaPedido, EstadoPedido estado)
         {
             IdPedido = idPedido;
             IdCliente = idCliente;
             NombreCliente = nombreCliente;
+            ApellidoCliente = apellidoCliente;
             Direccion = direccion;
             Telefono = telefono;
             FechaPedido = fechaPedido;

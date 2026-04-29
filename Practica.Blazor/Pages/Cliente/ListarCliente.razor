@@ -17,7 +17,7 @@
         <div class="search-box">
             <i class="bi bi-search search-box-icon"></i>
             <input class="search-box-input"
-                   placeholder="Buscar por nombre o DNI..."
+                   placeholder="Buscar por nombre, apellido o DNI..."
                    value="@BusquedaTexto"
                    @oninput="OnBusquedaInput" />
             @* @oninput ejecuta el filtro en cada tecla que se presiona, sin necesidad de botón *@
@@ -71,6 +71,7 @@
                 @* cabecera *@
                 <tr>
                     <th>NOMBRE</th>
+                    <th>APELLIDO</th>
                     <th>DNI</th>
                     <th>DIRECCIÓN</th>
                     <th>CORREO</th>
@@ -79,10 +80,11 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var cliente in clientes) @*recorre la lista de clientes*@
+                @foreach (var cliente in ClientesPaginados) @*recorre la lista de clientes*@
                 {
                     <tr>
                         <td>@cliente.NombreCliente.ToUpper()</td>
+                        <td>@cliente.ApellidoCliente.ToUpper()</td>
                         <td>@cliente.Dni</td>
                         <td>@cliente.Direccion.ToUpper()</td>
                         <td>@cliente.Correo.ToUpper()</td>
@@ -103,6 +105,43 @@
             </tbody>
         </table>
 
+        @if (TotalPaginas > 1)
+        {
+            <div class="loza-pagination-wrapper">
+                <div class="loza-pagination-container">
+                    @* Botón Anterior *@
+                    <button class="pag-nav-item" @onclick="() => CambiarPagina(PaginaActual - 1)"
+                            disabled="@(PaginaActual == 1)">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+
+                    @* Números *@
+                    <div class="pag-numbers-group">
+                        @for (int i = 1; i <= TotalPaginas; i++)
+                        {
+                            var pagina = i;
+                            <button class=@($"pag-number-item {(pagina == PaginaActual ? "active" : "")}")
+                                    @onclick="() => CambiarPagina(pagina)">
+                                @pagina
+                            </button>
+                        }
+                    </div>
+
+                    @* Botón Siguiente *@
+                    <button class="pag-nav-item" @onclick="() => CambiarPagina(PaginaActual + 1)"
+                            disabled="@(PaginaActual == TotalPaginas)">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="pag-status-text">
+                    Página <strong>@PaginaActual</strong> de <strong>@TotalPaginas</strong>
+                    <span class="dot-separator">•</span>
+                    <strong>@clientes?.Count</strong> clientes en total
+                </div>
+            </div>
+        }
+
         @* Modal confirmación eliminar *@
         @if (MostrarConfirmacion)
         {
@@ -113,7 +152,7 @@
                             <h5 class="modal-title">Confirmar Eliminación</h5>
                         </div>
                         <div class="modal-body">
-                            <p>¿Estás seguro que deseas eliminar el cliente <strong>@NombreClienteAEliminar</strong>?</p>
+                            <p>¿Estás seguro que deseas eliminar el cliente <strong>@NombreClienteAEliminar @ApellidoClienteAEliminar</strong>?</p>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-cancelar" @onclick="CancelarEliminar">Cancelar</button>
@@ -156,6 +195,14 @@
                             <InputText class="form-input" @bind-Value="nuevoCliente.NombreCliente" />
                             <ValidationMessage For="@(() => nuevoCliente.NombreCliente)" />
                         </div>
+
+                     
+                        <div class="mb-3">
+                            <label class="form-label">Apellido</label>
+                            <InputText class="form-input" @bind-Value="nuevoCliente.ApellidoCliente" />
+                            <ValidationMessage For="@(() => nuevoCliente.ApellidoCliente)" />
+                        </div>
+
                         <div class="mb-3">
                             <label class="form-label">DNI</label>
                             <input class="form-input"
@@ -239,14 +286,21 @@
                         <div class="modal-loza-grid">
                             <div class="mb-3">
                                 <label class="form-label">Nombre</label>
-                                <input class="form-input" @bind="modeloEditar.NombreCliente" />
+                                <input class="form-input" @bind="modeloEditar.NombreCliente" disabled />
                                 <ValidationMessage For="@(() => modeloEditar.NombreCliente)" />
                             </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Apellido</label>
+                                <input class="form-input" @bind="modeloEditar.ApellidoCliente" disabled />
+                                <ValidationMessage For="@(() => modeloEditar.ApellidoCliente)" />
+                            </div>
+
                             <div class="mb-3">
                                 <label class="form-label">DNI</label>
                                 <input class="form-input"
                                        value="@modeloEditar.Dni"
-                                       @oninput="e => modeloEditar.Dni = LimpiarNumeros(e.Value?.ToString())" />
+                                       @oninput="e => modeloEditar.Dni = LimpiarNumeros(e.Value?.ToString())"disabled />
                                 <ValidationMessage For="@(() => modeloEditar.Dni)" />
                             </div>
                         </div>
@@ -305,6 +359,7 @@
     private string? errorMessage; //mensaje de error en caso de fallo
     private int ClienteIdAEliminar;
     private string NombreClienteAEliminar = "";
+    private string ApellidoClienteAEliminar = "";
     private bool MostrarConfirmacion = false;
 
 
@@ -321,8 +376,22 @@
     private int idClienteEditar; // guarda el id del cliente que se está editando
     private ActualizarClienteViewModel modeloEditar = new();
     private string? errorModalEditar;
+    
+    // ---- PAGINACIÓN ----
+    private int PaginaActual = 1;
+    private int ClientesPorPagina = 10; // podés cambiar este valor
+    private int TotalPaginas => (int)Math.Ceiling((clientesBackup.Count) / (double)ClientesPorPagina);
 
-
+    private List<ClienteRespuestaViewModel> ClientesPaginados =>
+        clientes?
+            .Skip((PaginaActual - 1) * ClientesPorPagina)
+            .Take(ClientesPorPagina)
+            .ToList() ?? new();
+    private void CambiarPagina(int pagina)
+    {
+        if (pagina < 1 || pagina > TotalPaginas) return;
+        PaginaActual = pagina;
+    }
     
 
     protected override async Task OnInitializedAsync() //método que se ejecuta al inicializar el componente carga los clientes
@@ -351,6 +420,7 @@
 
     private void FiltrarClientes()
     {
+        PaginaActual = 1;
         if (string.IsNullOrWhiteSpace(BusquedaTexto))
         {
             // si está vacío muestra todos
@@ -372,8 +442,11 @@
         {
             clientes = clientesBackup
                 .Where(c =>
-                    c.NombreCliente != null &&
-                    c.NombreCliente.Contains(texto, StringComparison.OrdinalIgnoreCase)
+                    (c.NombreCliente != null &&
+                    c.NombreCliente.Contains(texto, StringComparison.OrdinalIgnoreCase))
+                    ||
+                    (c.ApellidoCliente != null &&
+                     c.ApellidoCliente.Contains(texto, StringComparison.OrdinalIgnoreCase))
                 )
                 .ToList();
         }
@@ -383,6 +456,7 @@
     {
         clientes = clientesBackup;
         BusquedaTexto = "";
+        PaginaActual = 1;
     }
 
     // ========================
@@ -413,12 +487,14 @@
             errorModalCrear = null;
 
             nuevoCliente.NombreCliente = nuevoCliente.NombreCliente?.Trim();
+            nuevoCliente.ApellidoCliente = nuevoCliente.ApellidoCliente?.Trim();
             nuevoCliente.Direccion = nuevoCliente.Direccion?.Trim();
             nuevoCliente.Correo = nuevoCliente.Correo?.Trim().ToLowerInvariant();
 
             var dtoCrear = new CrearClienteSolicitudDTO // convierte el ViewModel al DTO que espera la API
             {
                 NombreCliente = nuevoCliente.NombreCliente.ToUpperInvariant(),
+                ApellidoCliente = nuevoCliente.ApellidoCliente.ToUpperInvariant(),
                 Dni = nuevoCliente.Dni,
                 Direccion = nuevoCliente.Direccion.ToUpperInvariant(),
                 Telefono = nuevoCliente.Telefono,
@@ -457,6 +533,7 @@
             // mapea los datos al modelo de edición para mostrarlos en el formulario
             modeloEditar.IdCliente = cliente.IdCliente;
             modeloEditar.NombreCliente = cliente.NombreCliente;
+            modeloEditar.ApellidoCliente = cliente.ApellidoCliente;
             modeloEditar.Dni = cliente.Dni;
             modeloEditar.Direccion = cliente.Direccion;
             modeloEditar.Telefono = cliente.Telefono;
@@ -483,6 +560,7 @@
         try
         {
             modeloEditar.NombreCliente = modeloEditar.NombreCliente?.Trim();
+            modeloEditar.ApellidoCliente = modeloEditar.ApellidoCliente?.Trim();
             modeloEditar.Direccion = modeloEditar.Direccion?.Trim();
             modeloEditar.Correo = modeloEditar.Correo?.Trim().ToLowerInvariant();
 
@@ -490,6 +568,7 @@
             var dto = new ActualizarClienteSolicitud(
                 modeloEditar.IdCliente,
                 modeloEditar.NombreCliente,
+                modeloEditar.ApellidoCliente,
                 modeloEditar.Dni,
                 modeloEditar.Direccion,
                 modeloEditar.Telefono,
@@ -514,7 +593,10 @@
     private void ConfirmarEliminar(int idCliente)
     {
         ClienteIdAEliminar = idCliente;
-        NombreClienteAEliminar = clientes?.FirstOrDefault(c => c.IdCliente == idCliente)?.NombreCliente ?? "el cliente";
+        // NombreClienteAEliminar = clientes?.FirstOrDefault(c => c.IdCliente == idCliente)?.NombreCliente ?? "el cliente";
+        var cliente = clientes?.FirstOrDefault(c => c.IdCliente == idCliente);
+        NombreClienteAEliminar = cliente?.NombreCliente ?? "el cliente";
+        ApellidoClienteAEliminar = cliente?.ApellidoCliente ?? "";
         MostrarConfirmacion = true;
     }
 
@@ -539,6 +621,7 @@
         MostrarConfirmacion = false;
         ClienteIdAEliminar = 0;
         NombreClienteAEliminar = "";
+        ApellidoClienteAEliminar = "";
     }
 
     // ========================

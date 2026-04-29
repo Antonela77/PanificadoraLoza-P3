@@ -27,6 +27,7 @@ namespace ClientePresentadores
 
                 services.AddScoped<IObtenerTodosClientesPuertoDeSalida, ObtenerTodosClientesPresentador>();
 
+            services.AddScoped<IRestaurarClientePuertoDeSalida, RestaurarClientePresentador>();
 
                 services.AddScoped<IEliminarTipoProductoPuertoDeSalida, EliminarTipoProductoPresentador>();
                 services.AddScoped<IActualizarTipoProductoPuertoDeSalida, ActualizarTipoProductoPresentador>();

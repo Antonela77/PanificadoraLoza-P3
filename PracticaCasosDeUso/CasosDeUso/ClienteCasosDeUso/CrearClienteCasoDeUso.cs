@@ -84,6 +84,10 @@ namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
                    .NotNullOrEmpty()
                    .MinLength(3)
                    .MaxLength(30);
+                Validador.Contra(clienteDTO.ApellidoCliente, "Apellido Cliente")
+                   .NotNullOrEmpty()
+                   .MinLength(3)
+                   .MaxLength(30);
 
                 Validador.Contra(clienteDTO.Direccion, "Direccion")
                    .NotNullOrEmpty()
@@ -127,6 +131,7 @@ namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
             {
 
                 NombreCliente = clienteDTO.NombreCliente,
+                ApellidoCliente = clienteDTO.ApellidoCliente,
                 Dni = clienteDTO.Dni,
                 Direccion = clienteDTO.Direccion,
                 Telefono = clienteDTO.Telefono,

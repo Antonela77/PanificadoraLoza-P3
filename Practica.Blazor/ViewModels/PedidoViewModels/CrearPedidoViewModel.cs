@@ -11,6 +11,7 @@ namespace Practica.Blazor.ViewModels.PedidoViewModels
 
         public string? NombreCliente { get; set; } // para que muestre el nombre del cliente en la búsqueda/autocomplete
 
+        public string? ApellidoCliente { get; set; } // para que muestre el apellido del cliente en la búsqueda/autocomplete
         public List<DetallePedido> DetallesPedido { get; set; } = new List<DetallePedido>();
 
         [Required(ErrorMessage = "Debe ingresar la fecha del pedido.")]

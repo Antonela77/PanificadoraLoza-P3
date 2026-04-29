@@ -42,7 +42,8 @@ namespace Practica.Blazor.Services.PedidoService
             {
                 IdPedido = dto.IdPedido,
                 IdCliente = dto.IdCliente,
-                NombreCliente = dto.NombreCliente,                
+                NombreCliente = dto.NombreCliente,  
+                ApellidoCliente = dto.ApellidoCliente,
                 FechaPedido = dto.FechaPedido,
                 Estado= dto.Estado
             }).ToList();// convierte la lista de DTOs a una lista de ViewModels
@@ -64,7 +65,8 @@ namespace Practica.Blazor.Services.PedidoService
             {
                 IdPedido = dto.IdPedido,
                 IdCliente = dto.IdCliente,
-                NombreCliente = dto.NombreCliente,                
+                NombreCliente = dto.NombreCliente,  
+                ApellidoCliente = dto.ApellidoCliente,
                 FechaPedido = dto.FechaPedido,
                 Estado=dto.Estado
             };

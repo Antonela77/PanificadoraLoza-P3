@@ -27,6 +27,7 @@ namespace PracticaControladores
 
             services.AddScoped<IObtenerTodosClientesControlador, ObtenerTodosClientesControlador>();
 
+            services.AddScoped<IRestaurarClienteControlador, RestaurarClienteControlador>();
 
             services.AddScoped<ICrearTipoProductoControlador, CrearTipoProductoControlador>();
             services.AddScoped<IEliminarTipoProductoControlador, EliminarTipoProductoControlador>();

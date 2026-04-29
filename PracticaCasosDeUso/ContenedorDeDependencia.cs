@@ -28,6 +28,8 @@ namespace PracticaCasosDeUso
 
             services.AddScoped<IObtenerTodosClientesPuertoDeEntrada, ObtenerTodosClientesCasoDeUso>();
 
+            services.AddScoped<IRestaurarClientePuertoDeEntrada, RestaurarClienteCasoDeUso>();
+
             services.AddScoped<ICrearTipoProductoPuertoDeEntrada, CrearTipoProductoCasoDeUso>();
 
             services.AddScoped<IActualizarTipoProductoPuertoDeEntrada, ActualizarTipoProductoCasoDeUso>();

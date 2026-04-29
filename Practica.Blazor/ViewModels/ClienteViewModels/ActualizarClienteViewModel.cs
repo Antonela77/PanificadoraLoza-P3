@@ -11,6 +11,10 @@ namespace Practica.Blazor.ViewModels.ClienteViewModels
         [MaxLength(30, ErrorMessage = "El nombre no puede tener más de 30 caracteres.")]
         public string? NombreCliente { get; set; }
 
+        [MinLength(3, ErrorMessage = "Debe tener al menos 3 caracteres.")]
+        [RegularExpression(@"^[a-zA-ZÁÉÍÓÚáéíóúñÑ\s]+$", ErrorMessage = "El apellido solo puede contener letras.")]
+        [MaxLength(30, ErrorMessage = "El apellido no puede tener más de 30 caracteres.")]
+        public string? ApellidoCliente { get; set; }
 
         [RegularExpression("^[0-9]+$", ErrorMessage = "El DNI solo puede contener números.")]
         [StringLength(8, MinimumLength = 7, ErrorMessage = "El DNI debe tener entre 7 y 8 dígitos.")]

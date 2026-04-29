@@ -55,6 +55,7 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 idPedido: pedido.Id,
                 idCliente: pedido.Cliente.Id,
                 nombreCliente: pedido.Cliente.NombreCliente,
+                apellidoCliente: pedido.Cliente.ApellidoCliente,
                 direccion: pedido.Cliente.Direccion,
                 telefono: pedido.Cliente.Telefono,
                 estado: pedido.Estado,
