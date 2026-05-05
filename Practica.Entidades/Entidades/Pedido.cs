@@ -12,14 +12,9 @@ namespace Practica.Entidades.Entidades
         public EstadoPedido Estado { get; set; } = EstadoPedido.Pendiente;
         // claves foráneas 
         public int IdCliente { get; set; }
-
-        // Navegación
-        // después
         public Cliente? Cliente { get; set; }
+        public MetodoPago? MetodoPago { get; set; }
         public ICollection<DetallePedido> Detalles { get; set; } = new List<DetallePedido>();
-
-
-
 
     }
 }

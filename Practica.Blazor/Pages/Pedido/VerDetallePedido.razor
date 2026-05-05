@@ -5,6 +5,7 @@
 @using Practica.Blazor.Services.PedidoService
 @using Practica.Blazor.ViewModels.PedidoViewModels
 @using PracticaReglasDeNegocio.DTOs.PedidoDTOs
+@using Practica.Entidades.Enums
 
 <div class="page-container">
 
@@ -149,13 +150,35 @@
             </div>
             <div class="modal-loza-body">
                 <label class="form-label">Nuevo estado</label>
-                <select class="form-input" @bind="estadoSeleccionado">
+                <select class="form-input" value="@estadoSeleccionado"
+                        @onchange="OnEstadoChange">
                     @foreach (var estado in Enum.GetValues<EstadoPedido>()
-                                        .Where(e => EsCambioPermitido(detallePedido.Estado, e)))
+                                    .Where(e => EsCambioPermitido(detallePedido.Estado, e)))
                     {
                         <option value="@estado">@estado.ToString()</option>
                     }
                 </select>
+
+                @* aparece solo cuando se selecciona Entregado *@
+                @if (estadoSeleccionado == EstadoPedido.Entregado)
+                {
+                    <div class="mb-3 mt-3">
+                        <label class="form-label">Método de pago</label>
+                        <select class="form-input" value="@metodoPagoSeleccionado"
+                                @onchange="OnMetodoPagoChange">
+                            <option value="">-- Seleccioná un método --</option>
+                            @foreach (var metodo in Enum.GetValues<MetodoPago>())
+                            {
+                                <option value="@metodo">@ObtenerNombreMetodoPago(metodo)</option>
+                            }
+                        </select>
+                        @if (errorMetodoPago != null)
+                        {
+                            <div class="text-danger mt-1">@errorMetodoPago</div>
+                        }
+                    </div>
+                }
+
                 <div class="modal-loza-footer">
                     <button class="btn btn-cancelar" @onclick="CerrarModalEstado">Cancelar</button>
                     <button class="btn btn-guardar" @onclick="GuardarEstado">
@@ -175,6 +198,9 @@
     private List<DetalleProductoViewModel> detallesAgrupados = new();
     private bool isLoading = true;
     private string? errorMessage;
+    // método de pago seleccionado en el modal — nullable porque solo aplica al entregar
+    private MetodoPago? metodoPagoSeleccionado;
+    private string? errorMetodoPago;
 
     // Modal
     private bool mostrarModalEstado = false;
@@ -225,6 +251,9 @@
     private void AbrirModalEstado()
     {
         estadoSeleccionado = detallePedido.Estado;
+        metodoPagoSeleccionado = null; // resetea el método de pago cada vez que se abre
+        errorMetodoPago = null;
+        errorMessage = null;
         mostrarModalEstado = true;
     }
 
@@ -246,15 +275,28 @@
 
     private async Task GuardarEstado()
     {
+        errorMetodoPago = null;
+        errorMessage = null;
+
+        // si el estado nuevo es Entregado, el método de pago es obligatorio
+        if (estadoSeleccionado == EstadoPedido.Entregado && metodoPagoSeleccionado == null)
+        {
+            errorMetodoPago = "Debe seleccionar un método de pago.";
+            return;
+        }
+
         try
         {
             var solicitud = new ActualizarPedidoSolicitud(
                 detallePedido.IdPedido,
-                estadoSeleccionado
+                estadoSeleccionado,
+                metodoPagoSeleccionado  // puede ser null si el estado es Cancelado
             );
 
             await PedidoService.ActualizarAsync(detallePedido.IdPedido, solicitud);
-            detallePedido.Estado = estadoSeleccionado; // actualiza el estado en la vista sin recargar
+
+            // actualiza la vista sin recargar la página
+            detallePedido.Estado = estadoSeleccionado;
             mostrarModalEstado = false;
         }
         catch (Exception ex)
@@ -262,4 +304,34 @@
             errorMessage = ex.Message;
         }
     }
+    private string ObtenerNombreMetodoPago(MetodoPago metodo)
+    {
+        return metodo switch
+        {
+            MetodoPago.Efectivo => "Efectivo",
+            MetodoPago.Transferencia => "Transferencia",
+            MetodoPago.TarjetaDebito => "Tarjeta de débito",
+            MetodoPago.TarjetaCredito => "Tarjeta de crédito",
+            _ => metodo.ToString()
+        };
+    }
+    private void OnEstadoChange(ChangeEventArgs e)
+    {
+        // parsea el valor seleccionado y actualiza la variable
+        // esto fuerza el re-render del @if que muestra el método de pago
+        if (Enum.TryParse<EstadoPedido>(e.Value?.ToString(), out var estadoNuevo))
+        {
+            estadoSeleccionado = estadoNuevo;
+            metodoPagoSeleccionado = null; // resetea el método de pago si cambia el estado
+            errorMetodoPago = null;
+        }
+    }
+    private void OnMetodoPagoChange(ChangeEventArgs e)
+    {
+        if (Enum.TryParse<MetodoPago>(e.Value?.ToString(), out var metodo))
+            metodoPagoSeleccionado = metodo;
+        else
+            metodoPagoSeleccionado = null;
+    }
+
 }

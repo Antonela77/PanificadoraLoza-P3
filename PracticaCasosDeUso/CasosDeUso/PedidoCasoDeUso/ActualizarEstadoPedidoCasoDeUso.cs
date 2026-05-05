@@ -1,10 +1,10 @@
-﻿using PracticaReglasDeNegocio.DTOs.PedidoDTOs;
+﻿using Practica.Entidades.Enums;
+using PracticaReglasDeNegocio.DTOs.PedidoDTOs;
 using PracticaReglasDeNegocio.DTOs.ValidacionDTO;
 using PracticaReglasDeNegocio.Envoltorios.PedidoEnvoltorio;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.PedidoPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.PedidoPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Repositorios;
-using Practica.Entidades.Enums;
 
 namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
 {
@@ -26,7 +26,7 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
             var respuesta = new ActualizarPedidoEnvoltorio();
             var errores = new List<ValidacionErrorDTO>();
 
-            // Obtener pedido existente
+            // obtener pedido existente
             var pedidoExistente = await _pedidoRepositorio.ObtenerPedidoPorId(solicitud.IdPedido);
             if (pedidoExistente == null)
             {
@@ -40,8 +40,8 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 return;
             }
 
-            // Validaciones de estado
-            switch (solicitud.Estado) //switch para validar el estado del pedido
+            // validaciones de estado 
+            switch (solicitud.Estado)
             {
                 case EstadoPedido.Entregado:
                     if (pedidoExistente.Estado != EstadoPedido.Pendiente)
@@ -49,6 +49,14 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                         {
                             PropertyName = "Estado",
                             ErrorMessage = "Solo se puede entregar un pedido pendiente"
+                        });
+
+                    //si se entrega, el método de pago es obligatorio
+                    if (solicitud.MetodoPago == null)
+                        errores.Add(new ValidacionErrorDTO
+                        {
+                            PropertyName = "MetodoPago",
+                            ErrorMessage = "Debe seleccionar un método de pago al entregar el pedido"
                         });
                     break;
 
@@ -77,11 +85,14 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 return;
             }
 
-            // Actualizar estado
+            // actualizar estado
             pedidoExistente.Estado = solicitud.Estado;
             pedidoExistente.FechaActualizado = DateTime.Now;
 
-            // Guardar cambios en la base
+            //solo guardamos el método de pago si el estado es Entregado
+            if (solicitud.Estado == EstadoPedido.Entregado)
+                pedidoExistente.MetodoPago = solicitud.MetodoPago;
+
             await _pedidoRepositorio.GuardarCambios();
 
             respuesta.IdPedido = pedidoExistente.Id;
