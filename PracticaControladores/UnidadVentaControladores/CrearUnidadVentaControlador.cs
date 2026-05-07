@@ -1,18 +1,18 @@
-﻿using PracticaPresentadores.UnidadVentaPresentadores;
-using PracticaReglasDeNegocio.DTOs.UnidadVentaDTOs;
+﻿using PracticaReglasDeNegocio.DTOs.UnidadVentaDTOs;
 using PracticaReglasDeNegocio.Envoltorios.UnidadVentaEnvoltorio;
 using PracticaReglasDeNegocio.Interfaces.Controladores.UnidadVentaControladores;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UnidadVentaPuertosDeEntrada;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.UnidadVentaPuertosDeSalida;
 namespace PracticaControladores.UnidadVentaControladores
 {
     public class CrearUnidadVentaControlador : ICrearUnidadVentaControlador
     {
         private readonly ICrearUnidadVentaPuertoDeEntrada _casoDeUso;
-        private readonly CrearUnidadVentaPresentador _presentador;
+        private readonly ICrearUnidadVentaPuertoDeSalida _presentador;
 
         public CrearUnidadVentaControlador(
             ICrearUnidadVentaPuertoDeEntrada casoDeUso,
-            CrearUnidadVentaPresentador presentador)
+            ICrearUnidadVentaPuertoDeSalida presentador)
         {
             _casoDeUso = casoDeUso;
             _presentador = presentador;

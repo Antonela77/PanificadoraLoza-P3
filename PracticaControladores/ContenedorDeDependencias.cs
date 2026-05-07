@@ -4,7 +4,6 @@ using PracticaControladores.ClienteControladores;
 using PracticaControladores.PedidoControladores;
 using PracticaControladores.TipoProductoControladores;
 using PracticaControladores.UnidadVentaControladores;
-using PracticaPresentadores.UnidadVentaPresentadores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.ClienteControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.PedidoControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.TipoProductoControladores;
@@ -45,11 +44,6 @@ namespace PracticaControladores
             services.AddScoped<IActualizarUnidadVentaPuertoDeEntrada, ActualizarUnidadVentaCasoDeUso>();
             services.AddScoped<IEliminarUnidadVentaPuertoDeEntrada, EliminarUnidadVentaCasoDeUso>();
 
-            // UnidadVenta — presentadores
-            services.AddScoped<CrearUnidadVentaPresentador>();
-            services.AddScoped<ObtenerUnidadesVentaPresentador>();
-            services.AddScoped<ActualizarUnidadVentaPresentador>();
-            services.AddScoped<EliminarUnidadVentaPresentador>();
 
             // UnidadVenta — controladores
             services.AddScoped<ICrearUnidadVentaControlador, CrearUnidadVentaControlador>();
