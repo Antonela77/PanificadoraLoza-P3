@@ -42,15 +42,21 @@ namespace ClientePresentadores
             services.AddScoped<IEliminarPedidoPuertoDeSalida, EliminarPedidoPresentador>();
             services.AddScoped<IObtenerDetallePedidoPuertoDeSalida, ObtenerDetallePedidoPresentador>();
 
-            services.AddScoped<ICrearUnidadVentaPuertoDeSalida, CrearUnidadVentaPresentador>();
-            services.AddScoped<IObtenerUnidadesVentaPuertoDeSalida, ObtenerUnidadesVentaPresentador>();
-            services.AddScoped<IActualizarUnidadVentaPuertoDeSalida, ActualizarUnidadVentaPresentador>();
-            services.AddScoped<IEliminarUnidadVentaPuertoDeSalida, EliminarUnidadVentaPresentador>();
-
             services.AddScoped<CrearUnidadVentaPresentador>();
+            services.AddScoped<ICrearUnidadVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<CrearUnidadVentaPresentador>());
+
             services.AddScoped<ObtenerUnidadesVentaPresentador>();
+            services.AddScoped<IObtenerUnidadesVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<ObtenerUnidadesVentaPresentador>());
+
             services.AddScoped<ActualizarUnidadVentaPresentador>();
+            services.AddScoped<IActualizarUnidadVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<ActualizarUnidadVentaPresentador>());
+
             services.AddScoped<EliminarUnidadVentaPresentador>();
+            services.AddScoped<IEliminarUnidadVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<EliminarUnidadVentaPresentador>());
             return services;
 
         }

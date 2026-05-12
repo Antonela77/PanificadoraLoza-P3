@@ -1037,3 +1037,58 @@ main {
     font-weight: 600;
     color: var(--loza-oscuro);
 }
+/* ============================= */
+/*  FILA EXPANDIBLE (Productos)  */
+/* ============================= */
+
+/* fila de unidades de venta — fondo crema para distinguirla */
+.fila-unidades {
+    background-color: var(--loza-crema) !important;
+}
+
+/* tabla de unidades de venta dentro de la fila expandible */
+.tabla-unidades {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    margin: 8px 0;
+}
+
+    .tabla-unidades th {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--loza-muted);
+        padding: 6px 12px;
+        border-bottom: 1px solid var(--loza-borde);
+        text-align: left;
+    }
+
+    .tabla-unidades td {
+        padding: 8px 12px;
+        color: var(--loza-texto);
+        border-bottom: 1px solid var(--loza-crema-b);
+        vertical-align: middle;
+    }
+
+    .tabla-unidades tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+/* botón para expandir/colapsar la fila */
+.btn-expandir {
+    background: none;
+    border: none;
+    color: var(--loza-muted);
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    transition: color 0.15s, background 0.15s;
+}
+
+    .btn-expandir:hover {
+        color: var(--loza-oscuro);
+        background: var(--loza-crema-b);
+    }

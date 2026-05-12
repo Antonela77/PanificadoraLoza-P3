@@ -26,7 +26,7 @@ namespace PracticaProgramacion.WebApi.EndPoints
         // obtener todas las unidades de venta de un tipo de producto
         public static WebApplication ObtenerUnidadesVentaEndPoint(this WebApplication app)
         {
-            app.MapGet("/unidadventa/{idTipoProducto}", async (
+            app.MapGet("/unidadventa/porproducto/{idTipoProducto}", async (
                 int idTipoProducto,
                 IObtenerUnidadesVentaControlador controller) =>
             {

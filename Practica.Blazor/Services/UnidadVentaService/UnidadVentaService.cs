@@ -17,7 +17,7 @@ namespace Practica.Blazor.Services.UnidadVentaService
         public async Task<List<UnidadVentaRespuestaViewModel>> ObtenerPorTipoProductoAsync(int idTipoProducto)
         {
             var response = await _http.GetFromJsonAsync<UnidadVentaObtenerEnvoltorio>(
-                $"/unidadventa/{idTipoProducto}");
+                $"/unidadventa/porproducto/{idTipoProducto}");
 
             if (response == null)
                 return new List<UnidadVentaRespuestaViewModel>();
@@ -66,5 +66,6 @@ namespace Practica.Blazor.Services.UnidadVentaService
             if (!httpResponse.IsSuccessStatusCode)
                 throw new Exception("Error al eliminar la unidad de venta.");
         }
+
     }
 }

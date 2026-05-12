@@ -28,8 +28,6 @@ namespace PracticaRepositorio.Repositorios.UnidadVentaRepositorio
             }
         }
 
-        // trae todas las unidades de venta activas de un tipo de producto
-        // Include carga el nombre del producto en la misma consulta
         public async Task<List<UnidadVenta>> ObtenerPorTipoProducto(int idTipoProducto)
         {
             try
@@ -97,5 +95,6 @@ namespace PracticaRepositorio.Repositorios.UnidadVentaRepositorio
                 throw new Exception(e.Message);
             }
         }
+
     }
 }

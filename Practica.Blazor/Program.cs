@@ -31,6 +31,9 @@ builder.Services.AddHttpClient<IPedidoService, PedidoService>(client => //regist
     client.BaseAddress = new Uri("https://localhost:7287");
 });
 
-builder.Services.AddScoped<IUnidadVentaService, UnidadVentaService>();
+builder.Services.AddHttpClient<IUnidadVentaService, UnidadVentaService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7287");
+});
 
 await builder.Build().RunAsync(); //construye y ejecuta la aplicación

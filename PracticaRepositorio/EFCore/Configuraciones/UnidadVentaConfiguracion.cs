@@ -9,15 +9,15 @@ namespace PracticaRepositorio.EFCore.Configuraciones
         public void Configure(EntityTypeBuilder<UnidadVenta> builder)
         {
             // mapea a la tabla "productos" que ya existe en MySQL
-            builder.ToTable("productos");
+            builder.ToTable("producto");
 
             builder.HasKey(u => u.Id);
 
             builder.Property(u => u.Id)
-                   .HasColumnName("IdProducto");
+                   .HasColumnName("idProducto");
 
             builder.Property(u => u.IdTipoProducto)
-                   .HasColumnName("Producto")
+                   .HasColumnName("producto")
                    .IsRequired();
 
             builder.Property(u => u.Unidad)
@@ -34,10 +34,11 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                    .HasColumnName("Borrado")
                    .HasDefaultValue(false);
 
-            // relación: muchas unidades de venta pertenecen a un tipo de producto
+
             builder.HasOne(u => u.TipoProducto)
                    .WithMany()
-                   .HasForeignKey(u => u.IdTipoProducto);
+                   .HasForeignKey(u => u.IdTipoProducto)
+                   .HasPrincipalKey(t => t.Id);
 
             builder.Property(u => u.CreadoPor)
                    .HasColumnName("CreadoPor");

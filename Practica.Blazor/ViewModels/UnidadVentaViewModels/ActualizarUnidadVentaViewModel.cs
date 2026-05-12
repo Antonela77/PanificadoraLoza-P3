@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Practica.Entidades.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace Practica.Blazor.ViewModels.UnidadVentaViewModels
 {
@@ -9,5 +10,6 @@ namespace Practica.Blazor.ViewModels.UnidadVentaViewModels
         [Required(ErrorMessage = "El precio es obligatorio")]
         [Range(0.01, double.MaxValue, ErrorMessage = "El precio debe ser mayor a cero")]
         public decimal Precio { get; set; }
+        public UnidadVentaTipo Unidad { get; set; }
     }
 }
