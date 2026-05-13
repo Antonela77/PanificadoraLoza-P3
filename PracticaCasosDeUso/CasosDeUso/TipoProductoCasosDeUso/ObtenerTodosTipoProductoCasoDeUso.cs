@@ -52,7 +52,8 @@ namespace PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso
             {
                 var tipoRespuesta = new TipoProductoRespuestaDTO(
                     tipo.Id,
-                    tipo.Tipo
+                    tipo.Tipo,
+                    tipo.Descripcion
                 );
 
                 tipoProductoDTO.Add(tipoRespuesta);

@@ -60,7 +60,8 @@ namespace Practica.Blazor.Services.TipoProductoService
             {
                 IdTipoProducto = dto.IdTipoProducto,
                 TipoProducto = dto.TipoProd,
-                
+                Descripcion = dto.Descripcion
+
 
             }).ToList();
         }
@@ -84,7 +85,7 @@ namespace Practica.Blazor.Services.TipoProductoService
             {
                 IdTipoProducto = dto.IdTipoProducto,//asigna las propiedades del DTO a las propiedades del ViewModel
                 TipoProducto = dto.TipoProd,
-       
+                Descripcion = dto.Descripcion
             };
         }
         //  Actualizar tipo de producto

@@ -86,7 +86,15 @@
                                 <i class="bi @(expandidos.Contains(tipo.IdTipoProducto) ? "bi-chevron-up" : "bi-chevron-down")"></i>
                             </button>
                         </td>
-                        <td style="font-weight:600;">@tipo.TipoProducto.ToUpper()</td>
+                        <td>
+                            <div style="font-weight:600;">@tipo.TipoProducto.ToUpper()</div>
+                            @if (!string.IsNullOrEmpty(tipo.Descripcion))
+                            {
+                                <div style="font-size:0.78rem; color:var(--loza-muted); margin-top:2px;">
+                                    @tipo.Descripcion
+                                </div>
+                            }
+                        </td>
 
                      
 
