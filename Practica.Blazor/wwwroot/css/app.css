@@ -1092,3 +1092,120 @@ main {
         color: var(--loza-oscuro);
         background: var(--loza-crema-b);
     }
+
+/* ============================= */
+/*  PRODUCTOS — UNIDADES CARD    */
+/* ============================= */
+
+/* contenedor de la sección expandida con borde izquierdo */
+.producto-expandido {
+    border-left: 3px solid var(--loza-naranja);
+    padding: 16px 20px;
+    background: #fafafa;
+}
+
+/* encabezado de la sección expandida */
+.producto-expandido-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.producto-expandido-titulo {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--loza-muted);
+    text-transform: uppercase;
+}
+
+/* cada unidad de venta como una card */
+.unidad-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+    border: 1px solid var(--loza-borde);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 4px rgba(92, 26, 26, 0.06);
+    transition: box-shadow 0.15s;
+}
+
+    .unidad-card:hover {
+        box-shadow: 0 3px 10px rgba(92, 26, 26, 0.1);
+    }
+
+    .unidad-card:last-child {
+        margin-bottom: 0;
+    }
+
+/* nombre de la unidad */
+.unidad-card-nombre {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--loza-oscuro);
+    flex: 1;
+}
+
+/* precio de la unidad */
+.unidad-card-precio {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--loza-oscuro);
+    margin: 0 20px;
+}
+
+/* botones de acción de la unidad */
+.unidad-card-acciones {
+    display: flex;
+    gap: 6px;
+}
+
+/* botones uniformes 36x36 */
+.btn-accion {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: background 0.15s;
+}
+
+.btn-accion-editar {
+    background: var(--loza-naranja);
+    color: #fff;
+}
+
+    .btn-accion-editar:hover {
+        background: var(--loza-naranja-h);
+    }
+
+.btn-accion-eliminar {
+    background: var(--badge-canc-bg);
+    color: var(--badge-canc-txt);
+    border: 1px solid var(--badge-canc-brd);
+}
+
+    .btn-accion-eliminar:hover {
+        background: #f5c0c0;
+    }
+
+/* estado vacío dentro del expandido */
+.producto-sin-precios {
+    color: var(--loza-muted);
+    font-size: 0.85rem;
+    padding: 8px 0;
+    font-style: italic;
+}
+
+.fila-unidades td {
+    padding: 0 !important;
+    background-color: #fafafa !important;
+}
