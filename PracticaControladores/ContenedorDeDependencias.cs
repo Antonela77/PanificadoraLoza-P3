@@ -1,15 +1,14 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using PracticaControladores.ClienteControladores;
+using PracticaControladores.IngredienteControladores;
 using PracticaControladores.PedidoControladores;
+using PracticaControladores.RecetaControladores;
 using PracticaControladores.TipoProductoControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.ClienteControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.IngredienteControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.PedidoControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.RecetaControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.TipoProductoControladores;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PracticaControladores
 {
@@ -18,15 +17,10 @@ namespace PracticaControladores
         public static IServiceCollection AddServicesControlador(this IServiceCollection services)
         {
             services.AddScoped<ICrearClienteControlador, CrearClienteControlador>();
-
             services.AddScoped<IEliminarClienteControlador, EliminarClienteControlador>();
-
             services.AddScoped<IActualizarClienteControlador, ActualizarClienteControlador>();
-
             services.AddScoped<IObtenerClientePorIdControlador, ObtenerClientePorIdControlador>();
-
             services.AddScoped<IObtenerTodosClientesControlador, ObtenerTodosClientesControlador>();
-
 
             services.AddScoped<ICrearTipoProductoControlador, CrearTipoProductoControlador>();
             services.AddScoped<IEliminarTipoProductoControlador, EliminarTipoProductoControlador>();
@@ -40,8 +34,20 @@ namespace PracticaControladores
             services.AddScoped<IEliminarPedidoControlador, EliminarPedidoControlador>();
             services.AddScoped<IActualizarPedidoControlador, ActualizarPedidoControlador>();
             services.AddScoped<IObtenerDetallePedidoControlador, ObtenerDetallePedidoControlador>();
-            return services;
 
+            // Receta
+            services.AddScoped<IObtenerTodasRecetasControlador, ObtenerTodasRecetasControlador>();
+            services.AddScoped<IObtenerRecetaPorIdControlador, ObtenerRecetaPorIdControlador>();
+            services.AddScoped<ICrearRecetaControlador, CrearRecetaControlador>();
+            services.AddScoped<IActualizarRecetaControlador, ActualizarRecetaControlador>();
+            services.AddScoped<IEliminarRecetaControlador, EliminarRecetaControlador>();
+
+            // Ingrediente
+            services.AddScoped<ICrearIngredienteControlador, CrearIngredienteControlador>();
+            services.AddScoped<IActualizarIngredienteControlador, ActualizarIngredienteControlador>();
+            services.AddScoped<IEliminarIngredienteControlador, EliminarIngredienteControlador>();
+
+            return services;
         }
     }
 }

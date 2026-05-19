@@ -5,6 +5,7 @@ using PracticaReglasDeNegocio.Interfaces.Repositorios;
 using PracticaRepositorio.Contexto;
 using PracticaRepositorio.Repositorios.ClienteRepositorio;
 using PracticaRepositorio.Repositorios.PedidoRepositorio;
+using PracticaRepositorio.Repositorios.RecetaRepositorio;
 using PracticaRepositorio.Repositorios.TipoProductoRepositorio;
 
 namespace PracticaRepositorio
@@ -23,6 +24,7 @@ namespace PracticaRepositorio
             services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
             services.AddScoped<ITipoProductoRepositorio, TipoProductoRepositorio>();
             services.AddScoped<IPedidoRepositorio, PedidoRepositorio>();
+            services.AddScoped<IRecetaRepositorio, RecetaRepositorio>();
 
             return services;
 
