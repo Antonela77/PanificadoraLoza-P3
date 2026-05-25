@@ -33,7 +33,6 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
                 return;
             }
 
-            // Verificar que no exista ya una receta para ese producto
             var recetaExistente = await _repositorio.ObtenerRecetaPorProducto(solicitud.IdProducto);
             if (recetaExistente != null)
             {
@@ -48,6 +47,17 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
                 Validador.Contra(solicitud.UnidadBase, "Unidad base").NotNullOrEmpty().MaxLength(45);
                 if (solicitud.CantidadBase <= 0)
                     throw new Exception("La cantidad base debe ser mayor a cero.");
+
+                if (solicitud.Ingredientes == null || solicitud.Ingredientes.Count == 0)
+                    throw new Exception("Debe agregar al menos un ingrediente.");
+
+                foreach (var ing in solicitud.Ingredientes)
+                {
+                    Validador.Contra(ing.Nombre, "Nombre del ingrediente").NotNullOrEmpty().MaxLength(45);
+                    Validador.Contra(ing.Unidad, "Unidad del ingrediente").NotNullOrEmpty().MaxLength(45);
+                    if (ing.Cantidad <= 0)
+                        throw new Exception($"La cantidad del ingrediente '{ing.Nombre}' debe ser mayor a cero.");
+                }
             }
             catch (Exception ex)
             {
@@ -67,6 +77,23 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
             };
 
             await _repositorio.CrearReceta(receta);
+            await _repositorio.GuardarCambios();
+
+            // Guardar ingredientes
+            foreach (var ing in solicitud.Ingredientes)
+            {
+                var ingrediente = new IngredienteReceta
+                {
+                    IdReceta = receta.Id,
+                    Nombre = ing.Nombre.Trim(),
+                    Cantidad = ing.Cantidad,
+                    Unidad = ing.Unidad.Trim(),
+                    FechaCreado = DateTime.Now,
+                    FechaActualizado = DateTime.Now
+                };
+                await _repositorio.CrearIngrediente(ingrediente);
+            }
+
             await _repositorio.GuardarCambios();
 
             respuesta.IdReceta = receta.Id;
