@@ -22,7 +22,7 @@ namespace PracticaRepositorio.Repositorios.RecetaRepositorio
             {
                 return await _contexto.Recetas
                     .Include(r => r.Producto)
-                    .Include(r => r.Ingredientes.Where(i => !i.Borrado))
+                    .Include(r => r.Ingredientes)
                     .Where(r => !r.Borrado)
                     .ToListAsync();
             }

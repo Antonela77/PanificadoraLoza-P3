@@ -1,0 +1,178 @@
+@page "/calculadora"
+@using Practica.Blazor.Services.RecetaService
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.ViewModels.RecetaViewModels
+@using Practica.Blazor.ViewModels.TipoProductoViewModels
+@inject IRecetaService RecetaService
+@inject ITipoProductoService TipoProductoService
+
+<div class="page-container">
+    <div class="section-header">
+        <h1 style="margin-bottom:0;">Calculadora de elaboración</h1>
+        <a href="/calculadora" class="btn btn-cancelar" style="display:flex; align-items:center; gap:6px;">
+            <i class="bi bi-calculator"></i> Ver receta
+        </a>
+    </div>
+
+    <div style="background:#fff; border-radius:12px; border:1px solid var(--loza-borde); padding:24px; max-width:560px; margin-bottom:24px; box-shadow: 0 2px 12px rgba(92,26,26,0.06);">
+        <div class="mb-3">
+            <label class="form-label">Producto</label>
+            <select class="form-input" @bind="idProductoSeleccionado">
+                <option value="0">-- Seleccioná un producto --</option>
+                @foreach (var p in productos)
+                {
+                    <option value="@p.IdTipoProducto">@p.TipoProducto</option>
+                }
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Cantidad a elaborar</label>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <InputNumber class="form-input" style="max-width:160px;"
+                             @bind-Value="cantidadDeseada"
+                             placeholder="Ej: 273" />
+                @if (recetaBase != null)
+                {
+                    <span style="color:var(--loza-muted); font-size:0.9rem;">@recetaBase.UnidadBase</span>
+                }
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorCalculo))
+        {
+            <div class="alert-error-loza mb-3">@errorCalculo</div>
+        }
+
+        <button class="btn btn-crear" @onclick="Calcular" disabled="@calculando">
+            @if (calculando)
+            {
+                <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+            }
+            <i class="bi bi-calculator me-1"></i> Calcular ingredientes
+        </button>
+    </div>
+
+    @if (resultados != null && resultados.Count > 0)
+    {
+        <div style="background:#fff; border-radius:12px; border:1px solid var(--loza-borde); overflow:hidden; max-width:560px; box-shadow: 0 2px 12px rgba(92,26,26,0.06);">
+            <div style="background: var(--loza-oscuro); padding:14px 20px; display:flex; align-items:center; justify-content:space-between;">
+                <div>
+                    <div style="color:#F5DEB3; font-weight:700; font-size:1rem;">
+                        @nombreProductoSeleccionado
+                    </div>
+                    <div style="color:rgba(245,222,179,0.6); font-size:0.8rem;">
+                        Para @cantidadDeseada @recetaBase?.UnidadBase — receta base: @recetaBase?.CantidadBase @recetaBase?.UnidadBase
+                    </div>
+                </div>
+                <i class="bi bi-journal-check" style="color:#F5DEB3; font-size:1.4rem;"></i>
+            </div>
+
+            <table style="width:100%; border-collapse:collapse;">
+                <thead>
+                    <tr style="background: var(--loza-crema-b);">
+                        <th style="padding:10px 16px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--loza-oscuro); text-align:left;">Ingrediente</th>
+                        <th style="padding:10px 16px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--loza-oscuro); text-align:right;">Cantidad</th>
+                        <th style="padding:10px 16px; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--loza-oscuro); text-align:left;">Unidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in resultados)
+                    {
+                        <tr style="border-bottom:1px solid var(--loza-crema-b);">
+                            <td style="padding:12px 16px; color:var(--loza-texto); font-weight:500;">@r.Nombre</td>
+                            <td style="padding:12px 16px; color:var(--loza-oscuro); font-weight:700; text-align:right;">@r.CantidadCalculada.ToString("N2")</td>
+                            <td style="padding:12px 16px; color:var(--loza-muted);">@r.Unidad</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else if (calculado && (resultados == null || resultados.Count == 0))
+    {
+        <div style="text-align:center; padding:32px; color:var(--loza-muted);">
+            <i class="bi bi-exclamation-circle" style="font-size:2rem; display:block; margin-bottom:8px;"></i>
+            <p>Este producto no tiene receta cargada todavía.</p>
+        </div>
+    }
+</div>
+
+@code {
+    private List<TipoProductoRespuestaViewModel> productos = new();
+    private int idProductoSeleccionado = 0;
+    private decimal cantidadDeseada = 0;
+    private string? errorCalculo;
+    private bool calculando = false;
+    private bool calculado = false;
+
+    private RecetaRespuestaViewModel? recetaBase;
+    private string nombreProductoSeleccionado = "";
+    private List<ResultadoCalculoViewModel> resultados = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            productos = await TipoProductoService.ObtenerTodosAsync();
+        }
+        catch (Exception ex)
+        {
+            errorCalculo = ex.Message;
+        }
+    }
+
+    private async Task Calcular()
+    {
+        errorCalculo = null;
+        resultados = new();
+        calculado = false;
+
+        if (idProductoSeleccionado <= 0)
+        {
+            errorCalculo = "Seleccioná un producto.";
+            return;
+        }
+        if (cantidadDeseada <= 0)
+        {
+            errorCalculo = "Ingresá una cantidad mayor a cero.";
+            return;
+        }
+
+        calculando = true;
+        try
+        {
+            var todasRecetas = await RecetaService.ObtenerTodasAsync();
+            recetaBase = todasRecetas.FirstOrDefault(r => r.IdProducto == idProductoSeleccionado);
+            nombreProductoSeleccionado = productos.FirstOrDefault(p => p.IdTipoProducto == idProductoSeleccionado)?.TipoProducto ?? "";
+
+            calculado = true;
+
+            if (recetaBase == null || recetaBase.Ingredientes.Count == 0)
+                return;
+
+            var factor = cantidadDeseada / recetaBase.CantidadBase;
+
+            resultados = recetaBase.Ingredientes.Select(i => new ResultadoCalculoViewModel
+            {
+                Nombre = i.Nombre,
+                CantidadCalculada = Math.Round(i.Cantidad * factor, 2),
+                Unidad = i.Unidad
+            }).ToList();
+        }
+        catch (Exception ex)
+        {
+            errorCalculo = ex.Message;
+        }
+        finally
+        {
+            calculando = false;
+        }
+    }
+
+    private class ResultadoCalculoViewModel
+    {
+        public string Nombre { get; set; }
+        public decimal CantidadCalculada { get; set; }
+        public string Unidad { get; set; }
+    }
+}
