@@ -7,16 +7,16 @@ var builder = WebApplication.CreateBuilder(args); //crea el constructor de la ap
 var connectionStringName = "DefaultConnection"; // cambiar si uso otro nombre en appsettings.json
 
 // REGISTRO DE DEPENDENCIAS
-builder.Services.AddPracticaServices(builder.Configuration, connectionStringName); 
+builder.Services.AddPracticaServices(builder.Configuration, connectionStringName);
 
 // INFRA DE ASP.NET CORE
 //builder.Services.AddPracticaServices(builder.Configuration, connectionStringName);
-builder.Services.AddControllers(); 
+builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddCors(options => 
+builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowBlazor",
         policy =>
@@ -57,11 +57,16 @@ app.ActualizarTipoProductoEndPoint();
 app.EliminarTipoProductoEndPoint();
 
 app.CrearPedidoEndPoint();
-app.ObtenerTodosPedidosEndPoint();  
-app.ObtenerPedidoPorIdEndPoint();   
+app.ObtenerTodosPedidosEndPoint();
+app.ObtenerPedidoPorIdEndPoint();
 app.EliminarPedidoEndPoint();
 app.ActualizarPedidoEndPoint();
 app.ObtenerDetallePedidoEndPoint();
 
+app.CrearUnidadVentaEndPoint();
+app.ObtenerUnidadesVentaEndPoint();
+app.ActualizarUnidadVentaEndPoint();
+app.EliminarUnidadVentaEndPoint();
 
-app.Run(); 
+
+app.Run();

@@ -24,6 +24,7 @@ namespace PracticaRepositorio.Contexto
         //método para configurar el modelo de base de datos
         public DbSet<DetallePedido> DetallePedido { get; set; }
         public DbSet<Pedido> Pedidos { get; set; }
+        public DbSet<UnidadVenta> UnidadesVenta { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Aplica configuraciones de entidades desde el ensamblado actual.

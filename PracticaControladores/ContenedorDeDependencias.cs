@@ -2,14 +2,11 @@
 using PracticaControladores.ClienteControladores;
 using PracticaControladores.PedidoControladores;
 using PracticaControladores.TipoProductoControladores;
+using PracticaControladores.UnidadVentaControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.ClienteControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.PedidoControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.TipoProductoControladores;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using PracticaReglasDeNegocio.Interfaces.Controladores.UnidadVentaControladores;
 
 namespace PracticaControladores
 {
@@ -18,13 +15,9 @@ namespace PracticaControladores
         public static IServiceCollection AddServicesControlador(this IServiceCollection services)
         {
             services.AddScoped<ICrearClienteControlador, CrearClienteControlador>();
-
             services.AddScoped<IEliminarClienteControlador, EliminarClienteControlador>();
-
             services.AddScoped<IActualizarClienteControlador, ActualizarClienteControlador>();
-
             services.AddScoped<IObtenerClientePorIdControlador, ObtenerClientePorIdControlador>();
-
             services.AddScoped<IObtenerTodosClientesControlador, ObtenerTodosClientesControlador>();
 
             services.AddScoped<IRestaurarClienteControlador, RestaurarClienteControlador>();
@@ -41,6 +34,12 @@ namespace PracticaControladores
             services.AddScoped<IEliminarPedidoControlador, EliminarPedidoControlador>();
             services.AddScoped<IActualizarPedidoControlador, ActualizarPedidoControlador>();
             services.AddScoped<IObtenerDetallePedidoControlador, ObtenerDetallePedidoControlador>();
+
+            // UnidadVenta — controladores
+            services.AddScoped<ICrearUnidadVentaControlador, CrearUnidadVentaControlador>();
+            services.AddScoped<IObtenerUnidadesVentaControlador, ObtenerUnidadesVentaControlador>();
+            services.AddScoped<IActualizarUnidadVentaControlador, ActualizarUnidadVentaControlador>();
+            services.AddScoped<IEliminarUnidadVentaControlador, EliminarUnidadVentaControlador>();
             return services;
 
         }

@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Practica.Blazor;
-using Microsoft.Extensions.DependencyInjection;
 using Practica.Blazor.Services.ClienteService;
-using Practica.Blazor.Services.TipoProductoService;
 using Practica.Blazor.Services.PedidoService;
+using Practica.Blazor.Services.TipoProductoService;
+using Practica.Blazor.Services.UnidadVentaService;
 
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args); //crea el host para la aplicación Blazor WebAssembly
@@ -31,5 +31,9 @@ builder.Services.AddHttpClient<IPedidoService, PedidoService>(client => //regist
     client.BaseAddress = new Uri("https://localhost:7287");
 });
 
+builder.Services.AddHttpClient<IUnidadVentaService, UnidadVentaService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7287");
+});
 
 await builder.Build().RunAsync(); //construye y ejecuta la aplicación

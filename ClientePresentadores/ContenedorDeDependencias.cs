@@ -1,51 +1,67 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using PracticaCasosDeUso.CasosDeUso;
 using PracticaPresentadores.ClientePresentadores;
 using PracticaPresentadores.PedidoPresentadores;
 using PracticaPresentadores.TipoProductoPresentadores;
-using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada;
+using PracticaPresentadores.UnidadVentaPresentadores;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.ClientePuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.PedidoPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.TipoProductoPuertosDeSalida;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.UnidadVentaPuertosDeSalida;
 
 namespace ClientePresentadores
 {
     public static class ContenedorDeDependencias
     {
-       
-            public static IServiceCollection AddServicesPresentador(this IServiceCollection services)
-            {
-               
 
-                services.AddScoped<ICrearClientePuertoDeSalida, CrearClientePresentador>();
-
-                services.AddScoped<IEliminarClientePuertoDeSalida, BorrarClientePresentador>();
-
-                services.AddScoped<IActualizarClientePuertoDeSalida, ActualizarClientePresentador>();
-
-                services.AddScoped<IObtenerClientePorIdPuertoDeSalida, ObtenerClientePorIdPresentador>();
-
-                services.AddScoped<IObtenerTodosClientesPuertoDeSalida, ObtenerTodosClientesPresentador>();
+        public static IServiceCollection AddServicesPresentador(this IServiceCollection services)
+        {
 
             services.AddScoped<IRestaurarClientePuertoDeSalida, RestaurarClientePresentador>();
 
-                services.AddScoped<IEliminarTipoProductoPuertoDeSalida, EliminarTipoProductoPresentador>();
-                services.AddScoped<IActualizarTipoProductoPuertoDeSalida, ActualizarTipoProductoPresentador>();
-                services.AddScoped<IObtenerTipoProductoPorIdPuertoDeSalida, ObtenerTipoProductoPorIdPresentador>();
-                services.AddScoped<IObtenerTodosTipoProductoPuertoDeSalida, ObtenerTodosTipoProductoPresentador>();
-                services.AddScoped<ICrearTipoProductoPuertoDeSalida, CrearTipoProductoPresentador>();
+            services.AddScoped<ICrearClientePuertoDeSalida, CrearClientePresentador>();
+
+            services.AddScoped<IEliminarClientePuertoDeSalida, BorrarClientePresentador>();
+
+            services.AddScoped<IActualizarClientePuertoDeSalida, ActualizarClientePresentador>();
+
+            services.AddScoped<IObtenerClientePorIdPuertoDeSalida, ObtenerClientePorIdPresentador>();
+
+            services.AddScoped<IObtenerTodosClientesPuertoDeSalida, ObtenerTodosClientesPresentador>();
 
 
-                services.AddScoped<ICrearPedidoPuertoDeSalida, CrearPedidoPresentador>();
-                services.AddScoped<IObtenerPedidoPorIdPuertoDeSalida, ObtenerPedidoPorIdPresentador>();
-                services.AddScoped<IObtenerTodosPedidoPuertoDeSalida, ObtenerTodosPedidoPresentador>();
-                services.AddScoped<IActualizarPedidoPuertoDeSalida, ActualizarPedidoPresentador>();
-                services.AddScoped<IEliminarPedidoPuertoDeSalida, EliminarPedidoPresentador>();
-                services.AddScoped<IObtenerDetallePedidoPuertoDeSalida, ObtenerDetallePedidoPresentador>();
+            services.AddScoped<IEliminarTipoProductoPuertoDeSalida, EliminarTipoProductoPresentador>();
+            services.AddScoped<IActualizarTipoProductoPuertoDeSalida, ActualizarTipoProductoPresentador>();
+            services.AddScoped<IObtenerTipoProductoPorIdPuertoDeSalida, ObtenerTipoProductoPorIdPresentador>();
+            services.AddScoped<IObtenerTodosTipoProductoPuertoDeSalida, ObtenerTodosTipoProductoPresentador>();
+            services.AddScoped<ICrearTipoProductoPuertoDeSalida, CrearTipoProductoPresentador>();
+
+
+            services.AddScoped<ICrearPedidoPuertoDeSalida, CrearPedidoPresentador>();
+            services.AddScoped<IObtenerPedidoPorIdPuertoDeSalida, ObtenerPedidoPorIdPresentador>();
+            services.AddScoped<IObtenerTodosPedidoPuertoDeSalida, ObtenerTodosPedidoPresentador>();
+            services.AddScoped<IActualizarPedidoPuertoDeSalida, ActualizarPedidoPresentador>();
+            services.AddScoped<IEliminarPedidoPuertoDeSalida, EliminarPedidoPresentador>();
+            services.AddScoped<IObtenerDetallePedidoPuertoDeSalida, ObtenerDetallePedidoPresentador>();
+
+            services.AddScoped<CrearUnidadVentaPresentador>();
+            services.AddScoped<ICrearUnidadVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<CrearUnidadVentaPresentador>());
+
+            services.AddScoped<ObtenerUnidadesVentaPresentador>();
+            services.AddScoped<IObtenerUnidadesVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<ObtenerUnidadesVentaPresentador>());
+
+            services.AddScoped<ActualizarUnidadVentaPresentador>();
+            services.AddScoped<IActualizarUnidadVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<ActualizarUnidadVentaPresentador>());
+
+            services.AddScoped<EliminarUnidadVentaPresentador>();
+            services.AddScoped<IEliminarUnidadVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<EliminarUnidadVentaPresentador>());
             return services;
 
-            }
-        
+        }
+
 
     }
 }
