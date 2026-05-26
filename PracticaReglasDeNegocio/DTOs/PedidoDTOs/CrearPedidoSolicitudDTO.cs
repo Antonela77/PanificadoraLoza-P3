@@ -6,7 +6,7 @@
         {
             IdCliente = idCliente;
             FechaPedido = fechaPedido;
-            FechaEntrega = fechaEntrega;
+            FechaEntrega = fechaEntrega; // fecha en que el cliente retira el pedido
             DetallesPedido = detallesPedido;
         }
 
@@ -15,4 +15,5 @@
         public DateTime FechaEntrega { get; set; }
         public List<DetallePedidoDTO> DetallesPedido { get; set; } = new List<DetallePedidoDTO>();
     }
+
 }

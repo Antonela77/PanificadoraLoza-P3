@@ -1,22 +1,20 @@
 ﻿using Practica.Entidades.Enums;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
 {
     public class ActualizarPedidoSolicitud
     {
-        public ActualizarPedidoSolicitud(int idPedido, EstadoPedido estado)
+        public int IdPedido { get; set; }
+        public EstadoPedido Estado { get; set; }
+
+        // nullable porque solo se completa cuando el estado es Entregado
+        public MetodoPago? MetodoPago { get; set; }
+
+        public ActualizarPedidoSolicitud(int idPedido, EstadoPedido estado, MetodoPago? metodoPago = null)
         {
             IdPedido = idPedido;
             Estado = estado;
+            MetodoPago = metodoPago;
         }
-
-        public int IdPedido { get; }
-        
-        public EstadoPedido Estado { get; } //EstadoPedido es de tipo enum
     }
 }

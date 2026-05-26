@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Practica.Blazor.Services.UnidadVentaService;
 using Practica.Blazor.ViewModels.ClienteViewModels;
 using Practica.Blazor.ViewModels.PedidoViewModels;
@@ -10,6 +10,8 @@ namespace Practica.Blazor.Pages.Pedido
 {
     public partial class CrearPedido
     {
+        // el viewmodel que va a usar el formulario
+
         private CrearPedidoViewModel pedidoModelo = new();
         private string? errorMessage;
         private string? successMessage;
@@ -18,7 +20,7 @@ namespace Practica.Blazor.Pages.Pedido
         private bool mostrarErrorUnidad = false;
 
         private string fechaMinima = DateTime.Now.AddHours(48).ToString("yyyy-MM-dd");
-
+        // listas que se llenan con los clientes y tipos de productos
         private List<ClienteRespuestaViewModel> clientes = new();
         private List<TipoProductoRespuestaViewModel> tipos = new();
 
@@ -65,7 +67,6 @@ namespace Practica.Blazor.Pages.Pedido
                 detallePedido.IdTipoProducto = 0;
             }
         }
-
         private void OnUnidadChange(ChangeEventArgs e)
         {
             mostrarErrorUnidad = false;
@@ -104,8 +105,8 @@ namespace Practica.Blazor.Pages.Pedido
                 mostrarErrorUnidad = true;
                 return;
             }
-
-            if (detallePedido.Cantidad < 1 || detallePedido.Cantidad > 10000)
+        }
+            if ( detallePedido.Cantidad < 1 || detallePedido.Cantidad > 100)
             {
                 errorMessage = "La cantidad debe estar entre 1 y 10000";
                 return;
@@ -129,12 +130,11 @@ namespace Practica.Blazor.Pages.Pedido
         {
             pedidoModelo.DetallesPedido.Remove(detalle);
         }
-
+        // Método que se ejecuta al enviar el formulario
         private void Cancelar()
         {
             NavManager.NavigateTo("/pedido");
         }
-
         private async Task HandleValidSubmit()
         {
             if (pedidoModelo.DetallesPedido.Count == 0)
@@ -145,24 +145,26 @@ namespace Practica.Blazor.Pages.Pedido
 
             try
             {
+                // Mapear ViewModel  DTO que espera el servicio
                 var dtoCrear = new CrearPedidoSolicitudDTO
                 (
                     pedidoModelo.IdCliente,
                     pedidoModelo.FechaPedido,
-                    pedidoModelo.FechaEntrega,
+                    pedidoModelo.FechaEntrega,  // fecha de entrega elegida por el usuario
                     pedidoModelo.DetallesPedido.Select(d => new DetallePedidoDTO
                     {
                         IdProducto = d.IdTipoProducto,
                         Cantidad = d.Cantidad,
                         IdUnidadVenta = d.IdUnidadVenta,
                         Precio = d.PrecioUnitario
+                        Cantidad = d.Cantidad
                     }).ToList()
                 );
 
                 await pedidoService.CrearAsync(dtoCrear);
 
                 successMessage = "Pedido creado exitosamente. Redirigiendo...";
-                await Task.Delay(1000);
+                await Task.Delay(1000); //espera un segundo para que el usuario vea el mensaje
                 NavManager.NavigateTo("/pedido");
             }
             catch (Exception ex)

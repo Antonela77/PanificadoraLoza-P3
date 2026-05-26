@@ -101,15 +101,15 @@
                     }
                 </div>
 
-                @* cantidad *@
-                <div style="width:100px;">
-                    <label class="form-label">Cantidad</label>
-                    <InputNumber class="form-input" @bind-Value="detallePedido.Cantidad" />
-                    @if (errorMessage == "La cantidad debe estar entre 1 y 10000")
-                    {
-                        <div class="text-danger" style="font-size:0.82rem;">@errorMessage</div>
-                    }
-                </div>
+        <div style="width:110px;">
+            <label class="form-label">Cantidad</label>
+            <InputNumber class="form-input" @bind-Value="detallePedido.Cantidad" />
+            @*InputNumber vinculado al ViewModel *@
+            @if (errorMessage == "La cantidad debe estar entre 1 y 100")
+            {
+                <div class="text-danger">@errorMessage</div>
+            }
+        </div>
 
                 @* precio unitario — solo muestra cuando hay unidad seleccionada *@
                 @if (detallePedido.PrecioUnitario > 0)
@@ -173,15 +173,15 @@
                 </table>
             }
 
-            @* mensajes *@
-            @if (successMessage != null)
-            {
-                <div class="alert-success-loza mb-2">@successMessage</div>
-            }
-            @if (errorMessage != null && errorMessage != "La cantidad debe estar entre 1 y 10000")
-            {
-                <div class="alert-error-loza mb-2">@errorMessage</div>
-            }
+    @* mensajes de éxito o error generales *@
+    @if (successMessage != null)
+    {
+        <div class="alert-success-loza mb-2">@successMessage</div>
+    }
+    @if (errorMessage != null && errorMessage != "La cantidad debe estar entre 1 y 100")
+    {
+        <div class="alert-error-loza mb-2">@errorMessage</div>
+    }
 
             <div class="d-flex justify-content-between mt-4">
                 <button type="submit" class="btn btn-guardar">Crear Pedido</button>

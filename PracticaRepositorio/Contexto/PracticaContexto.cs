@@ -1,11 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Practica.Entidades.Entidades;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Reflection;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PracticaRepositorio.Contexto
 {
@@ -28,7 +23,7 @@ namespace PracticaRepositorio.Contexto
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Aplica configuraciones de entidades desde el ensamblado actual.
-            modelBuilder.ApplyConfigurationsFromAssembly 
+            modelBuilder.ApplyConfigurationsFromAssembly
                 (Assembly.GetExecutingAssembly());
 
         }
