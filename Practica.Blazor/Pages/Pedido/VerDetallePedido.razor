@@ -262,12 +262,20 @@
     // Bloquea todos los cambios inválidos desde el frontend
     private bool EsCambioPermitido(EstadoPedido actual, EstadoPedido nuevo)
     {
-        // No se puede volver a Pendiente desde ningún otro estado
-        if (nuevo == EstadoPedido.Pendiente && actual != EstadoPedido.Pendiente)
-            return false;
-
         // No tiene sentido seleccionar el mismo estado
         if (nuevo == actual)
+            return false;
+
+        // Desde Cancelado no se puede cambiar a ningún otro estado
+        if (actual == EstadoPedido.Cancelado)
+            return false;
+
+        // Desde Entregado no se puede cambiar a ningún otro estado
+        if (actual == EstadoPedido.Entregado)
+            return false;
+
+        // No se puede volver a Pendiente desde otro estado
+        if (nuevo == EstadoPedido.Pendiente && actual != EstadoPedido.Pendiente)
             return false;
 
         return true;

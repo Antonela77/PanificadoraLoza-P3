@@ -11,15 +11,18 @@ namespace Practica.Blazor.Pages.Pedido
     public partial class CrearPedido
     {
         // el viewmodel que va a usar el formulario
-
         private CrearPedidoViewModel pedidoModelo = new();
+
         private string? errorMessage;
         private string? successMessage;
+
         private DetallePedido detallePedido = new();
+
         private bool mostrarErrorDetalle = false;
         private bool mostrarErrorUnidad = false;
 
-        private string fechaMinima = DateTime.Now.AddHours(48).ToString("yyyy-MM-dd");
+        private string fechaMinima = DateTime.Now.AddHours(48).Date.ToString("yyyy-MM-dd");
+
         // listas que se llenan con los clientes y tipos de productos
         private List<ClienteRespuestaViewModel> clientes = new();
         private List<TipoProductoRespuestaViewModel> tipos = new();
@@ -27,7 +30,7 @@ namespace Practica.Blazor.Pages.Pedido
         private List<UnidadVentaRespuestaViewModel> unidadesDisponibles = new();
         private bool cargandoUnidades = false;
 
-        [Microsoft.AspNetCore.Components.Inject]
+        [Inject]
         private IUnidadVentaService unidadVentaService { get; set; } = default!;
 
         protected override async Task OnInitializedAsync()
@@ -40,7 +43,9 @@ namespace Practica.Blazor.Pages.Pedido
         {
             mostrarErrorDetalle = false;
             mostrarErrorUnidad = false;
+
             unidadesDisponibles = new();
+
             detallePedido.IdUnidadVenta = 0;
             detallePedido.PrecioUnitario = 0;
             detallePedido.NombreUnidad = string.Empty;
@@ -48,10 +53,13 @@ namespace Practica.Blazor.Pages.Pedido
             if (int.TryParse(e.Value?.ToString(), out int idTipo) && idTipo > 0)
             {
                 detallePedido.IdTipoProducto = idTipo;
+
                 cargandoUnidades = true;
+
                 try
                 {
-                    unidadesDisponibles = await unidadVentaService.ObtenerPorTipoProductoAsync(idTipo);
+                    unidadesDisponibles =
+                        await unidadVentaService.ObtenerPorTipoProductoAsync(idTipo);
                 }
                 catch
                 {
@@ -67,13 +75,18 @@ namespace Practica.Blazor.Pages.Pedido
                 detallePedido.IdTipoProducto = 0;
             }
         }
+
         private void OnUnidadChange(ChangeEventArgs e)
         {
             mostrarErrorUnidad = false;
+
             if (int.TryParse(e.Value?.ToString(), out int idUnidad) && idUnidad > 0)
             {
                 detallePedido.IdUnidadVenta = idUnidad;
-                var unidad = unidadesDisponibles.FirstOrDefault(u => u.IdUnidadVenta == idUnidad);
+
+                var unidad = unidadesDisponibles
+                    .FirstOrDefault(u => u.IdUnidadVenta == idUnidad);
+
                 if (unidad != null)
                 {
                     detallePedido.PrecioUnitario = unidad.Precio;
@@ -105,8 +118,8 @@ namespace Practica.Blazor.Pages.Pedido
                 mostrarErrorUnidad = true;
                 return;
             }
-        }
-            if ( detallePedido.Cantidad < 1 || detallePedido.Cantidad > 100)
+
+            if (detallePedido.Cantidad < 1 || detallePedido.Cantidad > 10000)
             {
                 errorMessage = "La cantidad debe estar entre 1 y 10000";
                 return;
@@ -115,7 +128,12 @@ namespace Practica.Blazor.Pages.Pedido
             pedidoModelo.DetallesPedido.Add(new DetallePedido
             {
                 IdTipoProducto = detallePedido.IdTipoProducto,
-                NombreTipoProducto = tipos.FirstOrDefault(t => t.IdTipoProducto == detallePedido.IdTipoProducto)?.TipoProducto ?? "",
+
+                NombreTipoProducto = tipos
+                    .FirstOrDefault(t =>
+                        t.IdTipoProducto == detallePedido.IdTipoProducto)
+                    ?.TipoProducto ?? "",
+
                 IdUnidadVenta = detallePedido.IdUnidadVenta,
                 NombreUnidad = detallePedido.NombreUnidad,
                 PrecioUnitario = detallePedido.PrecioUnitario,
@@ -130,41 +148,51 @@ namespace Practica.Blazor.Pages.Pedido
         {
             pedidoModelo.DetallesPedido.Remove(detalle);
         }
+
         // Método que se ejecuta al enviar el formulario
         private void Cancelar()
         {
             NavManager.NavigateTo("/pedido");
         }
-        private async Task HandleValidSubmit()
+
+        private async Task ManejarEnvioValido()
         {
             if (pedidoModelo.DetallesPedido.Count == 0)
             {
                 errorMessage = "Debe agregar al menos un producto al pedido.";
                 return;
             }
+            // Compara solo la fecha, ignorando la hora
+            var fechaMinima = DateTime.Now.AddHours(48).Date;
+            if (pedidoModelo.FechaEntrega.Date < fechaMinima)
+            {
+                errorMessage = $"La fecha de entrega debe ser al menos {fechaMinima:dd/MM/yyyy}.";
+                return;
+            }
 
             try
             {
-                // Mapear ViewModel  DTO que espera el servicio
-                var dtoCrear = new CrearPedidoSolicitudDTO
-                (
+                // Mapear ViewModel al DTO que espera el servicio
+                var dtoCrear = new CrearPedidoSolicitudDTO(
                     pedidoModelo.IdCliente,
                     pedidoModelo.FechaPedido,
-                    pedidoModelo.FechaEntrega,  // fecha de entrega elegida por el usuario
+                    pedidoModelo.FechaEntrega,
                     pedidoModelo.DetallesPedido.Select(d => new DetallePedidoDTO
                     {
                         IdProducto = d.IdTipoProducto,
                         Cantidad = d.Cantidad,
                         IdUnidadVenta = d.IdUnidadVenta,
                         Precio = d.PrecioUnitario
-                        Cantidad = d.Cantidad
                     }).ToList()
                 );
 
                 await pedidoService.CrearAsync(dtoCrear);
 
-                successMessage = "Pedido creado exitosamente. Redirigiendo...";
-                await Task.Delay(1000); //espera un segundo para que el usuario vea el mensaje
+                successMessage =
+                    "Pedido creado exitosamente. Redirigiendo...";
+
+                await Task.Delay(1000);
+
                 NavManager.NavigateTo("/pedido");
             }
             catch (Exception ex)

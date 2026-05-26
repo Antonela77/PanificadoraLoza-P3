@@ -61,14 +61,14 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
             // Calculamos la diferencia entre la fecha de entrega pedida y el momento actual.
             // Si la diferencia es menor a 48hs, el pedido no puede registrarse 
 
-            var horasDeAnticipacion = (pedidoDTO.FechaEntrega - DateTime.Now).TotalHours;
-            if (horasDeAnticipacion < HorasMinimas)
+            var fechaMinimaEntrega = DateTime.Today.AddDays(2);
+            if (pedidoDTO.FechaEntrega.Date < fechaMinimaEntrega)
             {
                 errores.Add(new ValidacionErrorDTO
                 {
                     PropertyName = "FechaEntrega",
-                    ErrorMessage = $"La fecha de entrega debe ser al menos {HorasMinimas} horas después de la fecha actual. " +
-                                   $"La fecha mínima permitida es {DateTime.Now.AddHours(HorasMinimas):dd/MM/yyyy HH:mm} hs."
+                    ErrorMessage = $"La fecha de entrega debe ser al menos 2 días después de hoy. " +
+                                   $"La fecha mínima es {fechaMinimaEntrega:dd/MM/yyyy}."
                 });
             }
 
@@ -87,11 +87,6 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 // la fecha de pedido no puede ser futura
                 Validador.Contra(pedidoDTO.FechaPedido, "FechaPedido")
                         .NoFutura();
-
-                // la fecha de entrega debe ser al menos 2 días después de ahora
-                var minimoEntrega = DateTime.Today.AddDays(2);
-                if (pedidoDTO.FechaEntrega.Date < minimoEntrega)
-                    throw new Exception("La fecha de entrega debe ser al menos 48 horas después de la fecha del pedido.");
 
                 foreach (var detalle in pedidoDTO.DetallesPedido)
                 {

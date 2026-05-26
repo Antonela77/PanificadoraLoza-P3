@@ -13,52 +13,105 @@
 @inject ITipoProductoService tipoService
 @inject NavigationManager NavManager
 
-<div class="page-container">
-    <h3>Crear Pedido</h3>
-    <div class="form-container">
+<style>
+    .pedido-card {
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid var(--loza-borde);
+        box-shadow: 0 2px 12px rgba(92,26,26,0.06);
+        padding: 28px 32px;
+        max-width: 780px;
+    }
 
-        <EditForm Model="@pedidoModelo" OnValidSubmit="HandleValidSubmit">
+    .pedido-seccion-titulo {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--loza-naranja);
+        text-transform: uppercase;
+        border-left: 3px solid var(--loza-naranja);
+        padding-left: 10px;
+        margin-bottom: 16px;
+        margin-top: 24px;
+    }
+
+    .selector-row {
+        display: flex;
+        gap: 12px;
+        align-items: flex-end;
+        flex-wrap: wrap;
+        background: var(--loza-crema);
+        border: 1px solid var(--loza-borde);
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 12px;
+    }
+
+    .pedido-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--loza-borde);
+    }
+</style>
+
+<div class="page-container">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+        <button class="btn-volver" @onclick="Cancelar">
+            <i class="bi bi-arrow-left me-1"></i> Volver
+        </button>
+        <h1 style="margin:0;">Nuevo Pedido</h1>
+    </div>
+
+    <div class="pedido-card">
+        <EditForm Model="@pedidoModelo" OnValidSubmit="ManejarEnvioValido">
             <DataAnnotationsValidator />
 
-            @* cliente *@
-            <div class="mb-3">
-                <label class="form-label">Cliente</label>
-                <InputSelect class="form-input"
-                             @bind-Value="pedidoModelo.IdCliente"
-                             disabled="@pedidoModelo.DetallesPedido.Any()">
-                    <option value="0">-- Seleccioná un cliente --</option>
-                    @foreach (var cliente in clientes)
-                    {
-                        <option value="@cliente.IdCliente">@cliente.NombreCliente</option>
-                    }
-                </InputSelect>
-                <ValidationMessage For="@(() => pedidoModelo.IdCliente)" />
+            <div class="pedido-seccion-titulo" style="margin-top:0;">Datos del pedido</div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                @* cliente *@
+                <div class="mb-3">
+                    <label class="form-label">Cliente</label>
+                    <InputSelect class="form-input"
+                                 @bind-Value="pedidoModelo.IdCliente"
+                                 disabled="@pedidoModelo.DetallesPedido.Any()">
+                        <option value="0">-- Seleccioná un cliente --</option>
+                        @foreach (var cliente in clientes)
+                        {
+                            <option value="@cliente.IdCliente">@cliente.NombreCliente</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => pedidoModelo.IdCliente)" />
+                </div>
+
+                @* fecha de entrega *@
+                <div class="mb-3">
+                    <label class="form-label">Fecha de entrega</label>
+                    <input type="date"
+                           class="form-input"
+                           min="@fechaMinima"
+                           @bind="pedidoModelo.FechaEntrega"
+                           @bind:format="yyyy-MM-dd" />
+                    <small style="color: var(--loza-muted); font-size:0.78rem;">
+                        Mínimo 48 horas de anticipación.
+                    </small>
+                    <ValidationMessage For="@(() => pedidoModelo.FechaEntrega)" />
+                </div>
             </div>
 
-            @* fecha de entrega *@
-            <div class="mb-3">
-                <label class="form-label">Fecha de entrega</label>
-                <input type="date"
-                       class="form-input"
-                       min="@fechaMinima"
-                       @bind="pedidoModelo.FechaEntrega"
-                       @bind:format="yyyy-MM-dd" />
-                <small style="color: var(--loza-muted); font-size:0.78rem;">
-                    El pedido debe realizarse con al menos 48 horas de anticipación.
-                </small>
-                <ValidationMessage For="@(() => pedidoModelo.FechaEntrega)" />
-            </div>
+            <div class="pedido-seccion-titulo">Agregar productos</div>
 
-            @* selector de producto + unidad + cantidad *@
-            <div style="display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; margin-bottom:4px;">
-
+            <div class="selector-row">
                 @* producto *@
-                <div style="flex:2; min-width:150px;">
+                <div style="flex:2; min-width:160px;">
                     <label class="form-label">Producto</label>
                     <select class="form-input"
                             value="@detallePedido.IdTipoProducto"
                             @onchange="OnProductoChange">
-                        <option value="0">-- Seleccioná un producto --</option>
+                        <option value="0">-- Seleccioná --</option>
                         @foreach (var tipo in tipos)
                         {
                             <option value="@tipo.IdTipoProducto">@tipo.TipoProducto</option>
@@ -66,12 +119,12 @@
                     </select>
                     @if (mostrarErrorDetalle)
                     {
-                        <div class="text-danger" style="font-size:0.82rem;">Debe seleccionar un producto</div>
+                        <div class="text-danger" style="font-size:0.82rem;">Seleccioná un producto</div>
                     }
                 </div>
 
-                @* unidad de venta — aparece cuando hay unidades disponibles *@
-                <div style="flex:2; min-width:150px;">
+                @* unidad *@
+                <div style="flex:2; min-width:160px;">
                     <label class="form-label">Unidad</label>
                     @if (cargandoUnidades)
                     {
@@ -88,7 +141,7 @@
                         <select class="form-input"
                                 value="@detallePedido.IdUnidadVenta"
                                 @onchange="OnUnidadChange">
-                            <option value="0">-- Seleccioná una unidad --</option>
+                            <option value="0">-- Seleccioná --</option>
                             @foreach (var unidad in unidadesDisponibles)
                             {
                                 <option value="@unidad.IdUnidadVenta">@unidad.Descripcion</option>
@@ -97,24 +150,24 @@
                     }
                     @if (mostrarErrorUnidad)
                     {
-                        <div class="text-danger" style="font-size:0.82rem;">Debe seleccionar una unidad</div>
+                        <div class="text-danger" style="font-size:0.82rem;">Seleccioná una unidad</div>
                     }
                 </div>
 
-        <div style="width:110px;">
-            <label class="form-label">Cantidad</label>
-            <InputNumber class="form-input" @bind-Value="detallePedido.Cantidad" />
-            @*InputNumber vinculado al ViewModel *@
-            @if (errorMessage == "La cantidad debe estar entre 1 y 100")
-            {
-                <div class="text-danger">@errorMessage</div>
-            }
-        </div>
+                @* cantidad *@
+                <div style="width:100px;">
+                    <label class="form-label">Cantidad</label>
+                    <InputNumber class="form-input" @bind-Value="detallePedido.Cantidad" />
+                    @if (errorMessage == "La cantidad debe estar entre 1 y 100")
+                    {
+                        <div class="text-danger" style="font-size:0.82rem;">@errorMessage</div>
+                    }
+                </div>
 
-                @* precio unitario — solo muestra cuando hay unidad seleccionada *@
+                @* precio unitario *@
                 @if (detallePedido.PrecioUnitario > 0)
                 {
-                    <div style="min-width:100px; padding-bottom:4px;">
+                    <div style="min-width:90px;">
                         <label class="form-label">Precio unit.</label>
                         <div style="font-weight:600; color:var(--loza-oscuro); padding:9px 0;">
                             $@detallePedido.PrecioUnitario.ToString("N0")
@@ -122,15 +175,19 @@
                     </div>
                 }
 
-                <button type="button" class="btn btn-crear mb-1" @onclick="AgregarDetalle">
-                    Agregar
-                </button>
+                <div style="padding-bottom:2px;">
+                    <label class="form-label" style="visibility:hidden;">-</label>
+                    <button type="button" class="btn btn-crear d-block" @onclick="AgregarDetalle">
+                        <i class="bi bi-plus-lg me-1"></i> Agregar
+                    </button>
+                </div>
             </div>
 
             @* tabla de detalles *@
             @if (pedidoModelo.DetallesPedido.Any())
             {
-                <table class="table table-detalles" style="margin-top:12px;">
+                <div class="pedido-seccion-titulo">Detalle del pedido</div>
+                <table class="table-detalles" style="margin-bottom:8px;">
                     <thead>
                         <tr>
                             <th>Producto</th>
@@ -153,7 +210,7 @@
                                 <td>
                                     <button type="button" class="btn btn-danger btn-sm"
                                             @onclick="() => EliminarDetalle(detalle)">
-                                        Eliminar
+                                        <i class="bi bi-trash"></i>
                                     </button>
                                 </td>
                             </tr>
@@ -161,10 +218,10 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="4" style="text-align:right; font-weight:700; padding-top:8px;">
+                            <td colspan="4" style="text-align:right; font-weight:700; padding-top:10px; color:var(--loza-oscuro);">
                                 TOTAL
                             </td>
-                            <td style="text-align:right; font-weight:700; font-size:1.05rem; color:var(--loza-oscuro); padding-top:8px;">
+                            <td style="text-align:right; font-weight:700; font-size:1.1rem; color:var(--loza-oscuro); padding-top:10px;">
                                 $@pedidoModelo.DetallesPedido.Sum(d => d.Subtotal).ToString("N0")
                             </td>
                             <td></td>
@@ -173,19 +230,21 @@
                 </table>
             }
 
-    @* mensajes de éxito o error generales *@
-    @if (successMessage != null)
-    {
-        <div class="alert-success-loza mb-2">@successMessage</div>
-    }
-    @if (errorMessage != null && errorMessage != "La cantidad debe estar entre 1 y 100")
-    {
-        <div class="alert-error-loza mb-2">@errorMessage</div>
-    }
+            @* mensajes *@
+            @if (successMessage != null)
+            {
+                <div class="alert-success-loza mb-2">@successMessage</div>
+            }
+            @if (errorMessage != null && errorMessage != "La cantidad debe estar entre 1 y 100")
+            {
+                <div class="alert-error-loza mb-2">@errorMessage</div>
+            }
 
-            <div class="d-flex justify-content-between mt-4">
-                <button type="submit" class="btn btn-guardar">Crear Pedido</button>
+            <div class="pedido-footer">
                 <button type="button" class="btn btn-cancelar" @onclick="Cancelar">Cancelar</button>
+                <button type="submit" class="btn btn-guardar">
+                    <i class="bi bi-check-lg me-1"></i> Crear pedido
+                </button>
             </div>
 
         </EditForm>
