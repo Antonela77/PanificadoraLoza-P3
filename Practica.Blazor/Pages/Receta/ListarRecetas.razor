@@ -17,6 +17,22 @@
         transition: transform 0.22s ease;
     }
 
+    .btn-expandir {
+        background: none;
+        border: none;
+        color: var(--loza-muted);
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: color 0.15s, background 0.15s;
+    }
+
+        .btn-expandir:hover {
+            color: var(--loza-oscuro);
+            background: var(--loza-crema-b);
+        }
+
     .btn-expandir.expandido .bi {
         transform: rotate(180deg);
     }
