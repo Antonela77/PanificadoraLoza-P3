@@ -9,8 +9,8 @@
 <div class="page-container">
     <div class="section-header">
         <h1 style="margin-bottom:0;">Calculadora de elaboración</h1>
-        <a href="/calculadora" class="btn btn-cancelar" style="display:flex; align-items:center; gap:6px;">
-            <i class="bi bi-calculator"></i> Ver receta
+        <a href="/recetas" class="btn btn-cancelar" style="display:flex; align-items:center; gap:6px;">
+            <i class="bi bi-journal-text"></i> Ver recetas
         </a>
     </div>
 
@@ -78,10 +78,13 @@
                 <tbody>
                     @foreach (var r in resultados)
                     {
+                        @* Para cada fila llamamos a ConvertirUnidad que puede cambiar
+                           la cantidad y la unidad si supera el umbral de conversión *@
+                        var (cantConv, unidConv) = ConvertirUnidad(r.CantidadCalculada, r.Unidad);
                         <tr style="border-bottom:1px solid var(--loza-crema-b);">
                             <td style="padding:12px 16px; color:var(--loza-texto); font-weight:500;">@r.Nombre</td>
-                            <td style="padding:12px 16px; color:var(--loza-oscuro); font-weight:700; text-align:right;">@r.CantidadCalculada.ToString("N2")</td>
-                            <td style="padding:12px 16px; color:var(--loza-muted);">@r.Unidad</td>
+                            <td style="padding:12px 16px; color:var(--loza-oscuro); font-weight:700; text-align:right;">@cantConv.ToString("N2")</td>
+                            <td style="padding:12px 16px; color:var(--loza-muted);">@unidConv</td>
                         </tr>
                     }
                 </tbody>
@@ -150,6 +153,9 @@
             if (recetaBase == null || recetaBase.Ingredientes.Count == 0)
                 return;
 
+            // El factor es la proporción entre lo que queremos hacer y la receta base
+            // Ejemplo: receta base = 1 kg, queremos 5 kg → factor = 5
+            // Todos los ingredientes se multiplican por ese factor
             var factor = cantidadDeseada / recetaBase.CantidadBase;
 
             resultados = recetaBase.Ingredientes.Select(i => new ResultadoCalculoViewModel
@@ -167,6 +173,31 @@
         {
             calculando = false;
         }
+    }
+
+    /// <summary>
+    /// Convierte una cantidad y unidad a la unidad mayor si supera el umbral.
+    /// Ejemplos:
+    ///   1500 ml → 1.5 L
+    ///   2500 g  → 2.5 kg
+    ///   500 ml  → sin cambio (se queda en ml)
+    ///   800 g   → sin cambio (se queda en g)
+    /// </summary>
+    private (decimal cantidad, string unidad) ConvertirUnidad(decimal cantidad, string unidad)
+    {
+        return unidad.Trim().ToLower() switch
+        {
+            // mililitros → litros cuando supera 1000
+            "ml" or "mililitro" or "mililitros" when cantidad >= 1000
+                => (Math.Round(cantidad / 1000, 2), "L"),
+
+            // gramos → kilogramos cuando supera 1000
+            "g" or "gr" or "gramo" or "gramos" when cantidad >= 1000
+                => (Math.Round(cantidad / 1000, 2), "kg"),
+
+            // cualquier otra unidad se devuelve sin cambios
+            _ => (cantidad, unidad)
+        };
     }
 
     private class ResultadoCalculoViewModel

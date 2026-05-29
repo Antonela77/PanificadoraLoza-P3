@@ -8,10 +8,16 @@
 @inject ITipoProductoService TipoProductoService
 @inject NavigationManager NavManager
 
+<style>
+    .receta-crear-container {
+        max-width: 780px;
+    }
+</style>
+
 <div class="page-container">
     <h3>Nueva receta</h3>
 
-    <div class="form-container">
+    <div class="form-container receta-crear-container">
         @if (isLoading)
         {
             <div class="text-center">
