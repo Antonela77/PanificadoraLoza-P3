@@ -270,7 +270,7 @@
                                         {
                                             <div class="ingrediente-card">
                                                 <span class="ingrediente-card-nombre">@ing.Nombre</span>
-                                                <span class="ingrediente-card-cantidad">@ing.Cantidad @ing.Unidad</span>
+                                                <span class="ingrediente-card-cantidad">@ing.Cantidad.ToString("G29") @ing.Unidad</span> @*G29 muestra el número sin ceros innecesarios*@
                                                 <div class="ingrediente-card-acciones">
                                                     <button class="btn-accion btn-accion-editar"
                                                             @onclick="() => AbrirModalEditarIngrediente(ing)"
