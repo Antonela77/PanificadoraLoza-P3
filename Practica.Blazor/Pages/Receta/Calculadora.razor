@@ -13,6 +13,7 @@
         gap: 24px;
         align-items: start;
     }
+
     .calc-resultado-vacio {
         background: #fff;
         border-radius: 12px;
@@ -22,7 +23,7 @@
         color: var(--loza-muted);
     }
 
-    @@media (max-width: 700px) { /*@@ le dice a Blazor que es un símbolo literal y no una directiva del framework*/
+    @@media (max-width: 700px) {
         .calc-layout {
             grid-template-columns: 1fr;
         }
@@ -43,7 +44,7 @@
         <div style="background:#fff; border-radius:12px; border:1px solid var(--loza-borde); padding:24px; box-shadow: 0 2px 12px rgba(92,26,26,0.06);">
             <div class="mb-3">
                 <label class="form-label">Producto</label>
-                <select class="form-input" @bind="idProductoSeleccionado">
+                <select class="form-input" @onchange="OnProductoChange">
                     <option value="0">-- Seleccioná un producto --</option>
                     @foreach (var p in productos)
                     {
@@ -51,17 +52,27 @@
                     }
                 </select>
             </div>
+
             <div class="mb-3">
                 <label class="form-label">Cantidad a elaborar</label>
                 <div style="display:flex; gap:10px; align-items:center;">
-                    <InputNumber class="form-input" style="max-width:160px;"
+                    <InputNumber class="form-input" style="max-width:140px;"
                                  @bind-Value="cantidadDeseada"
-                                 placeholder="Ej: 273" />
-                    @if (recetaBase != null)
-                    {
-                        <span style="color:var(--loza-muted); font-size:0.9rem;">@recetaBase.UnidadBase</span>
-                    }
+                                 placeholder="Ej: 13" />
+                    @* Selector de unidad — cambia según la unidad base de la receta *@
+                    <select class="form-input" style="max-width:160px;" @bind="unidadSeleccionada">
+                        @foreach (var u in unidadesDisponibles)
+                        {
+                            <option value="@u">@u</option>
+                        }
+                    </select>
                 </div>
+                @if (recetaBase != null)
+                {
+                    <small style="color:var(--loza-muted); font-size:0.78rem; display:block; margin-top:4px;">
+                        Receta base: @recetaBase.CantidadBase.ToString("G29") @recetaBase.UnidadBase por unidad
+                    </small>
+                }
             </div>
 
             @if (!string.IsNullOrEmpty(errorCalculo))
@@ -89,7 +100,11 @@
                                 @nombreProductoSeleccionado
                             </div>
                             <div style="color:rgba(245,222,179,0.6); font-size:0.8rem;">
-                                Para @cantidadDeseada @recetaBase?.UnidadBase — base: @recetaBase?.CantidadBase @recetaBase?.UnidadBase
+                                Para @cantidadDeseada @unidadSeleccionada
+                                @if (unidadSeleccionada != recetaBase?.UnidadBase)
+                                {
+                                    <span> (= @cantidadEnUnidadBase.ToString("G29") @recetaBase?.UnidadBase)</span>
+                                }
                             </div>
                         </div>
                         <i class="bi bi-journal-check" style="color:#F5DEB3; font-size:1.4rem;"></i>
@@ -126,7 +141,6 @@
             }
             else
             {
-                @* Estado inicial — antes de calcular *@
                 <div class="calc-resultado-vacio">
                     <i class="bi bi-arrow-left-circle" style="font-size:2rem; display:block; margin-bottom:12px; color:var(--loza-borde);"></i>
                     <p style="margin:0; font-size:0.9rem;">
@@ -143,6 +157,9 @@
     private List<TipoProductoRespuestaViewModel> productos = new();
     private int idProductoSeleccionado = 0;
     private decimal cantidadDeseada = 0;
+    private string unidadSeleccionada = "unidad";
+    private List<string> unidadesDisponibles = new() { "unidad" };
+    private decimal cantidadEnUnidadBase = 0;
     private string? errorCalculo;
     private bool calculando = false;
     private bool calculado = false;
@@ -163,6 +180,94 @@
         }
     }
 
+    /// <summary>
+    /// Cuando cambia el producto, carga su receta y actualiza
+    /// las unidades disponibles según la unidad base de esa receta.
+    /// Unidad base "unidad" → ofrece: Unidad, Media docena, Docena
+    /// Unidad base "kg"     → ofrece: kg, g
+    /// </summary>
+    private async Task OnProductoChange(ChangeEventArgs e)
+    {
+        resultados = new();
+        calculado = false;
+        errorCalculo = null;
+        recetaBase = null;
+
+        if (!int.TryParse(e.Value?.ToString(), out int idProducto) || idProducto <= 0)
+        {
+            idProductoSeleccionado = 0;
+            unidadesDisponibles = new() { "unidad" };
+            unidadSeleccionada = "unidad";
+            return;
+        }
+
+        idProductoSeleccionado = idProducto;
+        nombreProductoSeleccionado = productos.FirstOrDefault(p => p.IdTipoProducto == idProducto)?.TipoProducto ?? "";
+
+        try
+        {
+            var todasRecetas = await RecetaService.ObtenerTodasAsync();
+            recetaBase = todasRecetas.FirstOrDefault(r => r.IdProducto == idProducto);
+
+            if (recetaBase != null)
+            {
+                // Arma el selector según la unidad base de la receta
+                unidadesDisponibles = ObtenerUnidadesDisponibles(recetaBase.UnidadBase);
+                unidadSeleccionada = unidadesDisponibles.First();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorCalculo = ex.Message;
+        }
+    }
+
+    /// <summary>
+    /// Devuelve las opciones del selector según la unidad base de la receta.
+    /// Si la base es "unidad" → Unidad, Media docena, Docena
+    /// Si la base es "kg"     → kg, g
+    /// Si la base es "g"      → g, kg
+    /// Para cualquier otra    → solo esa unidad
+    /// </summary>
+    private List<string> ObtenerUnidadesDisponibles(string unidadBase)
+    {
+        return unidadBase.Trim().ToLower() switch
+        {
+            "unidad" or "unidades" => new List<string> { "unidad", "media docena", "docena" },
+            "kg" => new List<string> { "kg", "g" },
+            "g" or "gr" => new List<string> { "g", "kg" },
+            _ => new List<string> { unidadBase }
+        };
+    }
+
+    /// <summary>
+    /// Convierte la cantidad ingresada a la unidad base de la receta
+    /// para poder calcular el factor de multiplicación correctamente.
+    /// Ejemplos:
+    ///   2 docenas  → 24 unidades  (× 12)
+    ///   1 media docena → 6 unidades (× 6)
+    ///   500 g      → 0.5 kg       (÷ 1000)
+    ///   2 kg       → 2000 g       (× 1000)
+    /// </summary>
+    private decimal ConvertirAUnidadBase(decimal cantidad, string unidadElegida, string unidadBase)
+    {
+        var elegida = unidadElegida.Trim().ToLower();
+        var base_ = unidadBase.Trim().ToLower();
+
+        // Si son iguales no hay conversión
+        if (elegida == base_) return cantidad;
+
+        return (elegida, base_) switch
+        {
+            ("docena", "unidad") => cantidad * 12,
+            ("media docena", "unidad") => cantidad * 6,
+            ("g", "kg") => cantidad / 1000,
+            ("kg", "g") => cantidad * 1000,
+            ("g", "gr") => cantidad,
+            _ => cantidad
+        };
+    }
+
     private async Task Calcular()
     {
         errorCalculo = null;
@@ -179,20 +284,25 @@
             errorCalculo = "Ingresá una cantidad mayor a cero.";
             return;
         }
+        if (recetaBase == null)
+        {
+            errorCalculo = "Este producto no tiene receta cargada.";
+            return;
+        }
 
         calculando = true;
         try
         {
-            var todasRecetas = await RecetaService.ObtenerTodasAsync();
-            recetaBase = todasRecetas.FirstOrDefault(r => r.IdProducto == idProductoSeleccionado);
-            nombreProductoSeleccionado = productos.FirstOrDefault(p => p.IdTipoProducto == idProductoSeleccionado)?.TipoProducto ?? "";
+            // Convertimos la cantidad elegida a la unidad base de la receta
+            cantidadEnUnidadBase = ConvertirAUnidadBase(cantidadDeseada, unidadSeleccionada, recetaBase.UnidadBase);
+
+            // El factor es cuántas veces la cantidad base entra en lo que queremos hacer
+            var factor = cantidadEnUnidadBase / recetaBase.CantidadBase;
 
             calculado = true;
 
-            if (recetaBase == null || recetaBase.Ingredientes.Count == 0)
+            if (recetaBase.Ingredientes.Count == 0)
                 return;
-
-            var factor = cantidadDeseada / recetaBase.CantidadBase;
 
             resultados = recetaBase.Ingredientes.Select(i => new ResultadoCalculoViewModel
             {
@@ -211,9 +321,11 @@
         }
     }
 
-    // Convierte unidades cuando superan el umbral:
-    // ml → L cuando es >= 1000
-    // g/gr → kg cuando es >= 1000
+    /// <summary>
+    /// Convierte unidades grandes a su equivalente menor para mostrar mejor:
+    /// >= 1000 ml → L
+    /// >= 1000 g  → kg
+    /// </summary>
     private (decimal cantidad, string unidad) ConvertirUnidad(decimal cantidad, string unidad)
     {
         return unidad.Trim().ToLower() switch
