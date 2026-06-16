@@ -41,6 +41,7 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                     pedido.Id,              
                     pedido.Cliente.Id,            
                     pedido.Cliente.NombreCliente, 
+                    pedido.Cliente.ApellidoCliente,
                     pedido.Cliente.Telefono,
                     pedido.Cliente.Direccion,
                     pedido.FechaPedido,

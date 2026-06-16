@@ -3,6 +3,7 @@ using PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso;
 using PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso;
+using PracticaCasosDeUso.CasosDeUso.UnidadVentaCasoDeUso;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.ClientePuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.PedidoPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.RecetaPuertosDeEntrada;
@@ -20,6 +21,8 @@ namespace PracticaCasosDeUso
             services.AddScoped<IObtenerClientePorIdPuertoDeEntrada, ObtenerClientePorIdCasoDeUso>();
             services.AddScoped<IObtenerTodosClientesPuertoDeEntrada, ObtenerTodosClientesCasoDeUso>();
 
+            services.AddScoped<IRestaurarClientePuertoDeEntrada, RestaurarClienteCasoDeUso>();
+
             services.AddScoped<ICrearTipoProductoPuertoDeEntrada, CrearTipoProductoCasoDeUso>();
             services.AddScoped<IActualizarTipoProductoPuertoDeEntrada, ActualizarTipoProductoCasoDeUso>();
             services.AddScoped<IEliminarTipoProductoPuertoDeEntrada, EliminarTipoProductoCasoDeUso>();
@@ -32,6 +35,11 @@ namespace PracticaCasosDeUso
             services.AddScoped<IActualizarPedidoPuertoDeEntrada, ActualizarEstadoPedidoCasoDeUso>();
             services.AddScoped<IEliminarPedidoPuertoDeEntrada, EliminarPedidoCasoDeUso>();
             services.AddScoped<IObtenerDetallePedidoPuertoDeEntrada, ObtenerDetallePedidoCasoDeUso>();
+
+            services.AddScoped<ICrearUnidadVentaPuertoDeEntrada, CrearUnidadVentaCasoDeUso>();
+            services.AddScoped<IObtenerUnidadesVentaPuertoDeEntrada, ObtenerUnidadesVentaCasoDeUso>();
+            services.AddScoped<IActualizarUnidadVentaPuertoDeEntrada, ActualizarUnidadVentaCasoDeUso>();
+            services.AddScoped<IEliminarUnidadVentaPuertoDeEntrada, EliminarUnidadVentaCasoDeUso>();
 
             // Receta
             services.AddScoped<IObtenerTodasRecetasPuertoDeEntrada, ObtenerTodasRecetasCasoDeUso>();

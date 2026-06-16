@@ -3,10 +3,12 @@ using PracticaPresentadores.ClientePresentadores;
 using PracticaPresentadores.PedidoPresentadores;
 using PracticaPresentadores.RecetaPresentadores;
 using PracticaPresentadores.TipoProductoPresentadores;
+using PracticaPresentadores.UnidadVentaPresentadores;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.ClientePuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.PedidoPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.RecetaPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.TipoProductoPuertosDeSalida;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.UnidadVentaPuertosDeSalida;
 
 namespace ClientePresentadores
 {
@@ -14,6 +16,8 @@ namespace ClientePresentadores
     {
         public static IServiceCollection AddServicesPresentador(this IServiceCollection services)
         {
+            services.AddScoped<IRestaurarClientePuertoDeSalida, RestaurarClientePresentador>();
+
             services.AddScoped<ICrearClientePuertoDeSalida, CrearClientePresentador>();
             services.AddScoped<IEliminarClientePuertoDeSalida, BorrarClientePresentador>();
             services.AddScoped<IActualizarClientePuertoDeSalida, ActualizarClientePresentador>();
@@ -44,6 +48,23 @@ namespace ClientePresentadores
             services.AddScoped<ICrearIngredientePuertoDeSalida, CrearIngredientePresentador>();
             services.AddScoped<IActualizarIngredientePuertoDeSalida, ActualizarIngredientePresentador>();
             services.AddScoped<IEliminarIngredientePuertoDeSalida, EliminarIngredientePresentador>();
+
+            // UnidadVenta
+            services.AddScoped<CrearUnidadVentaPresentador>();
+            services.AddScoped<ICrearUnidadVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<CrearUnidadVentaPresentador>());
+
+            services.AddScoped<ObtenerUnidadesVentaPresentador>();
+            services.AddScoped<IObtenerUnidadesVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<ObtenerUnidadesVentaPresentador>());
+
+            services.AddScoped<ActualizarUnidadVentaPresentador>();
+            services.AddScoped<IActualizarUnidadVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<ActualizarUnidadVentaPresentador>());
+
+            services.AddScoped<EliminarUnidadVentaPresentador>();
+            services.AddScoped<IEliminarUnidadVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<EliminarUnidadVentaPresentador>());
 
             return services;
         }

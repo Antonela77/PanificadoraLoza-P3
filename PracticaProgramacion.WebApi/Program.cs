@@ -48,6 +48,7 @@ app.ObtenerTodosClientesEndPoint();
 app.ObtenerClientePorIdEndPoint();
 app.EliminarClienteEndPoint();
 app.ActualizarClienteEndPoint();
+app.RestaurarClienteEndPoint();
 
 app.CrearTipoProductoEndPoint();
 app.ObtenerTodosTiposProductoEndPoint();
@@ -61,6 +62,11 @@ app.ObtenerPedidoPorIdEndPoint();
 app.EliminarPedidoEndPoint();
 app.ActualizarPedidoEndPoint();
 app.ObtenerDetallePedidoEndPoint();
+
+app.CrearUnidadVentaEndPoint();
+app.ObtenerUnidadesVentaEndPoint();
+app.ActualizarUnidadVentaEndPoint();
+app.EliminarUnidadVentaEndPoint();
 
 // Recetas
 app.CrearRecetaEndPoint();

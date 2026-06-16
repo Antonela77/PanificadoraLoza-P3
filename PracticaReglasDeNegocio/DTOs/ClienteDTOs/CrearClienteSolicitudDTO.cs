@@ -9,6 +9,7 @@ namespace PracticaReglasDeNegocio.DTOs.ClienteDTOs
     public class CrearClienteSolicitudDTO
     {
         public string NombreCliente { get; set; }
+        public string ApellidoCliente { get; set; } //agregué esto
         public string Dni { get; set; }
         public string Direccion { get; set; }
         public string Telefono { get; set; }

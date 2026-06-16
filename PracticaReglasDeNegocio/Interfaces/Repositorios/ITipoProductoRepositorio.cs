@@ -1,9 +1,4 @@
 ﻿using Practica.Entidades.Entidades;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PracticaReglasDeNegocio.Interfaces.Repositorios
 {
@@ -14,5 +9,8 @@ namespace PracticaReglasDeNegocio.Interfaces.Repositorios
         Task ActualizarTipoProducto(Producto tipoProducto);
         Task BorrarTipoProducto(int idTipoProducto);
         Task<List<Producto>> ObtenerTodosTipoProducto();
+
+        // cuenta las unidades de venta activas de un tipo de producto
+        Task<int> ContarUnidadesVentaPorTipoProducto(int idTipoProducto);
     }
 }

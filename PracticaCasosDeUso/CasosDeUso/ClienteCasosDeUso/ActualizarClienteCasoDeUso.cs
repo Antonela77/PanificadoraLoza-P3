@@ -62,6 +62,14 @@ namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
 
                     clienteExistente.NombreCliente = clienteDTO.NombreCliente;
                 }
+                if (!string.IsNullOrWhiteSpace(clienteDTO.ApellidoCliente) && clienteDTO.ApellidoCliente != "string")
+                {
+                    Validador.Contra(clienteDTO.ApellidoCliente, "Apellido Cliente")
+                        .MinLength(3)
+                        .MaxLength(30);
+
+                    clienteExistente.ApellidoCliente = clienteDTO.ApellidoCliente;
+                }
                 if (!string.IsNullOrWhiteSpace(clienteDTO.Dni) && clienteDTO.Dni != "string")
                 {
                     Validador.Contra(clienteDTO.Dni, "Dni")

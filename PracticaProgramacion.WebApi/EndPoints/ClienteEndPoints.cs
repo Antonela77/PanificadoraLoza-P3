@@ -16,14 +16,21 @@ namespace PracticaProgramacion.WebApi.EndPoints
                 {
                     var result = await controller.CrearCliente(request);
 
+                    // 1. Prioridad: ¿El cliente ya existe y se puede restaurar?
+                    if (result.PuedeRestaurar)
+                    {
+                        // Devolvemos 409 Conflict para que el frontend sepa que debe mostrar el modal/botón de restaurar
+                        return Results.Conflict(result);
+                    }
+
+                    // 2. ¿Hubo errores de validación o mensajes de error?
                     if (!string.IsNullOrEmpty(result.Mensaje) || result.ErroresValidacion != null)
                     {
                         return Results.BadRequest(result);
                     }
-                    else
-                    {
-                        return Results.Ok(result);
-                    }
+
+                    // 3. Todo salió bien
+                    return Results.Ok(result);
 
                 });
 
@@ -99,10 +106,10 @@ namespace PracticaProgramacion.WebApi.EndPoints
 
                 return app;
             }
-
+            
 
         // Borrar cliente
-        public static WebApplication EliminarClienteEndPoint(this WebApplication app)
+            public static WebApplication EliminarClienteEndPoint(this WebApplication app)
             {
                 app.MapPut("/cliente/borrar/{id}", async (IEliminarClienteControlador controller, int id) =>// recibe el id del cliente a eliminar
                 {
@@ -123,8 +130,27 @@ namespace PracticaProgramacion.WebApi.EndPoints
                 });
                 return app;
             }
-            
+
+
+        // Restaurar cliente
+            public static WebApplication RestaurarClienteEndPoint(this WebApplication app)
+            {
+                app.MapPut("/cliente/restaurar/{id}", async (IRestaurarClienteControlador controller, int id) =>
+                {
+                    var result = await controller.RestaurarCliente(id);
+
+                    if (!string.IsNullOrEmpty(result.Mensaje) && result.IdClienteRestaurado == null)
+                    return Results.BadRequest(result);
+
+                        return Results.Ok(result);
+                });
+
+                return app;
+            }
+
         }
-    }
+
+
+}
 
 

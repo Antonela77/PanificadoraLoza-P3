@@ -17,6 +17,9 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
         private readonly IClienteRepositorio _clienteRepositorio;
         private readonly ITipoProductoRepositorio _tipoProductoRepositorio;
 
+        // cantidad mínima de horas de anticipación requeridas para hacer un pedido
+        // se define como constante para que sea fácil de modificar en el futuro
+        private const int HorasMinimas = 48;
         public CrearPedidoCasoDeUso(IPedidoRepositorio pedidoRepositorio,
                                      ICrearPedidoPuertoDeSalida pedidoPresentador,
                                      IClienteRepositorio clienteRepositorio,
@@ -32,26 +35,56 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
         {
             var errores = new List<ValidacionErrorDTO>();
             var pedidoRespuesta = new CrearPedidoEnvoltorio();
+
             // Validar cliente
             var cliente = await _clienteRepositorio.ObtenerClientePorId(pedidoDTO.IdCliente);
             if (cliente == null)
-                errores.Add(new ValidacionErrorDTO { PropertyName = "IdCliente", ErrorMessage = "El cliente no existe." });
+                errores.Add(new ValidacionErrorDTO
+                {
+                    PropertyName = "IdCliente",
+                    ErrorMessage = "El cliente no existe."
+                });
 
             // Validar tipo de producto
-            foreach (var detalle in pedidoDTO.DetallesPedido) // recorro cada detalle del pedido
+            foreach (var detalle in pedidoDTO.DetallesPedido)
             {
-                var tipo = await _tipoProductoRepositorio.ObtenerTipoProductoPorId(detalle.IdProducto); // obtengo el tipo de producto por id
+                var tipo = await _tipoProductoRepositorio.ObtenerTipoProductoPorId(detalle.IdProducto);
                 if (tipo == null)
-                    errores.Add(new ValidacionErrorDTO { PropertyName = "IdProducto", ErrorMessage = $"El tipo de producto con ID {detalle.IdProducto} no existe." });
+                    errores.Add(new ValidacionErrorDTO
+                    {
+                        PropertyName = "IdProducto",
+                        ErrorMessage = $"El tipo de producto con ID {detalle.IdProducto} no existe."
+                    });
             }
 
+            // ---- anticipación mínima de 48 horas ----
+            // Calculamos la diferencia entre la fecha de entrega pedida y el momento actual.
+            // Si la diferencia es menor a 48hs, el pedido no puede registrarse 
 
+            var fechaMinimaEntrega = DateTime.Today.AddDays(2);
+            if (pedidoDTO.FechaEntrega.Date < fechaMinimaEntrega)
+            {
+                errores.Add(new ValidacionErrorDTO
+                {
+                    PropertyName = "FechaEntrega",
+                    ErrorMessage = $"La fecha de entrega debe ser al menos 2 días después de hoy. " +
+                                   $"La fecha mínima es {fechaMinimaEntrega:dd/MM/yyyy}."
+                });
+            }
+
+            // si hay errores de validación...
+            if (errores.Any())
+            {
+                pedidoRespuesta.ErroresValidacion = errores;
+                await _pedidoPresentador.Manejar(pedidoRespuesta);
+                return;
+            }
 
 
             // Validaciones básicas
             try
             {
-
+                // la fecha de pedido no puede ser futura
                 Validador.Contra(pedidoDTO.FechaPedido, "FechaPedido")
                         .NoFutura();
 
@@ -59,9 +92,12 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 {
                     Validador.Contra(detalle.Cantidad, "Cantidad")
                         .Min(1)
-                        .Max(100);
-                }
+                        .Max(10000);
 
+                    // el precio debe ser positivo
+                    if (detalle.Precio <= 0)
+                        throw new Exception("El precio de los productos debe ser mayor a cero.");
+                }
             }
             catch (Exception ex)
             {
@@ -75,30 +111,28 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 return;
             }
 
-            PedidoAgregado pedidoAgregado = new PedidoAgregado();// creo una instancia de PedidoAgregado donde voy a guardar el pedido y sus detalles
-            pedidoAgregado = PedidoAgregado.From(pedidoDTO); // mapeo de pedidoDTO a pedidoAgregado
-            await _pedidoRepositorio.CrearPedido(pedidoAgregado);//llamo al repositorio para crear el pedido y le paso el pedidoAgregado
+            // crear el pedido
+            PedidoAgregado pedidoAgregado = PedidoAgregado.From(pedidoDTO);
+            await _pedidoRepositorio.CrearPedido(pedidoAgregado);
             await _pedidoRepositorio.GuardarCambios();
 
-            foreach (var detalle in pedidoAgregado.DetallesPedido) // recorro cada detalle del pedido agregado
+            // crear los detalles con precio
+            foreach (var detalle in pedidoAgregado.DetallesPedido)
             {
-                var detallePedido = new DetallePedido // creo una nueva instancia de DetallePedido
+                var detallePedido = new DetallePedido
                 (
-                   pedidoAgregado.Id,// mapeo del id del pedido creado a entidad detallepedido
-                   detalle.IdProducto,
-                   detalle.Cantidad
-                // mapeo de la fecha validada               
+                    pedidoAgregado.Id,
+                    detalle.IdProducto,
+                    detalle.Cantidad
                 )
                 {
+                    Precio = (float)detalle.Precio, // guarda el precio al momento del pedido
                     FechaCreado = DateTime.Now,
                     FechaActualizado = DateTime.Now
-                }; ;
+                };
                 await _pedidoRepositorio.CrearDetallePedido(detallePedido);
-
-
             }
             await _pedidoRepositorio.GuardarCambios();
-
 
             pedidoRespuesta.Guardado = true;
             await _pedidoPresentador.Manejar(pedidoRespuesta);

@@ -8,11 +8,11 @@ namespace PracticaReglasDeNegocio.Agregado
     {
         readonly private List<DetallePedido> _detallePedido = new(); //inicializo una lista detalles de pedido del tipo DetallePedido
         public IReadOnlyCollection<DetallePedido> DetallesPedido => _detallePedido; //propiedad solo lectura expone la lista de detalles de pedido
-       
 
-        public void AgregarDetalle(int idPedido, int productId,  int quantity) //método para agregar un detalle al pedido que recibe idPedido, idProducto y cantidad
+
+        public void AgregarDetalle(int idPedido, int productId, int quantity) //método para agregar un detalle al pedido que recibe idPedido, idProducto y cantidad
         {
-            
+
 
             DetallePedido pedidoExistente = null; //verifica si ya existe un detalle para con ese producto
 
@@ -39,8 +39,9 @@ namespace PracticaReglasDeNegocio.Agregado
             PedidoAgregado order = new()
             {
                 IdCliente = orderDto.IdCliente,
-                FechaPedido = orderDto.FechaPedido
-                
+                FechaPedido = orderDto.FechaPedido,
+                FechaEntrega = orderDto.FechaEntrega,
+
 
             };
 
@@ -49,7 +50,7 @@ namespace PracticaReglasDeNegocio.Agregado
             {
                 order.AgregarDetalle(0,
                     item.IdProducto,
-                   
+
                     item.Cantidad);
             }
             return order;

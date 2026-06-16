@@ -1,25 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
+﻿namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
 {
     public class CrearPedidoSolicitudDTO
     {
-        public CrearPedidoSolicitudDTO(int idCliente, DateTime fechaPedido, List<DetallePedidoDTO> detallesPedido)
+        public CrearPedidoSolicitudDTO(int idCliente, DateTime fechaPedido, DateTime fechaEntrega, List<DetallePedidoDTO> detallesPedido)
         {
             IdCliente = idCliente;
             FechaPedido = fechaPedido;
+            FechaEntrega = fechaEntrega; // fecha en que el cliente retira el pedido
             DetallesPedido = detallesPedido;
         }
 
-        public int IdCliente { get; set; }            
+        public int IdCliente { get; set; }
         public DateTime FechaPedido { get; set; }
-
+        public DateTime FechaEntrega { get; set; }
         public List<DetallePedidoDTO> DetallesPedido { get; set; } = new List<DetallePedidoDTO>();
     }
-    
+
 }

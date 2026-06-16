@@ -10,6 +10,7 @@ namespace Practica.Blazor.ViewModels.PedidoViewModels
         public int IdPedido { get; set; }
         public int IdCliente { get; set; }
         public string NombreCliente { get; set; }
+        public string ApellidoCliente { get; set; }
         public string Direccion { get; set; }
         public string Telefono { get; set; }
         public DateTime FechaPedido { get; set; }

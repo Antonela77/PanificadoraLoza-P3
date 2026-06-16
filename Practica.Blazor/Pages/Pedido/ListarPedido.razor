@@ -149,20 +149,21 @@
         };
     }
 
-    protected override async Task OnInitializedAsync() //método que se ejecuta al inicializar el componente carga los pedidos
+    protected override async Task OnInitializedAsync()
     {
         try
         {
-            pedidos = await PedidoService.ObtenerTodosAsync(); // ejecuta el método del servicio, await porque es asíncrono ya que espera la resp de la api
-            pedidosBackup = pedidos.ToList();
+            var todos = await PedidoService.ObtenerTodosAsync();
+            pedidosBackup = todos.OrderByDescending(p => p.FechaPedido).ToList();
+            pedidos = pedidosBackup.ToList();
         }
-        catch (Exception ex) //manejo de errores
+        catch (Exception ex)
         {
-            errorMessage = ex.Message; // Guarda el mensaje de la excepción para que el HTML lo muestre
+            errorMessage = ex.Message;
         }
         finally
         {
-            isLoading = false; //indica que la operacion de carga termino para q html muestre los pedidos o el error
+            isLoading = false;
         }
     }
 
@@ -187,14 +188,14 @@
 
         // primero filtra por estado si hay uno seleccionado
         if (filtroActivo != null)
-            resultado = resultado.Where(p => p.Estado == filtroActivo);
+            resultado = resultado.Where(p => p.Estado == filtroActivo); 
 
         // luego filtra por texto si hay algo escrito
         if (!string.IsNullOrWhiteSpace(BusquedaTexto))
             resultado = resultado.Where(p =>
                 p.NombreCliente?.Contains(BusquedaTexto, StringComparison.OrdinalIgnoreCase) ?? false);
 
-        pedidos = resultado.ToList();
+        pedidos = resultado.OrderByDescending(p => p.FechaPedido).ToList();
     }
 
     private void LimpiarBusqueda()

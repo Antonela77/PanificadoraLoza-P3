@@ -9,6 +9,7 @@ namespace Practica.Blazor.ViewModels.TipoProductoViewModels
         [MaxLength(30, ErrorMessage = "Debe tener como máximo 30 caracteres.")]
         [RegularExpression(@"^[a-zA-ZÁÉÍÓÚáéíóúñÑ\s]+$", ErrorMessage = "El tipo de producto solo puede contener letras.")]
         public string TipoProducto { get; set; }
+        public string? Descripcion { get; set; }
 
     }
 }

@@ -11,11 +11,14 @@ namespace Practica.Blazor.ViewModels.ClienteViewModels
             [RegularExpression(@"^[a-zA-ZÁÉÍÓÚáéíóúñÑ\s]+$", ErrorMessage = "El nombre solo puede contener letras.")]    
             public string NombreCliente { get; set; }
 
+            [Required(ErrorMessage = "El apellido del cliente es obligatorio.")]
+            [MinLength(3, ErrorMessage = "Debe tener al menos 3 caracteres.")]
+            [MaxLength(30, ErrorMessage = "Debe tener como máximo 30 caracteres.")]
+            [RegularExpression(@"^[a-zA-ZÁÉÍÓÚáéíóúñÑ\s]+$", ErrorMessage = "El apellido solo puede contener letras.")]
+            public string ApellidoCliente { get; set; }
 
 
-
-
-            [Required(ErrorMessage = "El DNI es obligatorio.")]         
+        [Required(ErrorMessage = "El DNI es obligatorio.")]         
             [RegularExpression("^[0-9]+$", ErrorMessage = "El DNI solo puede contener números.")]
             [StringLength(8, MinimumLength = 7, ErrorMessage = "El DNI debe tener entre 7 y 8 dígitos.")]
             public string Dni { get; set; }

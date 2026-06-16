@@ -14,9 +14,10 @@ public interface IClienteService
     //devuelve un ClienteRespuestaViewModel con el metodo ObtenerPorIdAsync que recibe un idCliente como parametro
    
     // recibe el DTO de solicitud para la creación.
-    Task CrearAsync(CrearClienteSolicitudDTO cliente);
-    // tarea asincrona que no devuelve nada y recibe un CrearClienteSolicitudDTO como parametro
-    
+    //Task CrearAsync(CrearClienteSolicitudDTO cliente);
+    //// tarea asincrona que no devuelve nada y recibe un CrearClienteSolicitudDTO como parametro
+    Task<int?> CrearAsync(CrearClienteSolicitudDTO cliente); // ← Task<int?> en lugar de Task
+    Task RestaurarAsync(int idCliente);                      // ← nueva
     // Recibe el ID y el DTO de solicitud para la actualización.
     Task ActualizarAsync(int id, ActualizarClienteSolicitud cliente);
     //recibe un id y un ActualizarClienteSolicitud como parametros con los datos de cliente
