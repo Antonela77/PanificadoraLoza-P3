@@ -11,10 +11,6 @@ using PracticaReglasDeNegocio.Interfaces.Controladores.PedidoControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.RecetaControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.TipoProductoControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.UnidadVentaControladores;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PracticaControladores
 {
@@ -24,8 +20,10 @@ namespace PracticaControladores
         {
             services.AddScoped<ICrearClienteControlador, CrearClienteControlador>();
             services.AddScoped<IEliminarClienteControlador, EliminarClienteControlador>();
+            services.AddScoped<IActualizarClienteControlador, ActualizarClienteControlador>();
             services.AddScoped<IObtenerClientePorIdControlador, ObtenerClientePorIdControlador>();
             services.AddScoped<IObtenerTodosClientesControlador, ObtenerTodosClientesControlador>();
+            services.AddScoped<IRestaurarClienteControlador, RestaurarClienteControlador>();
 
 
             services.AddScoped<ICrearTipoProductoControlador, CrearTipoProductoControlador>();
@@ -36,6 +34,10 @@ namespace PracticaControladores
 
             services.AddScoped<ICrearPedidoControlador, CrearPedidoControlador>();
             services.AddScoped<IObtenerPedidoPorIdControlador, ObtenerPorIdPedidoControlador>();
+            services.AddScoped<IObtenerTodosPedidosControlador, ObtenerTodosPedidoControlador>();
+            services.AddScoped<IActualizarPedidoControlador, ActualizarPedidoControlador>();
+            services.AddScoped<IEliminarPedidoControlador, EliminarPedidoControlador>();
+            services.AddScoped<IObtenerDetallePedidoControlador, ObtenerDetallePedidoControlador>();
 
             // UnidadVenta — controladores
             services.AddScoped<ICrearUnidadVentaControlador, CrearUnidadVentaControlador>();
@@ -55,7 +57,7 @@ namespace PracticaControladores
             services.AddScoped<IActualizarIngredienteControlador, ActualizarIngredienteControlador>();
             services.AddScoped<IEliminarIngredienteControlador, EliminarIngredienteControlador>();
 
-        
+
             return services;
         }
     }
