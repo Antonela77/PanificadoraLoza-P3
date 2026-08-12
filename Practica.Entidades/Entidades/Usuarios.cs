@@ -7,11 +7,13 @@ using System.Threading.Tasks;
 
 namespace Practica.Entidades.Entidades
 {
-    public class Usuario : EntidadComun
+    public class Usuarios : EntidadComun
     {
         public string NombreUsuario { get; set; }
         public string Correo { get; set; }
-        public string PasswordHash { get; set; }
-        public string Rol { get; set; }
+        public string Contraseña { get; set; }
+        public int IdRol { get; set; }
+        public Rol Rol { get; set; }
+        public ICollection<Notas> Notas { get; set; }
     }
 }

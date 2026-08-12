@@ -9,6 +9,6 @@ namespace PracticaReglasDeNegocio.DTOs.UsuarioDTO
     public class LoginSolicitudDTO
     {
         public string Correo { get; set; }
-        public string Password { get; set; }
+        public string Contraseña { get; set; }
     }
 }

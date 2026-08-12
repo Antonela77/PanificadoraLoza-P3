@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Practica.Entidades.Entidades;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,16 +9,18 @@ namespace PracticaReglasDeNegocio.DTOs.UsuarioDTO
 {
     public class UsuarioRespuestaDTO
     {
-        public UsuarioRespuestaDTO(int idUsuario, string nombreUsuario, string correo, string rol)
+        public UsuarioRespuestaDTO(int idUsuario, string nombreUsuario, string correo, int idRol)
         {
             IdUsuario = idUsuario;
             NombreUsuario = nombreUsuario;
             Correo = correo;
-            Rol = rol;
+            IdRol = idRol;
+           
         }
         public int IdUsuario { get; }
         public string NombreUsuario { get; }
         public string Correo { get; }
-        public string Rol { get; }
+        public int IdRol { get; }
+        
     }
 }

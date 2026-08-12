@@ -10,6 +10,6 @@ namespace PracticaReglasDeNegocio.Interfaces.Controladores.UsuarioControladores
 {
     public interface ILoginControlador
     {
-        Task<LoginEnvoltorio> Login(LoginSolicitudDTO solicitud);
+        Task<LoginEnvoltorio> Login(LoginSolicitudDTO loginSolicitud);
     }
 }

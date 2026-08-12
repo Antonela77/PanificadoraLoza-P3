@@ -10,6 +10,6 @@ namespace PracticaReglasDeNegocio.Interfaces.Controladores.UsuarioControladores
 {
     public interface ICrearUsuarioControlador
     {
-        Task<CrearUsuarioEnvoltorio> CrearUsuario(CrearUsuarioSolicitudDTO solicitud);
+        Task<CrearUsuarioEnvoltorio> CrearUsuario(CrearUsuarioSolicitudDTO crearUsolicitud);
     }
 }
