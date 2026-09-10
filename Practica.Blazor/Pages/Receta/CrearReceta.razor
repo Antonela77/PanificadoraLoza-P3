@@ -54,6 +54,16 @@
                     <ValidationMessage For="@(() => recetaModelo.UnidadBase)" />
                 </div>
 
+                @if (recetaModelo.UnidadBase?.Trim().ToLower() is "unidad" or "unidades")
+                {
+                    <div class="mb-3 form-check">
+                        <InputCheckbox class="form-check-input" id="permiteDocena" @bind-Value="recetaModelo.PermiteDocena" />
+                        <label class="form-check-label" for="permiteDocena">
+                            ¿Se puede calcular por docena?
+                        </label>
+                    </div>
+                }
+
                 <div class="mt-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h5 class="mb-0">Ingredientes</h5>
@@ -184,6 +194,7 @@
                 IdProducto = recetaModelo.IdProducto,
                 CantidadBase = recetaModelo.CantidadBase,
                 UnidadBase = recetaModelo.UnidadBase.Trim(),
+                PermiteDocena = recetaModelo.PermiteDocena,
                 Ingredientes = ingredientesValidos
             });
 

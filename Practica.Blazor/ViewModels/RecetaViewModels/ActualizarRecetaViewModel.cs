@@ -11,5 +11,6 @@ namespace Practica.Blazor.ViewModels.RecetaViewModels
 
         [Range(0.01, double.MaxValue, ErrorMessage = "La cantidad debe ser mayor a cero.")]
         public decimal CantidadBase { get; set; }
+        public bool PermiteDocena { get; set; }
     }
 }

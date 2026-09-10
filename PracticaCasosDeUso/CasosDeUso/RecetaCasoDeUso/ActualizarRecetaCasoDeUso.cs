@@ -49,6 +49,7 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
 
             receta.UnidadBase = solicitud.UnidadBase.Trim();
             receta.CantidadBase = solicitud.CantidadBase;
+            receta.PermiteDocena = solicitud.PermiteDocena;
             receta.FechaActualizado = DateTime.Now;
 
             await _repositorio.GuardarCambios();

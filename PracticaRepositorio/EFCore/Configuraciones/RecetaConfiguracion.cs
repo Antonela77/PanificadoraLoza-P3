@@ -26,7 +26,11 @@ namespace PracticaRepositorio.EFCore.Configuraciones
 
             builder.Property(r => r.CantidadBase)
                    .HasColumnName("cantidadBase")
-                   .HasColumnType("decimal(10,0)")
+                   .HasColumnType("decimal(10,2)")
+                   .IsRequired();
+
+            builder.Property(r => r.PermiteDocena)
+                   .HasColumnName("permiteDocena")
                    .IsRequired();
 
             builder.HasOne(r => r.Producto)

@@ -72,6 +72,7 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
                 IdProducto = solicitud.IdProducto,
                 UnidadBase = solicitud.UnidadBase.Trim(),
                 CantidadBase = solicitud.CantidadBase,
+                PermiteDocena = solicitud.PermiteDocena,
                 FechaCreado = DateTime.Now,
                 FechaActualizado = DateTime.Now
             };

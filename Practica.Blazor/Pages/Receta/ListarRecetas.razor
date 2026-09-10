@@ -361,6 +361,15 @@
                             <InputText class="form-input" @bind-Value="recetaEditar.UnidadBase" />
                             <ValidationMessage For="@(() => recetaEditar.UnidadBase)" />
                         </div>
+                        @if (recetaEditar.UnidadBase?.Trim().ToLower() is "unidad" or "unidades")
+                        {
+                            <div class="mb-3 form-check">
+                                <InputCheckbox class="form-check-input" id="permiteDocenaEditar" @bind-Value="recetaEditar.PermiteDocena" />
+                                <label class="form-check-label" for="permiteDocenaEditar">
+                                    ¿Se puede calcular por docena?
+                                </label>
+                            </div>
+                        }
                         @if (!string.IsNullOrEmpty(errorModalEditar))
                         {
                             <div class="alert-error-loza mb-2">@errorModalEditar</div>
@@ -537,6 +546,7 @@
             IdReceta = receta.IdReceta,
             CantidadBase = receta.CantidadBase,
             UnidadBase = receta.UnidadBase
+            PermiteDocena = receta.PermiteDocena
         };
         editContextEditar = new EditContext(recetaEditar);
         errorModalEditar = null;
@@ -558,7 +568,8 @@
             {
                 IdReceta = recetaEditar.IdReceta,
                 CantidadBase = recetaEditar.CantidadBase,
-                UnidadBase = recetaEditar.UnidadBase
+                UnidadBase = recetaEditar.UnidadBase,
+                PermiteDocena = recetaEditar.PermiteDocena
             });
             CerrarModalEditar();
             await OnInitializedAsync();

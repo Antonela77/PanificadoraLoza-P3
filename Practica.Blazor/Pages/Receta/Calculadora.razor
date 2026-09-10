@@ -212,7 +212,7 @@
             if (recetaBase != null)
             {
                 // Arma el selector según la unidad base de la receta
-                unidadesDisponibles = ObtenerUnidadesDisponibles(recetaBase.UnidadBase);
+                unidadesDisponibles = ObtenerUnidadesDisponibles(recetaBase.UnidadBase, recetaBase.PermiteDocena);
                 unidadSeleccionada = unidadesDisponibles.First();
             }
         }
@@ -229,16 +229,18 @@
     /// Si la base es "g"      → g, kg
     /// Para cualquier otra    → solo esa unidad
     /// </summary>
-    private List<string> ObtenerUnidadesDisponibles(string unidadBase)
-    {
+   private List<string> ObtenerUnidadesDisponibles(string unidadBase, bool permiteDocena)
+   {
         return unidadBase.Trim().ToLower() switch
         {
-            "unidad" or "unidades" => new List<string> { "unidad", "media docena", "docena" },
-            "kg" => new List<string> { "kg", "g" },
-            "g" or "gr" => new List<string> { "g", "kg" },
+            "unidad" or "unidades" => permiteDocena
+                ? new List<string> { "unidad", "docena" }
+                : new List<string> { "unidad" },
+            "kg" => new List<string> { "kg" },
+            "g" or "gr" => new List<string> { "g" },
             _ => new List<string> { unidadBase }
         };
-    }
+   }
 
     /// <summary>
     /// Convierte la cantidad ingresada a la unidad base de la receta
@@ -260,10 +262,8 @@
         return (elegida, base_) switch
         {
             ("docena", "unidad") => cantidad * 12,
-            ("media docena", "unidad") => cantidad * 6,
             ("g", "kg") => cantidad / 1000,
             ("kg", "g") => cantidad * 1000,
-            ("g", "gr") => cantidad,
             _ => cantidad
         };
     }

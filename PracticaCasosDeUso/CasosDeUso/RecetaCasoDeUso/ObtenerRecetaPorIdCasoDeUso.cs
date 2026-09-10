@@ -40,6 +40,7 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
                 receta.Producto?.Tipo ?? "",
                 receta.UnidadBase,
                 receta.CantidadBase,
+                receta.PermiteDocena,
                 receta.Ingredientes.Select(i => new IngredienteRespuestaDTO(
                     i.Id,
                     i.IdReceta,
