@@ -1,10 +1,13 @@
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using Practica.Blazor;
 using Microsoft.Extensions.DependencyInjection;
+using Practica.Blazor;
+using Practica.Blazor.Auth;
 using Practica.Blazor.Services.ClienteService;
-using Practica.Blazor.Services.TipoProductoService;
 using Practica.Blazor.Services.PedidoService;
+using Practica.Blazor.Services.TipoProductoService;
+using Practica.Blazor.Services.UsuarioService;
 
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args); //crea el host para la aplicación Blazor WebAssembly
@@ -31,5 +34,15 @@ builder.Services.AddHttpClient<IPedidoService, PedidoService>(client => //regist
     client.BaseAddress = new Uri("https://localhost:7287");
 });
 
+// Servicios de autenticación y autorización
+builder.Services.AddAuthorizationCore();
+builder.Services.AddScoped<SesionUsuario>();
+builder.Services.AddScoped<AuthenticationStateProvider, ProveedorAutenticacion>();
+builder.Services.AddScoped<ProveedorAutenticacion>();
+// Registra el servicio de usuario
+builder.Services.AddHttpClient<IUsuarioService, UsuarioService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7287");
+});
 
 await builder.Build().RunAsync(); //construye y ejecuta la aplicación

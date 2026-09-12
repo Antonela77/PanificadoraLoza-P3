@@ -9,18 +9,20 @@ namespace PracticaReglasDeNegocio.DTOs.UsuarioDTO
 {
     public class UsuarioRespuestaDTO
     {
-        public UsuarioRespuestaDTO(int idUsuario, string nombreUsuario, string correo, int idRol)
+        public UsuarioRespuestaDTO(int idUsuario, string nombreUsuario, string correo, int idRol, string nombreRol)
         {
             IdUsuario = idUsuario;
             NombreUsuario = nombreUsuario;
             Correo = correo;
             IdRol = idRol;
-           
+            NombreRol = nombreRol;
+
         }
         public int IdUsuario { get; }
         public string NombreUsuario { get; }
         public string Correo { get; }
         public int IdRol { get; }
-        
+        public string NombreRol { get; }
+
     }
 }

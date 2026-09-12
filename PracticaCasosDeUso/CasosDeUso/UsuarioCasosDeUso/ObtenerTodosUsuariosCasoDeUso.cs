@@ -25,7 +25,7 @@ namespace PracticaCasosDeUso.CasosDeUso.UsuarioCasosDeUso
             var usuarios = await _repositorio.ObtenerTodosUsuarios();
 
             envoltorio.Usuarios = usuarios.Select(u =>
-                new UsuarioRespuestaDTO(u.Id, u.NombreUsuario, u.Correo, u.IdRol)
+                new UsuarioRespuestaDTO(u.Id, u.NombreUsuario, u.Correo, u.IdRol, u.Rol.Nombre)
             ).ToList();
             envoltorio.Mensaje = "Usuarios obtenidos correctamente";
             await _presentador.Manejar(envoltorio);

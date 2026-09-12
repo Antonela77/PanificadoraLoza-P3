@@ -46,7 +46,21 @@ namespace PracticaCasosDeUso.CasosDeUso.UsuarioCasosDeUso
                 FechaActualizado = DateTime.UtcNow,
                 Borrado = false
             };
-
+            if (solicitud.IdRol == 1)
+            {
+                var existeAdmin = await _repositorio.ExisteAdmin();
+                if (existeAdmin)
+                {
+                    envoltorio.Errores.Add(new ValidacionErrorDTO
+                    {
+                        PropertyName = "IdRol",
+                        ErrorMessage = "Ya existe un administrador"
+                    });
+                    envoltorio.Mensaje = "Ya existe un administrador";
+                    await _presentador.Manejar(envoltorio);
+                    return;
+                }
+            }
             await _repositorio.CrearUsuario(usuario);
             await _repositorio.GuardarCambios();
 

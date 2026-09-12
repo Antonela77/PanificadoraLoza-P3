@@ -16,5 +16,6 @@ namespace PracticaReglasDeNegocio.Interfaces.Repositorios
         Task ActualizarUsuario(Usuarios usuario);
         Task BorrarUsuario(int idUsuario);
         Task<bool> ExisteCorreo(string correo);
+        Task<bool> ExisteAdmin();
     }
 }

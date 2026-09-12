@@ -1,5 +1,9 @@
 using PracticaInversionDeDependencias;
 using PracticaProgramacion.WebApi.EndPoints;
+using PracticaProgramacion.WebApi.Middleware;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 
 
@@ -26,7 +30,26 @@ builder.Services.AddCors(options =>
                   .AllowAnyMethod();
         });
 });
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])
+            )
+        };
+    });
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseCors("AllowBlazor"); //conf cors
 
@@ -40,6 +63,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
+
+app.UseManejadorDeExcepciones(); //para manejar las excepciones
 
 // Registrar los endpoints de la aplicación 
 
@@ -61,6 +86,13 @@ app.ObtenerPedidoPorIdEndPoint();
 app.EliminarPedidoEndPoint();
 app.ActualizarPedidoEndPoint();
 app.ObtenerDetallePedidoEndPoint();
+
+app.CrearUsuarioEndPoint();
+app.ActualizarUsuarioEndPoint();
+app.ObtenerTodosUsuariosEndPoint();
+app.EliminarUsuarioEndPoint();  
+app.ObtenerUsuarioPorIdEndPoint();
+app.LoginEndPoint();
 
 
 app.Run(); 

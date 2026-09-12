@@ -3,10 +3,13 @@ using PracticaCasosDeUso.CasosDeUso;
 using PracticaPresentadores.ClientePresentadores;
 using PracticaPresentadores.PedidoPresentadores;
 using PracticaPresentadores.TipoProductoPresentadores;
+using PracticaPresentadores.UsuarioPresentadores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.UsuarioControladores;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.ClientePuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.PedidoPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.TipoProductoPuertosDeSalida;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.UsuarioPuertosDeSalida;
 
 namespace ClientePresentadores
 {
@@ -41,6 +44,14 @@ namespace ClientePresentadores
                 services.AddScoped<IActualizarPedidoPuertoDeSalida, ActualizarPedidoPresentador>();
                 services.AddScoped<IEliminarPedidoPuertoDeSalida, EliminarPedidoPresentador>();
                 services.AddScoped<IObtenerDetallePedidoPuertoDeSalida, ObtenerDetallePedidoPresentador>();
+
+                services.AddScoped<ICrearUsuarioPuertoDeSalida, CrearUsuarioPresentador>();
+                services.AddScoped<IActualizarUsuarioPuertoDeSalida, ActualizarUsuarioPresentador>();
+                services.AddScoped<IBorrarUsuarioPuertoDeSalida, BorrarUsuarioPresentador>();
+                services.AddScoped<IObtenerUsuarioPorIdPuertoDeSalida, ObtenerUsuarioPorIdPresentador>();
+                services.AddScoped<IObtenerTodosUsuariosPuertoDeSalida, ObtenerTodosUsuariosPresentador>();
+                services.AddScoped<ILoginPuertoDeSalida, LoginPresentador>();
+
             return services;
 
             }

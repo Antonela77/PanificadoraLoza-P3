@@ -2,9 +2,11 @@
 using PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso;
 using PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso;
+using PracticaCasosDeUso.CasosDeUso.UsuarioCasosDeUso;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.ClientePuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.PedidoPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.TipoProductoPuertosDeEntrada;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UsuarioPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.TipoProductoPuertosDeSalida;
 using System;
 using System.Collections.Generic;
@@ -48,6 +50,14 @@ namespace PracticaCasosDeUso
 
             services.AddScoped<IEliminarPedidoPuertoDeEntrada, EliminarPedidoCasoDeUso>();
             services.AddScoped<IObtenerDetallePedidoPuertoDeEntrada, ObtenerDetallePedidoCasoDeUso>();
+
+            services.AddScoped<ICrearUsuarioPuertoDeEntrada, CrearUsuarioCasoDeUso>();
+            services.AddScoped<IObtenerTodosUsuariosPuertoDeEntrada, ObtenerTodosUsuariosCasoDeUso>();
+            services.AddScoped<IObtenerUsuarioPorIdPuertoDeEntrada, ObtenerUsuarioPorIdCasoDeUso>();
+            services.AddScoped<IActualizarUsuarioPuertoDeEntrada, ActualizarUsuarioCasoDeUso>();
+            services.AddScoped<IBorrarUsuarioPuertoDeEntrada, BorrarUsuarioCasoDeUso>();
+            services.AddScoped<ILoginPuertoDeEntrada, LoginCasoDeUso>();
+
             return services;
 
         }

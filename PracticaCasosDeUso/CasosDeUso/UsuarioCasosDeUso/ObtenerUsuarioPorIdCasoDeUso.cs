@@ -37,7 +37,7 @@ namespace PracticaCasosDeUso.CasosDeUso.UsuarioCasosDeUso
                 return;
             }
 
-            envoltorio.Usuario = new UsuarioRespuestaDTO(usuario.Id, usuario.NombreUsuario, usuario.Correo, usuario.IdRol);
+            envoltorio.Usuario = new UsuarioRespuestaDTO(usuario.Id, usuario.NombreUsuario, usuario.Correo, usuario.IdRol, usuario.Rol.Nombre);
             envoltorio.Mensaje = "Usuario obtenido correctamente";
             await _presentador.Manejar(envoltorio);
         }

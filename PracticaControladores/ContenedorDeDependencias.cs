@@ -2,9 +2,11 @@
 using PracticaControladores.ClienteControladores;
 using PracticaControladores.PedidoControladores;
 using PracticaControladores.TipoProductoControladores;
+using PracticaControladores.UsuarioControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.ClienteControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.PedidoControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.TipoProductoControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.UsuarioControladores;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -40,6 +42,14 @@ namespace PracticaControladores
             services.AddScoped<IEliminarPedidoControlador, EliminarPedidoControlador>();
             services.AddScoped<IActualizarPedidoControlador, ActualizarPedidoControlador>();
             services.AddScoped<IObtenerDetallePedidoControlador, ObtenerDetallePedidoControlador>();
+
+            services.AddScoped<ICrearUsuarioControlador, CrearUsuarioControlador>();
+            services.AddScoped<IObtenerTodosUsuariosControlador, ObtenerTodosUsuariosControlador>();
+            services.AddScoped<IObtenerUsuarioPorIdControlador, ObtenerUsuarioPorIdControlador>();
+            services.AddScoped<IActualizarUsuarioControlador, ActualizarUsuarioControlador>();
+            services.AddScoped<IBorrarUsuarioControlador, BorrarUsuarioControlador>();
+            services.AddScoped<ILoginControlador, LoginControlador>();
+
             return services;
 
         }
