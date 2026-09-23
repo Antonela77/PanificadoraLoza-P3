@@ -1,10 +1,19 @@
-﻿using Practica.Blazor.ViewModels.UsuarioViewModels;
+﻿namespace Practica.Blazor.Services.UsuarioService;
+
+using Practica.Blazor.ViewModels.UsuarioViewModels;
 using PracticaReglasDeNegocio.DTOs.UsuarioDTO;
 
-namespace Practica.Blazor.Services.UsuarioService
+public interface IUsuarioService
 {
-    public interface IUsuarioService
-    {
-        Task<UsuarioRespuestaViewModel> LoginAsync(LoginSolicitudDTO solicitud);
-    }
+    Task<List<UsuarioRespuestaViewModel>> ObtenerTodosAsync();
+
+    Task<UsuarioRespuestaViewModel> ObtenerPorIdAsync(int idUsuario);
+
+    Task CrearAsync(CrearUsuarioSolicitudDTO usuario);
+
+    Task ActualizarAsync(ActualizarUsuarioSolicitudDTO usuario);
+
+    Task EliminarAsync(int id);
+
+    Task<UsuarioRespuestaViewModel> LoginAsync(LoginSolicitudDTO solicitud);
 }

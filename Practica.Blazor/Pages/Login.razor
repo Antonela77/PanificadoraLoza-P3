@@ -1,9 +1,10 @@
-﻿@page "/login"
+﻿@page "/"
 @layout LoginLayout
 @using Practica.Blazor.Auth
 @using Practica.Blazor.Services.UsuarioService
 @using Practica.Blazor.ViewModels.UsuarioViewModels
 @using PracticaReglasDeNegocio.DTOs.UsuarioDTO
+@using Microsoft.AspNetCore.Authorization
 @inject IUsuarioService UsuarioService
 @inject ProveedorAutenticacion Proveedor
 @inject NavigationManager NavManager
@@ -116,7 +117,7 @@
             //     NavManager.NavigateTo("/", forceLoad: true);
             // else
             //     NavManager.NavigateTo("/pedido", forceLoad: true);
-            NavManager.NavigateTo("/");
+            NavManager.NavigateTo("/inicio");
         }
         catch (Exception ex)
         {

@@ -1,0 +1,465 @@
+﻿@page "/usuarios"
+@attribute [Authorize]
+@using Practica.Blazor.Auth
+@using Practica.Blazor.Services.UsuarioService
+@using Practica.Blazor.ViewModels.UsuarioViewModels
+@using PracticaReglasDeNegocio.DTOs.UsuarioDTO
+
+@inject IUsuarioService UsuarioService
+@inject NavigationManager NavManager
+@inject SesionUsuario Sesion
+
+<div class="page-container">
+
+    <div class="section-header">
+        <div>
+            <h1>Lista de Usuarios</h1>
+            <p>Administrá los usuarios del sistema.</p>
+        </div>
+
+        <button class="btn btn-crear" @onclick="AbrirCrear">
+            <i class="bi bi-person-plus"></i>
+            Nuevo Usuario
+        </button>
+    </div>
+
+    <div class="search-box mb-4">
+        <i class="bi bi-search"></i>
+
+        <input type="text"
+               class="form-control"
+               placeholder="Buscar por nombre o correo..."
+               @bind="textoBusqueda"
+               @bind:event="oninput" />
+    </div>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border"></div>
+            <p class="mt-2">Cargando usuarios...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table-modern">
+
+                <thead>
+                    <tr>
+                        <th>NOMBRE</th>
+                        <th>CORREO</th>
+                        <th>ROL</th>
+                        <th class="text-center">ACCIONES</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (UsuariosFiltrados.Any())
+                    {
+                        @foreach (var usuario in UsuariosFiltrados)
+                        {
+                            <tr>
+
+                                <td>
+                                    <strong>@usuario.NombreUsuario</strong>
+                                </td>
+
+                                <td>
+                                    @usuario.Correo
+                                </td>
+
+                                <td>
+                                    @if (usuario.IdRol == 1)
+                                    {
+                                        <span class="badge badge-entregado">
+                                            @usuario.NombreRol
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-pendiente">
+                                            @usuario.NombreRol
+                                        </span>
+                                    }
+                                </td>
+
+                                <td class="text-center">
+
+                                    <button class="btn btn-editar"
+                                            title="Editar usuario"
+                                            @onclick="() => AbrirEditar(usuario.IdUsuario)">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+
+                                    <button class="btn btn-danger ms-2"
+                                            title="Eliminar usuario"
+                                            @onclick="() => ConfirmarEliminar(usuario.IdUsuario)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-4">
+                                No se encontraron usuarios.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+        </div>
+    }
+
+</div>
+@if (mostrarModalCrear)
+{
+    <div class="modal-loza-overlay">
+
+        <div class="modal-loza">
+
+            <div class="modal-loza-header">
+                <div>
+                    <h3>Nuevo Usuario</h3>
+                    <p>Completá los datos del nuevo usuario.</p>
+                </div>
+
+                <button type="button"
+                        class="btn-close"
+                        @onclick="CerrarCrear">
+                </button>
+            </div>
+
+
+            <div class="modal-loza-body">
+
+                <EditForm Model="@nuevoUsuario"
+                          OnValidSubmit="CrearUsuario">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="mb-3">
+                        <label class="form-label">Nombre de usuario</label>
+
+                        <InputText class="form-input"
+                                   @bind-Value="nuevoUsuario.NombreUsuario" />
+
+                        <ValidationMessage For="@(() => nuevoUsuario.NombreUsuario)" />
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+
+                        <InputText class="form-input"
+                                   @bind-Value="nuevoUsuario.Correo" />
+
+                        <ValidationMessage For="@(() => nuevoUsuario.Correo)" />
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+
+                        <InputText class="form-input"
+                                   type="password"
+                                   @bind-Value="nuevoUsuario.Contraseña" />
+
+                        <ValidationMessage For="@(() => nuevoUsuario.Contraseña)" />
+                    </div>
+
+
+                    <div class="mb-3">
+                        <label class="form-label">Rol</label>
+
+                        <InputSelect class="form-input"
+                                     @bind-Value="nuevoUsuario.IdRol">
+
+                            <option value="0">Seleccionar rol...</option>
+
+                            @if (!ExisteAdministrador)
+                            {
+                                <option value="1">Administrador</option>
+                            }
+
+                            <option value="2">Empleado</option>
+
+                        </InputSelect>
+
+                        <ValidationMessage For="@(() => nuevoUsuario.IdRol)" />
+                    </div>
+
+
+                    @if (!string.IsNullOrEmpty(mensajeErrorCrear))
+                    {
+                        <div class="alert-error-loza mt-3">
+                            @mensajeErrorCrear
+                        </div>
+                    }
+
+
+                    <div class="modal-loza-footer">
+
+                        <button type="button"
+                                class="btn btn-cancelar"
+                                @onclick="CerrarCrear">
+                            Cancelar
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-guardar"
+                                disabled="@guardandoUsuario">
+
+                            @if (guardandoUsuario)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2"></span>
+                                <span>Guardando...</span>
+                            }
+                            else
+                            {
+                                <span>
+                                    <i class="bi bi-check-lg"></i>
+                                    Guardar usuario
+                                </span>
+                            }
+
+                        </button>
+
+                    </div>
+
+                </EditForm>
+
+            </div>
+
+        </div>
+
+    </div>
+
+}
+@* ================================ *@
+@*   MODAL CONFIRMAR ELIMINACIÓN    *@
+@* ================================ *@
+
+@* Modal confirmación eliminar *@
+@if (MostrarConfirmacion)
+{
+    <div class="modal d-block"
+         tabindex="-1"
+         role="dialog"
+         style="background-color: rgba(0,0,0,0.5);">
+
+        <div class="modal-dialog" role="document">
+
+            <div class="modal-content"
+                 style="border-radius:12px; border:1px solid var(--loza-borde);">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Confirmar Eliminación
+                    </h5>
+                </div>
+
+                <div class="modal-body">
+                    <p>
+                        ¿Estás seguro que deseas eliminar el usuario?
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-cancelar"
+                            @onclick="CancelarEliminar">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-danger"
+                            @onclick="EliminarUsuario">
+                        Eliminar
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+@code {
+
+    private List<UsuarioRespuestaViewModel> usuarios = new();
+    private List<UsuarioRespuestaViewModel> usuariosOriginales = new();
+
+    private string textoBusqueda = string.Empty;
+
+    private bool cargando = true;
+    private bool ExisteAdministrador =>
+    usuarios.Any(u => u.IdRol == 1);
+
+    private string? errorMessage;
+
+
+    private IEnumerable<UsuarioRespuestaViewModel> UsuariosFiltrados =>
+        usuarios.Where(u =>
+            string.IsNullOrWhiteSpace(textoBusqueda)
+            || u.NombreUsuario.Contains(textoBusqueda, StringComparison.OrdinalIgnoreCase)
+            || u.Correo.Contains(textoBusqueda, StringComparison.OrdinalIgnoreCase)
+        );
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarUsuarios();
+    }
+
+
+    private async Task CargarUsuarios()
+    {
+        try
+        {
+            cargando = true;
+            errorMessage = null;
+
+            var lista = await UsuarioService.ObtenerTodosAsync();
+
+            usuarios = lista.ToList();
+
+            usuariosOriginales = lista
+                .Select(u => new UsuarioRespuestaViewModel
+                {
+                    IdUsuario = u.IdUsuario,
+                    NombreUsuario = u.NombreUsuario,
+                    Correo = u.Correo,
+                    IdRol = u.IdRol,
+                    NombreRol = u.NombreRol
+                })
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private bool guardandoUsuario = false;
+    private string? mensajeErrorCrear;
+
+
+    private async Task CrearUsuario()
+    {
+        try
+        {
+            guardandoUsuario = true;
+            mensajeErrorCrear = null;
+
+            nuevoUsuario.NombreUsuario =
+                nuevoUsuario.NombreUsuario.Trim();
+
+            nuevoUsuario.Correo =
+                nuevoUsuario.Correo.Trim().ToLower();
+
+            var solicitud = new CrearUsuarioSolicitudDTO
+            {
+                NombreUsuario = nuevoUsuario.NombreUsuario,
+                Correo = nuevoUsuario.Correo,
+                Contraseña = nuevoUsuario.Contraseña,
+                IdRol = nuevoUsuario.IdRol
+            };
+
+            await UsuarioService.CrearAsync(solicitud);
+
+            mostrarModalCrear = false;
+
+            await CargarUsuarios();
+        }
+        catch (Exception ex)
+        {
+            mensajeErrorCrear = ex.Message;
+        }
+        finally
+        {
+            guardandoUsuario = false;
+        }
+    }
+    private CrearUsuarioViewModel nuevoUsuario = new();
+
+    private bool mostrarModalCrear = false;
+
+    private string? mensajeExito;
+
+
+    private void AbrirCrear()
+    {
+        nuevoUsuario = new CrearUsuarioViewModel();
+        mensajeExito = null;
+        mostrarModalCrear = true;
+    }
+
+
+    private void CerrarCrear()
+    {
+        mostrarModalCrear = false;
+        mensajeExito = null;
+    }
+
+
+    private void AbrirEditar(int idUsuario)
+    {
+        NavManager.NavigateTo($"/usuarios/editar/{idUsuario}");
+    }
+
+
+    private int UsuarioIdAEliminar;
+    private bool MostrarConfirmacion = false;
+
+    private void ConfirmarEliminar(int idUsuario)
+    {
+        UsuarioIdAEliminar = idUsuario;
+        MostrarConfirmacion = true;
+    }
+
+    private async Task EliminarUsuario()
+    {
+        MostrarConfirmacion = false;
+
+        try
+        {
+            await UsuarioService.EliminarAsync(UsuarioIdAEliminar);
+
+            UsuarioIdAEliminar = 0;
+
+            await CargarUsuarios();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error al eliminar el usuario: {ex.Message}";
+        }
+    }
+
+    private void CancelarEliminar()
+    {
+        MostrarConfirmacion = false;
+        UsuarioIdAEliminar = 0;
+    }
+
+}

@@ -70,12 +70,10 @@ namespace PracticaProgramacion.WebApi.EndPoints
                 if (usuario == null)
                 {
                     return Results.StatusCode(StatusCodes.Status500InternalServerError);
-
                 }
-                else if (usuario.Errores != null && !string.IsNullOrEmpty(usuario.Mensaje))
+                else if (usuario.Errores != null && usuario.Errores.Any())
                 {
                     return Results.BadRequest(usuario);
-
                 }
                 else
                 {

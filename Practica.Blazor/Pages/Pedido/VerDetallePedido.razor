@@ -1,4 +1,5 @@
 @page "/pedido/detalle/{IdPedido:int}"
+@attribute [Authorize]
 @using Practica.Blazor.Services
 @inject IPedidoService PedidoService
 @inject NavigationManager NavManager
