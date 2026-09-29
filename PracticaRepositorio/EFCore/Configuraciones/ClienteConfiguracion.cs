@@ -21,6 +21,10 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                    .HasColumnName("nombre")
                    .IsRequired()
                    .HasMaxLength(100);
+            builder.Property(c => c.ApellidoCliente)
+                   .HasColumnName("apellido")
+                   .IsRequired()
+                   .HasMaxLength(100);
 
             builder.Property(c => c.Dni)
                    .HasColumnName("dni")

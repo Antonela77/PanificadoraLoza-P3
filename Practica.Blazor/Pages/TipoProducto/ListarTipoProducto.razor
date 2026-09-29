@@ -4,23 +4,163 @@
 @inject ITipoProductoService TipoProductoService
 @inject NavigationManager NavManager
 @using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.Services.UnidadVentaService
 @using Practica.Blazor.ViewModels.TipoProductoViewModels
+@using Practica.Blazor.ViewModels.UnidadVentaViewModels
 @using PracticaReglasDeNegocio.DTOs.TipoProductoDTOs
+@using PracticaReglasDeNegocio.DTOs.UnidadVentaDTOs
+@using Practica.Entidades.Enums
 @using System.ComponentModel.DataAnnotations
+@inject IUnidadVentaService UnidadVentaService
+
+<style>
+    /* ── Animación del chevron ── */
+    .btn-expandir .bi {
+        display: inline-block;
+        transition: transform 0.22s ease;
+    }
+    .btn-expandir.expandido .bi {
+        transform: rotate(180deg);
+    }
+
+    /* ── Header interno más suave ── */
+    .producto-expandido-header {
+        background: #f5ede6;
+        border-radius: 8px 8px 0 0;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+    .producto-expandido-titulo {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #7a4a2e;
+        text-transform: uppercase;
+    }
+
+    /* ── Fondo diferenciado del acordeón ── */
+    .producto-expandido {
+        background: #fafafa;
+        border-left: 4px solid #c0764a;
+        border-radius: 0 0 8px 8px;
+        padding: 0 0 12px 0;
+        margin: 0 0 4px 0;
+    }
+
+    /* ── Unidad card con más aire ── */
+    .unidad-card {
+        display: flex;
+        align-items: center;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        padding: 12px 16px;
+        margin: 6px 16px;
+        gap: 12px;
+    }
+    .unidad-card-nombre {
+        flex: 1;
+        font-weight: 500;
+        font-size: 0.95rem;
+        color: #3a2010;
+    }
+    .unidad-card-precio {
+        font-weight: 700;
+        font-size: 1rem;
+        color: #7a1c1c;
+        min-width: 80px;
+        text-align: right;
+    }
+    .unidad-card-acciones {
+        display: flex;
+        gap: 6px;
+    }
+
+    /* ── Botones de acción más grandes ── */
+    .btn-accion {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 0.95rem;
+        transition: opacity 0.15s, transform 0.12s;
+    }
+    .btn-accion:hover {
+        opacity: 0.82;
+        transform: scale(1.07);
+    }
+    .btn-accion-editar {
+        background: #f5a623;
+        color: #fff;
+    }
+    .btn-accion-eliminar {
+        background: #dc3545;
+        color: #fff;
+    }
+
+    /* ── Estado vacío dentro del acordeón ── */
+    .producto-sin-precios {
+        font-size: 0.85rem;
+        color: var(--loza-muted);
+        padding: 14px 16px 4px;
+        margin: 0;
+    }
+
+    /* ── Botón nueva unidad outlined ── */
+    .btn-nueva-unidad {
+        font-size: 0.8rem;
+        padding: 5px 14px;
+        border: 1.5px solid #c0764a;
+        background: transparent;
+        color: #7a1c1c;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s;
+    }
+    .btn-nueva-unidad:hover {
+        background: #c0764a;
+        color: #fff;
+    }
+
+    /* ── Separación entre filas de productos ── */
+    .table-modern tbody tr:not(.fila-unidades) td {
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    /* ── Contador de unidades ── */
+    .badge-unidades {
+        display: inline-block;
+        background: #f5ede6;
+        color: #7a4a2e;
+        font-size: 0.72rem;
+        font-weight: 600;
+        border-radius: 12px;
+        padding: 1px 8px;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+</style>
 
 <div class="page-container">
 
     <div class="section-header">
         <h1 style="margin-bottom:0; flex-shrink:0;">Productos</h1>
 
-        @* buscador en tiempo real con lupa integrada *@
         <div class="search-box">
             <i class="bi bi-search search-box-icon"></i>
             <input class="search-box-input"
-                   placeholder="Buscar producto..."
+                   placeholder="Buscar producto o unidad..."
                    value="@BusquedaTexto"
                    @oninput="OnBusquedaInput" />
-            @* @oninput filtra en cada tecla sin necesitar botón *@
             @if (!string.IsNullOrEmpty(BusquedaTexto))
             {
                 <button class="search-box-clear" @onclick="MostrarTodos" title="Limpiar">
@@ -67,65 +207,182 @@
     {
         <table class="table-modern">
             <thead>
-                @* cabecera *@
                 <tr>
+                    <th></th>
                     <th>PRODUCTO</th>
                     <th></th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var tipodeproducto in tiposdeproductos) @*recorre la lista de tipos*@
+                @foreach (var tipo in tiposdeproductos)
                 {
+                    var estaExpandido = expandidos.Contains(tipo.IdTipoProducto);
+                    var cantidadUnidades = unidadesPorProducto.ContainsKey(tipo.IdTipoProducto)
+                        ? unidadesPorProducto[tipo.IdTipoProducto].Count
+                        : tipo.CantidadUnidades;
+
                     <tr>
-                        <td>@tipodeproducto.TipoProducto.ToUpper()</td>
+                        <td style="width:36px;">
+                            <button class="btn-expandir @(estaExpandido ? "expandido" : "")"
+                                    @onclick="() => ToggleExpansion(tipo.IdTipoProducto)"
+                                    title="@(estaExpandido ? "Colapsar" : "Ver precios")">
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                        </td>
                         <td>
-                            @* abre el modal de edición con los datos del producto seleccionado *@
+                            <div style="font-weight:600; display:flex; align-items:center; gap:4px;">
+                                @tipo.TipoProducto.ToUpper()
+                                @if (cantidadUnidades > 0)
+                                {
+                                    <span class="badge-unidades">@cantidadUnidades unid.</span>
+                                }
+                            </div>
+                            @if (!string.IsNullOrEmpty(tipo.Descripcion))
+                            {
+                                <div style="font-size:0.78rem; color:var(--loza-muted); margin-top:2px;">
+                                    @tipo.Descripcion
+                                </div>
+                            }
+                        </td>
+
+                        <td style="text-align:right;">
                             <button class="btn btn-editar btn-sm me-2"
-                                    @onclick="() => AbrirModalEditar(tipodeproducto.IdTipoProducto)" type="button">
+                                    @onclick="() => AbrirModalEditar(tipo.IdTipoProducto)"
+                                    type="button">
                                 <i class="bi bi-pencil-square"></i>
                             </button>
                             <button class="btn btn-danger btn-sm"
-                                    @onclick="() => ConfirmarEliminar(tipodeproducto.IdTipoProducto)" type="button">
+                                    @onclick="() => ConfirmarEliminar(tipo.IdTipoProducto)"
+                                    type="button">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </td>
                     </tr>
+
+                    @if (estaExpandido)
+                    {
+                        <tr class="fila-unidades">
+                            <td></td>
+                            <td colspan="3" style="padding:0;">
+                                <div class="producto-expandido">
+
+                                    @if (cargandoUnidades.Contains(tipo.IdTipoProducto))
+                                    {
+                                        <div style="color: var(--loza-muted); font-size:0.85rem; padding:12px 16px;">
+                                            <div class="spinner-border spinner-border-sm me-2"
+                                                 style="color: var(--loza-naranja);" role="status"></div>
+                                            Cargando precios...
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="producto-expandido-header">
+                                            <span class="producto-expandido-titulo">Unidades de venta</span>
+                                            <button class="btn-nueva-unidad"
+                                                    @onclick="() => AbrirModalCrearUnidad(tipo.IdTipoProducto)"
+                                                    type="button">
+                                                <i class="bi bi-plus-lg me-1"></i> Nueva unidad
+                                            </button>
+                                        </div>
+
+                                        @if (!unidadesPorProducto.ContainsKey(tipo.IdTipoProducto)
+                                                                || unidadesPorProducto[tipo.IdTipoProducto].Count == 0)
+                                        {
+                                            <div style="padding: 12px 16px 4px; display:flex; align-items:center; gap:10px;">
+                                                <p class="producto-sin-precios" style="margin:0;">
+                                                    No hay unidades cargadas para este producto.
+                                                </p>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            @foreach (var unidad in unidadesPorProducto[tipo.IdTipoProducto])
+                                            {
+                                                <div class="unidad-card">
+                                                    <span class="unidad-card-nombre">
+                                                        @ObtenerNombreUnidad(unidad.Unidad)
+                                                    </span>
+                                                    <span class="unidad-card-precio">
+                                                        $@unidad.Precio.ToString("N0")
+                                                    </span>
+                                                    <div class="unidad-card-acciones">
+                                                        <button class="btn-accion btn-accion-editar"
+                                                                @onclick="() => AbrirModalEditarUnidad(unidad)"
+                                                                type="button"
+                                                                title="Editar precio">
+                                                            <i class="bi bi-pencil-square"></i>
+                                                        </button>
+                                                        <button class="btn-accion btn-accion-eliminar"
+                                                                @onclick="() => ConfirmarEliminarUnidad(unidad.IdUnidadVenta)"
+                                                                type="button"
+                                                                title="Eliminar">
+                                                            <i class="bi bi-trash"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            }
+                                        }
+                                    }
+
+                                    @if (errorUnidad != null)
+                                    {
+                                        <div class="alert-error-loza mt-2" style="margin: 0 16px;">@errorUnidad</div>
+                                    }
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
 
         @if (MostrarConfirmacion)
         {
-            <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
-                <div class="modal-dialog" role="document">
-                    <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+            <div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="border-radius:12px;">
                         <div class="modal-header">
                             <h5 class="modal-title">Confirmar Eliminación</h5>
                         </div>
                         <div class="modal-body">
-                            <p>¿Estás seguro que deseas eliminar este producto?</p>
+                            <p>¿Estás segura que deseas eliminar este producto?</p>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-cancelar" @onclick="CancelarEliminar">Cancelar</button>
-                            <button type="button" class="btn btn-danger" @onclick="EliminarTipoProducto">Eliminar</button>
+                            <button class="btn btn-cancelar" @onclick="CancelarEliminar">Cancelar</button>
+                            <button class="btn btn-danger" @onclick="EliminarTipoProducto">Eliminar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (mostrarConfirmacionUnidad)
+        {
+            <div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog">
+                    <div class="modal-content" style="border-radius:12px;">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Eliminar unidad</h5>
+                        </div>
+                        <div class="modal-body">
+                            <p>¿Estás segura que deseas eliminar esta unidad de venta?</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-cancelar" @onclick="() => mostrarConfirmacionUnidad = false">Cancelar</button>
+                            <button class="btn btn-danger" @onclick="EliminarUnidad">Eliminar</button>
                         </div>
                     </div>
                 </div>
             </div>
         }
     }
-
 </div>
 
-@* ================================ *@
-@*   MODAL CREAR PRODUCTO           *@
-@* ================================ *@
 @if (mostrarModalCrear)
 {
     <div class="modal-loza-overlay" @onclick="CerrarModalCrear">
         <div class="modal-loza" @onclick:stopPropagation="true">
-            @* stopPropagation evita que el click dentro del modal lo cierre *@
-
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Nuevo Producto</h5>
@@ -135,25 +392,26 @@
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
-
             <div class="modal-loza-body">
                 <EditForm EditContext="@editContextCrear" OnValidSubmit="GuardarNuevoProducto">
                     <DataAnnotationsValidator />
-
                     <div class="mb-3">
                         <label class="form-label">Nombre del producto</label>
-                        @* TrimStart limpia espacios al inicio mientras se escribe *@
                         <InputText class="form-input"
                                    @bind-Value="nuevoProducto.TipoProducto"
                                    @oninput="e => nuevoProducto.TipoProducto = e.Value?.ToString().TrimStart()" />
                         <ValidationMessage For="@(() => nuevoProducto.TipoProducto)" />
                     </div>
-
+                    <div class="mb-3">
+                        <label class="form-label">Descripción <span style="color:var(--loza-muted); font-weight:400;">(opcional)</span></label>
+                        <InputText class="form-input"
+                                   placeholder="Ej: Elaborado con harina 000"
+                                   @bind-Value="nuevoProducto.Descripcion" />
+                    </div>
                     @if (!string.IsNullOrEmpty(errorModalCrear))
                     {
                         <div class="alert-error-loza mb-2">@errorModalCrear</div>
                     }
-
                     <div class="modal-loza-footer">
                         <button type="button" class="btn btn-cancelar" @onclick="CerrarModalCrear">Cancelar</button>
                         <button type="submit" class="btn btn-guardar">
@@ -166,15 +424,10 @@
     </div>
 }
 
-@* ================================ *@
-@*   MODAL EDITAR PRODUCTO          *@
-@* ================================ *@
 @if (mostrarModalEditar)
 {
     <div class="modal-loza-overlay" @onclick="CerrarModalEditar">
         <div class="modal-loza" @onclick:stopPropagation="true">
-            @* stopPropagation evita que el click dentro del modal lo cierre *@
-
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Editar Producto</h5>
@@ -184,29 +437,123 @@
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
-
             <div class="modal-loza-body">
-                <EditForm EditContext="@editContextEditar" OnValidSubmit="GuardarEdicion">
-                    <DataAnnotationsValidator />
-
-                    <div class="mb-3">
-                        <label class="form-label">Nombre del producto</label>
-                        <InputText class="form-input" @bind-Value="modeloEditar.TipoProducto" />
-                        <ValidationMessage For="@(() => modeloEditar.TipoProducto)" />
+                @if (editContextEditar == null)
+                {
+                    <div class="text-center py-3">
+                        <div class="spinner-border spinner-border-sm"
+                             style="color: var(--loza-naranja);" role="status"></div>
+                        <span class="ms-2" style="color: var(--loza-muted);">Cargando...</span>
                     </div>
+                }
+                else
+                {
+                    <EditForm EditContext="@editContextEditar" OnValidSubmit="GuardarEdicion">
+                        <DataAnnotationsValidator />
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del producto</label>
+                            <InputText class="form-input" @bind-Value="modeloEditar.TipoProducto" />
+                            <ValidationMessage For="@(() => modeloEditar.TipoProducto)" />
+                        </div>
+                        @if (!string.IsNullOrEmpty(errorModalEditar))
+                        {
+                            <div class="alert-error-loza mb-2">@errorModalEditar</div>
+                        }
+                        <div class="modal-loza-footer">
+                            <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditar">Cancelar</button>
+                            <button type="submit" class="btn btn-guardar">
+                                <i class="bi bi-check-lg me-1"></i> Guardar cambios
+                            </button>
+                        </div>
+                    </EditForm>
+                }
+            </div>
+        </div>
+    </div>
+}
 
-                    @if (!string.IsNullOrEmpty(errorModalEditar))
+@if (mostrarModalCrearUnidad)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalCrearUnidad">
+        <div class="modal-loza" style="max-width:400px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Nueva unidad de venta</h5>
+                    <p class="modal-loza-subtitle">@nombreProductoActual</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalCrearUnidad">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-loza-body">
+                <div class="mb-3">
+                    <label class="form-label">Unidad de venta</label>
+                    <select class="form-input" @bind="nuevaUnidad.Unidad">
+                        @foreach (var u in Enum.GetValues<UnidadVentaTipo>())
+                        {
+                            <option value="@u">@ObtenerNombreUnidad(u)</option>
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Precio</label>
+                    <InputNumber class="form-input" @bind-Value="nuevaUnidad.Precio" />
+                    @if (nuevaUnidad.Precio <= 0 && intentoGuardarUnidad)
                     {
-                        <div class="alert-error-loza mb-2">@errorModalEditar</div>
+                        <div class="text-danger" style="font-size:0.82rem;">
+                            El precio debe ser mayor a cero.
+                        </div>
                     }
+                </div>
+                @if (!string.IsNullOrEmpty(errorModalUnidad))
+                {
+                    <div class="alert-error-loza mb-2">@errorModalUnidad</div>
+                }
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="CerrarModalCrearUnidad">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="GuardarNuevaUnidad">
+                        <i class="bi bi-check-lg me-1"></i> Guardar unidad
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
-                    <div class="modal-loza-footer">
-                        <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditar">Cancelar</button>
-                        <button type="submit" class="btn btn-guardar">
-                            <i class="bi bi-check-lg me-1"></i> Guardar cambios
-                        </button>
-                    </div>
-                </EditForm>
+@if (mostrarModalEditarUnidad)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalEditarUnidad">
+        <div class="modal-loza" style="max-width:400px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Editar precio</h5>
+                    <p class="modal-loza-subtitle">@ObtenerNombreUnidad(unidadEditar.Unidad)</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalEditarUnidad">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-loza-body">
+                <div class="mb-3">
+                    <label class="form-label">Nuevo precio</label>
+                    <InputNumber class="form-input" @bind-Value="unidadEditar.Precio" />
+                    @if (unidadEditar.Precio <= 0 && intentoEditarUnidad)
+                    {
+                        <div class="text-danger" style="font-size:0.82rem;">
+                            El precio debe ser mayor a cero.
+                        </div>
+                    }
+                </div>
+                @if (!string.IsNullOrEmpty(errorModalEditarUnidad))
+                {
+                    <div class="alert-error-loza mb-2">@errorModalEditarUnidad</div>
+                }
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditarUnidad">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="GuardarEdicionUnidad">
+                        <i class="bi bi-check-lg me-1"></i> Guardar cambios
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -214,51 +561,237 @@
 
 @code {
 
-    // Copia completa para restaurar al limpiar la búsqueda
     private List<TipoProductoRespuestaViewModel> tiposBackup = new();
-
-    // Texto de búsqueda
+    private List<TipoProductoRespuestaViewModel>? tiposdeproductos;
     private string BusquedaTexto = "";
-    private List<TipoProductoRespuestaViewModel>? tiposdeproductos; //lista para almacenar los tipos de productos obtenidos
-
-    private bool isLoading = true; //indica si los datos se están cargando
-    private string? errorMessage; //mensaje de error en caso de fallo
+    private bool isLoading = true;
+    private string? errorMessage;
     private int TipoProductoIdAEliminar;
     private bool MostrarConfirmacion = false;
 
-    // ---- MODAL CREAR ----
+    private HashSet<int> expandidos = new();
+    private Dictionary<int, List<UnidadVentaRespuestaViewModel>> unidadesPorProducto = new();
+    private HashSet<int> cargandoUnidades = new();
+    private string? errorUnidad;
+
     private bool mostrarModalCrear = false;
     private CrearTipoProductoViewModel nuevoProducto = new();
     private EditContext editContextCrear;
     private ValidationMessageStore messageStoreCrear;
     private string? errorModalCrear;
 
-    // ---- MODAL EDITAR ----
     private bool mostrarModalEditar = false;
-    private int idProductoEditar; // guarda el id del producto que se está editando
+    private int idProductoEditar;
     private ActualizarTipoProductoViewModel modeloEditar = new();
     private EditContext editContextEditar;
     private ValidationMessageStore messageStoreEditar;
     private string? errorModalEditar;
 
-    protected override async Task OnInitializedAsync() //método que se ejecuta al inicializar el componente carga los tipos de productos
+    private bool mostrarModalCrearUnidad = false;
+    private int idTipoProductoUnidad;
+    private string nombreProductoActual = "";
+    private CrearUnidadVentaViewModel nuevaUnidad = new();
+    private string? errorModalUnidad;
+    private bool intentoGuardarUnidad = false;
+
+    private bool mostrarModalEditarUnidad = false;
+    private ActualizarUnidadVentaViewModel unidadEditar = new();
+    private string? errorModalEditarUnidad;
+    private bool intentoEditarUnidad = false;
+
+    private bool mostrarConfirmacionUnidad = false;
+    private int idUnidadAEliminar;
+
+    protected override async Task OnInitializedAsync()
     {
         try
         {
-            tiposdeproductos = await TipoProductoService.ObtenerTodosAsync(); // ejecuta el método del servicio, await porque es asíncrono ya que espera la resp de la api
+            tiposdeproductos = await TipoProductoService.ObtenerTodosAsync();
             tiposBackup = tiposdeproductos.ToList();
         }
-        catch (Exception ex) //manejo de errores
+        catch (Exception ex)
         {
-            errorMessage = ex.Message; // Guarda el mensaje de la excepción para que el HTML lo muestre
+            errorMessage = ex.Message;
         }
         finally
         {
-            isLoading = false; //indica que la operacion de carga termino para q html muestre los tipos o el error
+            isLoading = false;
         }
     }
 
-    // se ejecuta en cada tecla — filtra la lista sin necesitar botón
+    private async Task ToggleExpansion(int idTipo)
+    {
+        errorUnidad = null;
+
+        if (expandidos.Contains(idTipo))
+        {
+            expandidos.Remove(idTipo);
+            return;
+        }
+
+        expandidos.Add(idTipo);
+
+        if (unidadesPorProducto.ContainsKey(idTipo))
+            return;
+
+        cargandoUnidades.Add(idTipo);
+        try
+        {
+            var unidades = await UnidadVentaService.ObtenerPorTipoProductoAsync(idTipo);
+            unidadesPorProducto[idTipo] = unidades;
+        }
+        catch (Exception ex)
+        {
+            errorUnidad = ex.Message;
+        }
+        finally
+        {
+            cargandoUnidades.Remove(idTipo);
+        }
+    }
+
+    private void AbrirModalCrearUnidad(int idTipo)
+    {
+        idTipoProductoUnidad = idTipo;
+        nombreProductoActual = tiposdeproductos?
+            .FirstOrDefault(t => t.IdTipoProducto == idTipo)?.TipoProducto ?? "";
+        nuevaUnidad = new CrearUnidadVentaViewModel();
+        errorModalUnidad = null;
+        intentoGuardarUnidad = false;
+        mostrarModalCrearUnidad = true;
+    }
+
+    private void CerrarModalCrearUnidad()
+    {
+        mostrarModalCrearUnidad = false;
+        errorModalUnidad = null;
+    }
+
+    private async Task GuardarNuevaUnidad()
+    {
+        intentoGuardarUnidad = true;
+
+        if (nuevaUnidad.Precio <= 0)
+            return;
+
+        try
+        {
+            var dto = new CrearUnidadVentaDTO
+            {
+                IdTipoProducto = idTipoProductoUnidad,
+                Unidad = nuevaUnidad.Unidad,
+                Precio = nuevaUnidad.Precio
+            };
+
+            await UnidadVentaService.CrearAsync(dto);
+
+            unidadesPorProducto.Remove(idTipoProductoUnidad);
+            var unidades = await UnidadVentaService.ObtenerPorTipoProductoAsync(idTipoProductoUnidad);
+            unidadesPorProducto[idTipoProductoUnidad] = unidades;
+
+            CerrarModalCrearUnidad();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            errorModalUnidad = ex.Message;
+        }
+    }
+
+    private void AbrirModalEditarUnidad(UnidadVentaRespuestaViewModel unidad)
+    {
+        unidadEditar = new ActualizarUnidadVentaViewModel
+        {
+            IdUnidadVenta = unidad.IdUnidadVenta,
+            Precio = unidad.Precio,
+            Unidad = unidad.Unidad
+        };
+        errorModalEditarUnidad = null;
+        intentoEditarUnidad = false;
+        mostrarModalEditarUnidad = true;
+    }
+
+    private void CerrarModalEditarUnidad()
+    {
+        mostrarModalEditarUnidad = false;
+        errorModalEditarUnidad = null;
+    }
+
+    private async Task GuardarEdicionUnidad()
+    {
+        intentoEditarUnidad = true;
+
+        if (unidadEditar.Precio <= 0)
+            return;
+
+        try
+        {
+            var dto = new ActualizarUnidadVentaDTO
+            {
+                IdUnidadVenta = unidadEditar.IdUnidadVenta,
+                Precio = unidadEditar.Precio
+            };
+
+            await UnidadVentaService.ActualizarAsync(dto);
+
+            var idTipo = unidadesPorProducto
+                .FirstOrDefault(kv => kv.Value.Any(u => u.IdUnidadVenta == unidadEditar.IdUnidadVenta))
+                .Key;
+
+            if (idTipo != 0)
+            {
+                unidadesPorProducto.Remove(idTipo);
+                var unidades = await UnidadVentaService.ObtenerPorTipoProductoAsync(idTipo);
+                unidadesPorProducto[idTipo] = unidades;
+            }
+
+            CerrarModalEditarUnidad();
+        }
+        catch (Exception ex)
+        {
+            errorModalEditarUnidad = ex.Message;
+        }
+    }
+
+    private void ConfirmarEliminarUnidad(int idUnidad)
+    {
+        idUnidadAEliminar = idUnidad;
+        mostrarConfirmacionUnidad = true;
+    }
+
+    private async Task EliminarUnidad()
+    {
+        mostrarConfirmacionUnidad = false;
+        try
+        {
+            await UnidadVentaService.EliminarAsync(idUnidadAEliminar);
+
+            var idTipo = unidadesPorProducto
+                .FirstOrDefault(kv => kv.Value.Any(u => u.IdUnidadVenta == idUnidadAEliminar))
+                .Key;
+
+            if (idTipo != 0)
+            {
+                unidadesPorProducto.Remove(idTipo);
+                var unidades = await UnidadVentaService.ObtenerPorTipoProductoAsync(idTipo);
+                unidadesPorProducto[idTipo] = unidades;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorUnidad = ex.Message;
+        }
+    }
+
+    private string ObtenerNombreUnidad(UnidadVentaTipo unidad) => unidad switch
+    {
+        UnidadVentaTipo.Unidad => "Unidad",
+        UnidadVentaTipo.MediaDocena => "Media docena",
+        UnidadVentaTipo.Docena => "Docena",
+        UnidadVentaTipo.Kilo => "Kilo",
+        _ => unidad.ToString()
+    };
+
     private void OnBusquedaInput(ChangeEventArgs e)
     {
         BusquedaTexto = e.Value?.ToString() ?? "";
@@ -272,7 +805,6 @@
             tiposdeproductos = tiposBackup.ToList();
             return;
         }
-
         tiposdeproductos = tiposBackup
             .Where(t => t.TipoProducto?.Contains(BusquedaTexto, StringComparison.OrdinalIgnoreCase) ?? false)
             .ToList();
@@ -284,13 +816,9 @@
         BusquedaTexto = "";
     }
 
-    // ========================
-    //   MODAL CREAR
-    // ========================
-
     private void AbrirModalCrear()
     {
-        nuevoProducto = new CrearTipoProductoViewModel(); // resetea el formulario
+        nuevoProducto = new CrearTipoProductoViewModel();
         editContextCrear = new EditContext(nuevoProducto);
         messageStoreCrear = new ValidationMessageStore(editContextCrear);
         errorModalCrear = null;
@@ -307,32 +835,24 @@
     {
         try
         {
-            messageStoreCrear.Clear(); // limpia errores anteriores
+            messageStoreCrear.Clear();
             editContextCrear.NotifyValidationStateChanged();
             errorModalCrear = null;
-
             nuevoProducto.TipoProducto = nuevoProducto.TipoProducto?.Trim();
+            var dtoCrear = new CrearTipoProductoSolicitudDTO(
+                nuevoProducto.TipoProducto.ToUpperInvariant(),
+                nuevoProducto.Descripcion?.Trim());
 
-            var dtoCrear = new CrearTipoProductoSolicitudDTO( // convierte el ViewModel al DTO que espera la API
-                nuevoProducto.TipoProducto.ToUpperInvariant()
-            );
-
-            await TipoProductoService.CrearAsync(dtoCrear); // llama al servicio para crear el producto
-
+            await TipoProductoService.CrearAsync(dtoCrear);
             CerrarModalCrear();
-            await OnInitializedAsync(); // recarga la lista para mostrar el nuevo producto
+            await OnInitializedAsync();
         }
         catch (Exception ex)
         {
-            // muestra el error debajo del formulario del modal
             messageStoreCrear.Add(editContextCrear.Field(nameof(nuevoProducto.TipoProducto)), ex.Message);
             editContextCrear.NotifyValidationStateChanged();
         }
     }
-
-    // ========================
-    //   MODAL EDITAR
-    // ========================
 
     private async Task AbrirModalEditar(int idTipo)
     {
@@ -340,15 +860,11 @@
         modeloEditar = new ActualizarTipoProductoViewModel();
         errorModalEditar = null;
         mostrarModalEditar = true;
-
         try
         {
-            var tipo = await TipoProductoService.ObtenerPorIdAsync(idTipo); // carga los datos del producto desde la API
-
-            // mapea los datos al modelo de edición para mostrarlos en el formulario
+            var tipo = await TipoProductoService.ObtenerPorIdAsync(idTipo);
             modeloEditar.IdTipoProducto = tipo.IdTipoProducto;
             modeloEditar.TipoProducto = tipo.TipoProducto;
-
             editContextEditar = new EditContext(modeloEditar);
             messageStoreEditar = new ValidationMessageStore(editContextEditar);
         }
@@ -370,27 +886,19 @@
         {
             var dto = new ActualizarTipoProductoSolicitud(
                 modeloEditar.IdTipoProducto,
-                modeloEditar.TipoProducto
-            );
-
-            await TipoProductoService.ActualizarAsync(idProductoEditar, dto); // llama al servicio para actualizar el producto
-
+                modeloEditar.TipoProducto);
+            await TipoProductoService.ActualizarAsync(idProductoEditar, dto);
             CerrarModalEditar();
-            await OnInitializedAsync(); // recarga la lista para reflejar los cambios
+            await OnInitializedAsync();
         }
         catch (Exception ex)
         {
-            // muestra el error debajo del formulario del modal
             messageStoreEditar.Clear();
             messageStoreEditar.Add(editContextEditar.Field(nameof(modeloEditar.TipoProducto)), ex.Message);
             editContextEditar.NotifyValidationStateChanged();
             errorModalEditar = ex.Message;
         }
     }
-
-    // ========================
-    //   ELIMINAR
-    // ========================
 
     private void ConfirmarEliminar(int idTipoProducto)
     {
@@ -404,17 +912,15 @@
         try
         {
             await TipoProductoService.EliminarAsync(TipoProductoIdAEliminar);
-
-            // Recargar la lista
             await OnInitializedAsync();
         }
         catch (Exception ex)
         {
-            errorMessage = $"Error al eliminar el producto {TipoProductoIdAEliminar}: {ex.Message}";
+            errorMessage = $"Error al eliminar: {ex.Message}";
         }
     }
 
-    private void CancelarEliminar()
+    private void CancelarEliminar() 
     {
         MostrarConfirmacion = false;
         TipoProductoIdAEliminar = 0;

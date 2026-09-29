@@ -30,15 +30,21 @@ else
 
             <div class="mb-3">
                 <label class="form-label">Nombre</label>
-                <input class="form-input" @bind="modelo.NombreCliente" />
+                <input class="form-input" @bind="modelo.NombreCliente" disabled/>
                 <ValidationMessage For="@(() => modelo.NombreCliente)" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Apellido</label>
+                <input class="form-input" @bind="modelo.ApellidoCliente" disabled />
+                <ValidationMessage For="@(() => modelo.ApellidoCliente)" />
             </div>
 
             <div class="mb-3">
                 <label class="form-label">DNI</label>
                 <input class="form-input"
                        value="@modelo.Dni"
-                       @oninput="e => modelo.Dni = LimpiarNumeros(e.Value?.ToString())" />
+                       @oninput="e => modelo.Dni = LimpiarNumeros(e.Value?.ToString())" disabled/>
                 <ValidationMessage For="@(() => modelo.Dni)" />
             </div>
 
@@ -94,6 +100,7 @@ else
 
             modelo.IdCliente = cliente.IdCliente; //mapea los datos del cliente obtenido al modelo de vista para mostrarlos en el formulario
             modelo.NombreCliente = cliente.NombreCliente;
+            modelo.ApellidoCliente = cliente.ApellidoCliente;
             modelo.Dni = cliente.Dni;
             modelo.Direccion = cliente.Direccion;
             modelo.Telefono = cliente.Telefono;
@@ -132,6 +139,7 @@ else
         try
         {
             modelo.NombreCliente = modelo.NombreCliente?.Trim();
+            modelo.ApellidoCliente = modelo.ApellidoCliente?.Trim();
             modelo.Direccion = modelo.Direccion?.Trim();
             modelo.Correo = modelo.Correo?.Trim().ToLowerInvariant();
 
@@ -139,6 +147,7 @@ else
             var dto = new ActualizarClienteSolicitud(
                 modelo.IdCliente,
                 modelo.NombreCliente,
+                modelo.ApellidoCliente,
                 modelo.Dni,
                 modelo.Direccion,
                 modelo.Telefono,

@@ -9,6 +9,7 @@ using PracticaRepositorio.Repositorios.PedidoRepositorio;
 using PracticaRepositorio.Repositorios.TipoProductoRepositorio;
 using PracticaRepositorio.Repositorios.UsuarioRepositorio;
 using PracticaRepositorio.Seguridad;
+using PracticaRepositorio.Repositorios.UnidadVentaRepositorio;
 
 namespace PracticaRepositorio
 {
@@ -28,6 +29,7 @@ namespace PracticaRepositorio
             services.AddScoped<IPedidoRepositorio, PedidoRepositorio>();
             services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
             services.AddScoped<IJwtServicio, JwtServicio>();
+            services.AddScoped<IUnidadVentaRepositorio, UnidadVentaRepositorio>();
 
             return services;
 

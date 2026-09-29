@@ -105,6 +105,47 @@ namespace PracticaRepositorio.Repositorios.ClienteRepositorio
         {
             await _contexto.SaveChangesAsync();
         }
+        public async Task<Cliente?> ObtenerClienteBorradoPorDni(string dni)
+        {
+            try
+            {
+                return await _contexto.Clientes
+                    .FirstOrDefaultAsync(c => c.Dni == dni && c.Borrado);
+            }
+            catch (MySqlException ex)
+            {
+                throw new DBMySqlException(ex.Number, ex.Message);
+            }
+        }
 
+        public async Task RestaurarCliente(int idCliente)
+        {
+            try
+            {
+                var cliente = await _contexto.Clientes
+                    .FirstOrDefaultAsync(c => c.Id == idCliente && c.Borrado);
+
+                if (cliente != null)
+                    cliente.Borrado = false;
+                else
+                    throw new DBMySqlException(404, "Cliente no encontrado o no está eliminado");
+            }
+            catch (MySqlException ex)
+            {
+                throw new DBMySqlException(ex.Number, ex.Message);
+            }
+        }
+        public async Task<Cliente?> ObtenerClienteBorradoPorId(int idCliente)
+        {
+            try
+            {
+                return await _contexto.Clientes
+                    .FirstOrDefaultAsync(c => c.Id == idCliente && c.Borrado);
+            }
+            catch (MySqlException ex)
+            {
+                throw new DBMySqlException(ex.Number, ex.Message);
+            }
+        }
     }
 }

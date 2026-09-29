@@ -1,18 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace PracticaReglasDeNegocio.DTOs.TipoProductoDTOs
+﻿namespace PracticaReglasDeNegocio.DTOs.TipoProductoDTOs
 {
     public class CrearTipoProductoSolicitudDTO
     {
-        public CrearTipoProductoSolicitudDTO(string tipoProd)
+        public CrearTipoProductoSolicitudDTO(string tipoProd, string? descripcion = null)
         {
             TipoProd = tipoProd;
+            Descripcion = descripcion;
         }
 
         public string TipoProd { get; set; }
+        public string? Descripcion { get; set; }
     }
 }

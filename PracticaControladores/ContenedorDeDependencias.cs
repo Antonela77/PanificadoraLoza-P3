@@ -12,6 +12,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using PracticaControladores.UnidadVentaControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.UnidadVentaControladores;
 
 namespace PracticaControladores
 {
@@ -20,15 +22,12 @@ namespace PracticaControladores
         public static IServiceCollection AddServicesControlador(this IServiceCollection services)
         {
             services.AddScoped<ICrearClienteControlador, CrearClienteControlador>();
-
             services.AddScoped<IEliminarClienteControlador, EliminarClienteControlador>();
-
             services.AddScoped<IActualizarClienteControlador, ActualizarClienteControlador>();
-
             services.AddScoped<IObtenerClientePorIdControlador, ObtenerClientePorIdControlador>();
-
             services.AddScoped<IObtenerTodosClientesControlador, ObtenerTodosClientesControlador>();
 
+            services.AddScoped<IRestaurarClienteControlador, RestaurarClienteControlador>();
 
             services.AddScoped<ICrearTipoProductoControlador, CrearTipoProductoControlador>();
             services.AddScoped<IEliminarTipoProductoControlador, EliminarTipoProductoControlador>();
@@ -50,6 +49,11 @@ namespace PracticaControladores
             services.AddScoped<IBorrarUsuarioControlador, BorrarUsuarioControlador>();
             services.AddScoped<ILoginControlador, LoginControlador>();
 
+            // UnidadVenta — controladores
+            services.AddScoped<ICrearUnidadVentaControlador, CrearUnidadVentaControlador>();
+            services.AddScoped<IObtenerUnidadesVentaControlador, ObtenerUnidadesVentaControlador>();
+            services.AddScoped<IActualizarUnidadVentaControlador, ActualizarUnidadVentaControlador>();
+            services.AddScoped<IEliminarUnidadVentaControlador, EliminarUnidadVentaControlador>();
             return services;
 
         }

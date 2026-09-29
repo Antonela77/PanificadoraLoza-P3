@@ -1,11 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Practica.Entidades.Entidades;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PracticaRepositorio.EFCore.Configuraciones
 {
@@ -25,7 +20,9 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                    .IsRequired()
                    .HasMaxLength(100);
 
-            
+            builder.Property(t => t.Descripcion)
+                   .HasColumnName("descripcion")
+                   .HasMaxLength(500);
 
             // Configuración de las propiedades heredadas de EntidadComun
             builder.Property(t => t.CreadoPor).HasColumnName("CreadoPor");

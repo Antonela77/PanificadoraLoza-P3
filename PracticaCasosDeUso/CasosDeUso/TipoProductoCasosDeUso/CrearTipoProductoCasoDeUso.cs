@@ -27,7 +27,7 @@ namespace PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso
             var tipoProductoRespuesta = new CrearTipoProductoEnvoltorio();// Crear el envoltorio de respuesta
             var listaTipos = await _tipoProductoRepositorio.ObtenerTodosTipoProducto(); // Obtener todos los tipos de productos existentes
             var tipoNormalizado = tipoProductoDTO.TipoProd.Trim().ToUpperInvariant();// Normalizar el tipo de producto recibido
-            bool tipoExiste = listaTipos.Any(t =>t.Tipo.Trim().ToUpperInvariant() == tipoNormalizado);// Verificar si el tipo de producto ya existe
+            bool tipoExiste = listaTipos.Any(t => t.Tipo.Trim().ToUpperInvariant() == tipoNormalizado);// Verificar si el tipo de producto ya existe
 
             if (tipoExiste)
             {
@@ -65,10 +65,11 @@ namespace PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso
             var tipoProducto = new Producto
             {
                 Tipo = tipoNormalizado, // Normalizar el tipo de producto osea quitar espacios y poner en mayusculas
+                Descripcion = tipoProductoDTO.Descripcion?.Trim(),
                 FechaCreado = DateTime.Now,
                 FechaActualizado = DateTime.Now
             };
-            
+
 
             await _tipoProductoRepositorio.CrearTipoProducto(tipoProducto);
             await _tipoProductoRepositorio.GuardarCambios();

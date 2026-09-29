@@ -46,7 +46,8 @@ namespace PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso
             //};
             tipoProductoRespuesta.TipoProducto = new TipoProductoRespuestaDTO(
                 tipoProducto.Id,
-                tipoProducto.Tipo
+                tipoProducto.Tipo,
+                tipoProducto.Descripcion
                 );
             await _presentador.Manejar(tipoProductoRespuesta); //llama al presentador para que maneje la respuesta, en este caso muestra los datos del tipo de producto obtenido
         }

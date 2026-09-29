@@ -41,6 +41,7 @@ namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
             clienteRespuesta.Cliente = new ClienteRespuestaDTO(
                 cliente.Id,
                 cliente.NombreCliente,
+                cliente.ApellidoCliente,
                 cliente.Dni,
                 cliente.Direccion, 
                 cliente.Telefono,

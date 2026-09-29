@@ -13,6 +13,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using PracticaCasosDeUso.CasosDeUso.UnidadVentaCasoDeUso;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UnidadVentaPuertosDeEntrada;
 
 namespace PracticaCasosDeUso
 {
@@ -29,6 +31,8 @@ namespace PracticaCasosDeUso
             services.AddScoped<IObtenerClientePorIdPuertoDeEntrada, ObtenerClientePorIdCasoDeUso>();
 
             services.AddScoped<IObtenerTodosClientesPuertoDeEntrada, ObtenerTodosClientesCasoDeUso>();
+
+            services.AddScoped<IRestaurarClientePuertoDeEntrada, RestaurarClienteCasoDeUso>();
 
             services.AddScoped<ICrearTipoProductoPuertoDeEntrada, CrearTipoProductoCasoDeUso>();
 
@@ -58,6 +62,10 @@ namespace PracticaCasosDeUso
             services.AddScoped<IBorrarUsuarioPuertoDeEntrada, BorrarUsuarioCasoDeUso>();
             services.AddScoped<ILoginPuertoDeEntrada, LoginCasoDeUso>();
 
+            services.AddScoped<ICrearUnidadVentaPuertoDeEntrada, CrearUnidadVentaCasoDeUso>();
+            services.AddScoped<IObtenerUnidadesVentaPuertoDeEntrada, ObtenerUnidadesVentaCasoDeUso>();
+            services.AddScoped<IActualizarUnidadVentaPuertoDeEntrada, ActualizarUnidadVentaCasoDeUso>();
+            services.AddScoped<IEliminarUnidadVentaPuertoDeEntrada, EliminarUnidadVentaCasoDeUso>();
             return services;
 
         }

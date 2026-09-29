@@ -1,11 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Practica.Entidades.Entidades;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PracticaRepositorio.EFCore.Configuraciones
 {
@@ -34,7 +29,7 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                    .IsRequired();
             // Configuración de la relación con Cliente
             builder.HasOne(p => p.Cliente)
-                   .WithMany()                     
+                   .WithMany()
                    .HasForeignKey(p => p.IdCliente);
             builder.HasMany(p => p.Detalles)
                    .WithOne(d => d.Pedido)
@@ -46,6 +41,11 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                    .HasColumnName("Estado") // nombre de columna en la base
                    .HasConversion<int>()    // convierte el enum a int en la base de datos
                    .IsRequired();
+
+            builder.Property(p => p.MetodoPago)
+                   .HasColumnName("metodopago")
+                   .HasConversion<int?>()  // nullable int en la base
+                   .IsRequired(false);     // puede ser null
 
 
             // Configuración de las propiedades heredadas de EntidadComun
