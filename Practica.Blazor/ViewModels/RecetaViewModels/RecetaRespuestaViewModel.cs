@@ -7,7 +7,6 @@
         public string NombreProducto { get; set; }
         public string UnidadBase { get; set; }
         public decimal CantidadBase { get; set; }
-        public bool PermiteDocena { get; set; }
         public List<IngredienteRespuestaViewModel> Ingredientes { get; set; } = new();
     }
 }

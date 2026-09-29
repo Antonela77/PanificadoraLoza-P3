@@ -11,6 +11,8 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
 {
     public class CrearRecetaCasoDeUso : ICrearRecetaPuertoDeEntrada
     {
+        private static readonly string[] UnidadesValidas = { "Unidad", "Kilogramo", "Docena" };
+
         private readonly IRecetaRepositorio _repositorio;
         private readonly ICrearRecetaPuertoDeSalida _presentador;
 
@@ -44,7 +46,12 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
 
             try
             {
+
                 Validador.Contra(solicitud.UnidadBase, "Unidad base").NotNullOrEmpty().MaxLength(45);
+
+                if (!UnidadesValidas.Contains(solicitud.UnidadBase?.Trim()))
+                    throw new Exception("La unidad base debe ser Unidad, Kilogramo o Docena.");
+
                 if (solicitud.CantidadBase <= 0)
                     throw new Exception("La cantidad base debe ser mayor a cero.");
 
@@ -72,7 +79,6 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
                 IdProducto = solicitud.IdProducto,
                 UnidadBase = solicitud.UnidadBase.Trim(),
                 CantidadBase = solicitud.CantidadBase,
-                PermiteDocena = solicitud.PermiteDocena,
                 FechaCreado = DateTime.Now,
                 FechaActualizado = DateTime.Now
             };

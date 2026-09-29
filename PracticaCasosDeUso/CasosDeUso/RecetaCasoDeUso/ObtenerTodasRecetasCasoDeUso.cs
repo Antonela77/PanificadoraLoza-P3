@@ -34,7 +34,6 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
                 r.Producto?.Tipo ?? "",
                 r.UnidadBase,
                 r.CantidadBase,
-                r.PermiteDocena,
                 r.Ingredientes.Select(i => new IngredienteRespuestaDTO(
                     i.Id,
                     i.IdReceta,

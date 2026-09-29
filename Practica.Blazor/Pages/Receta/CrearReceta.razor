@@ -34,7 +34,7 @@
                     <label class="form-label">Producto</label>
                     <InputSelect class="form-input" @bind-Value="recetaModelo.IdProducto">
                         <option value="0">-- Selecciona un producto --</option>
-                        @foreach (var producto in productos)
+                        @foreach (var producto in productosDisponibles)
                         {
                             <option value="@producto.IdTipoProducto">@producto.TipoProducto</option>
                         }
@@ -50,19 +50,14 @@
 
                 <div class="mb-3">
                     <label class="form-label">Unidad base</label>
-                    <InputText class="form-input" placeholder="Ej: unidad, kg, docena" @bind-Value="recetaModelo.UnidadBase" />
+                    <InputSelect class="form-input" @bind-Value="recetaModelo.UnidadBase">
+                        <option value="">-- Seleccioná una unidad --</option>
+                        <option value="Unidad">Unidad</option>
+                        <option value="Kilogramo">Kilogramo</option>
+                        <option value="Docena">Docena</option>
+                    </InputSelect>
                     <ValidationMessage For="@(() => recetaModelo.UnidadBase)" />
                 </div>
-
-                @if (recetaModelo.UnidadBase?.Trim().ToLower() is "unidad" or "unidades")
-                {
-                    <div class="mb-3 form-check">
-                        <InputCheckbox class="form-check-input" id="permiteDocena" @bind-Value="recetaModelo.PermiteDocena" />
-                        <label class="form-check-label" for="permiteDocena">
-                            ¿Se puede calcular por docena?
-                        </label>
-                    </div>
-                }
 
                 <div class="mt-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -98,7 +93,14 @@
                                             <InputNumber class="form-input" @bind-Value="ingrediente.Cantidad" />
                                         </td>
                                         <td style="width:160px;">
-                                            <InputText class="form-input" @bind-Value="ingrediente.Unidad" />
+                                            <InputSelect class="form-input" @bind-Value="ingrediente.Unidad">
+                                                <option value="">-- Unidad --</option>
+                                                <option value="Gramo">Gramo</option>
+                                                <option value="Kilogramo">Kilogramo</option>
+                                                <option value="Mililitro">Mililitro</option>
+                                                <option value="Litro">Litro</option>
+                                                <option value="Unidad">Unidad</option>
+                                            </InputSelect>
                                         </td>
                                         <td style="width:70px; text-align:right;">
                                             <button type="button"
@@ -133,6 +135,7 @@
 @code {
     private CrearRecetaViewModel recetaModelo = new();
     private List<TipoProductoRespuestaViewModel> productos = new();
+    private List<TipoProductoRespuestaViewModel> productosDisponibles = new();
     private EditContext editContext = default!;
     private bool isLoading = true;
     private string? errorMessage;
@@ -144,6 +147,12 @@
         try
         {
             productos = await TipoProductoService.ObtenerTodosAsync();
+            var recetasExistentes = await RecetaService.ObtenerTodasAsync();
+            var idsConReceta = recetasExistentes.Select(r => r.IdProducto).ToHashSet();
+
+            productosDisponibles = productos
+                .Where(p => !idsConReceta.Contains(p.IdTipoProducto))
+                .ToList();
         }
         catch (Exception ex)
         {
@@ -194,7 +203,6 @@
                 IdProducto = recetaModelo.IdProducto,
                 CantidadBase = recetaModelo.CantidadBase,
                 UnidadBase = recetaModelo.UnidadBase.Trim(),
-                PermiteDocena = recetaModelo.PermiteDocena,
                 Ingredientes = ingredientesValidos
             });
 

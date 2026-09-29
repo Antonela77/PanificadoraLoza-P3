@@ -169,7 +169,7 @@
                 </button>
             }
         </div>
-        <a href="/calculadora" class="btn btn-cancelar" style="display:flex; align-items:center; gap:6px;">
+        <a href="/calculadora" class="btn btn-navegar" style="display:flex; align-items:center; gap:6px;">
             <i class="bi bi-calculator"></i> Ir a calculadora
         </a>
         <button class="btn btn-crear" @onclick='() => NavManager.NavigateTo("/recetas/crear")'>
@@ -270,7 +270,7 @@
                                         {
                                             <div class="ingrediente-card">
                                                 <span class="ingrediente-card-nombre">@ing.Nombre</span>
-                                                <span class="ingrediente-card-cantidad">@ing.Cantidad.ToString("G29") @ing.Unidad</span> @*G29 muestra el número sin ceros innecesarios*@
+                                                <span class="ingrediente-card-cantidad">@ing.Cantidad.ToString("G29") @AbreviarUnidad(ing.Unidad)</span> @*G29 muestra el número sin ceros innecesarios*@
                                                 <div class="ingrediente-card-acciones">
                                                     <button class="btn-accion btn-accion-editar"
                                                             @onclick="() => AbrirModalEditarIngrediente(ing)"
@@ -358,18 +358,14 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Unidad base</label>
-                            <InputText class="form-input" @bind-Value="recetaEditar.UnidadBase" />
+                            <InputSelect class="form-input" @bind-Value="recetaEditar.UnidadBase">
+                                <option value="Unidad">Unidad</option>
+                                <option value="Kilogramo">Kilogramo</option>
+                                <option value="Docena">Docena</option>
+                            </InputSelect>
                             <ValidationMessage For="@(() => recetaEditar.UnidadBase)" />
                         </div>
-                        @if (recetaEditar.UnidadBase?.Trim().ToLower() is "unidad" or "unidades")
-                        {
-                            <div class="mb-3 form-check">
-                                <InputCheckbox class="form-check-input" id="permiteDocenaEditar" @bind-Value="recetaEditar.PermiteDocena" />
-                                <label class="form-check-label" for="permiteDocenaEditar">
-                                    ¿Se puede calcular por docena?
-                                </label>
-                            </div>
-                        }
+
                         @if (!string.IsNullOrEmpty(errorModalEditar))
                         {
                             <div class="alert-error-loza mb-2">@errorModalEditar</div>
@@ -400,16 +396,15 @@
             </div>
             <div class="modal-loza-body">
                 <div class="mb-3">
-                    <label class="form-label">Nombre</label>
-                    <InputText class="form-input" placeholder="Ej: Harina" @bind-Value="nuevoIngrediente.Nombre" />
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Cantidad</label>
-                    <InputNumber class="form-input" @bind-Value="nuevoIngrediente.Cantidad" />
-                </div>
-                <div class="mb-3">
                     <label class="form-label">Unidad</label>
-                    <InputText class="form-input" placeholder="Ej: kg, gr, litros" @bind-Value="nuevoIngrediente.Unidad" />
+                    <InputSelect class="form-input" @bind-Value="nuevoIngrediente.Unidad">
+                        <option value="">-- Seleccioná una unidad --</option>
+                        <option value="Gramo">Gramo</option>
+                        <option value="Kilogramo">Kilogramo</option>
+                        <option value="Mililitro">Mililitro</option>
+                        <option value="Litro">Litro</option>
+                        <option value="Unidad">Unidad</option>
+                    </InputSelect>
                 </div>
                 @if (!string.IsNullOrEmpty(errorModalIngrediente))
                 {
@@ -448,7 +443,14 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Unidad</label>
-                    <InputText class="form-input" @bind-Value="ingredienteEditar.Unidad" />
+                    <InputSelect class="form-input" @bind-Value="ingredienteEditar.Unidad">
+                        <option value="">-- Seleccioná una unidad --</option>
+                        <option value="Gramo">Gramo</option>
+                        <option value="Kilogramo">Kilogramo</option>
+                        <option value="Mililitro">Mililitro</option>
+                        <option value="Litro">Litro</option>
+                        <option value="Unidad">Unidad</option>
+                    </InputSelect>
                 </div>
                 @if (!string.IsNullOrEmpty(errorModalEditarIngrediente))
                 {
@@ -544,9 +546,8 @@
         recetaEditar = new ActualizarRecetaViewModel
         {
             IdReceta = receta.IdReceta,
-            CantidadBase = receta.CantidadBase,
+            CantidadBase = receta.CantidadBase / 1m,
             UnidadBase = receta.UnidadBase
-            PermiteDocena = receta.PermiteDocena
         };
         editContextEditar = new EditContext(recetaEditar);
         errorModalEditar = null;
@@ -569,7 +570,6 @@
                 IdReceta = recetaEditar.IdReceta,
                 CantidadBase = recetaEditar.CantidadBase,
                 UnidadBase = recetaEditar.UnidadBase,
-                PermiteDocena = recetaEditar.PermiteDocena
             });
             CerrarModalEditar();
             await OnInitializedAsync();
@@ -648,7 +648,7 @@
         {
             IdIngrediente = ing.IdIngrediente,
             Nombre = ing.Nombre,
-            Cantidad = ing.Cantidad,
+            Cantidad = ing.Cantidad / 1m,
             Unidad = ing.Unidad
         };
         errorModalEditarIngrediente = null;
@@ -706,4 +706,13 @@
             errorMessage = ex.Message;
         }
     }
+    private string AbreviarUnidad(string unidad) => unidad?.Trim() switch
+    {
+        "Gramo" => "g",
+        "Kilogramo" => "kg",
+        "Mililitro" => "ml",
+        "Litro" => "L",
+        "Unidad" => "unidad",
+        _ => unidad
+    };
 }

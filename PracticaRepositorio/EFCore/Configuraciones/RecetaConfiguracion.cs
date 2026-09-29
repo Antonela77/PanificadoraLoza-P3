@@ -29,10 +29,6 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                    .HasColumnType("decimal(10,2)")
                    .IsRequired();
 
-            builder.Property(r => r.PermiteDocena)
-                   .HasColumnName("permiteDocena")
-                   .IsRequired();
-
             builder.HasOne(r => r.Producto)
                    .WithMany()
                    .HasForeignKey(r => r.IdProducto);

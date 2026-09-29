@@ -33,7 +33,7 @@
 <div class="page-container">
     <div class="section-header">
         <h1 style="margin-bottom:0;">Calculadora de elaboración</h1>
-        <a href="/recetas" class="btn btn-cancelar" style="display:flex; align-items:center; gap:6px;">
+        <a href="/recetas" class="btn btn-navegar" style="display:flex; align-items:center; gap:6px;">
             <i class="bi bi-journal-text"></i> Ver recetas
         </a>
     </div>
@@ -125,7 +125,7 @@
                                 <tr style="border-bottom:1px solid var(--loza-crema-b);">
                                     <td style="padding:12px 16px; color:var(--loza-texto); font-weight:500;">@r.Nombre</td>
                                     <td style="padding:12px 16px; color:var(--loza-oscuro); font-weight:700; text-align:right;">@cantConv.ToString("G29")</td>
-                                    <td style="padding:12px 16px; color:var(--loza-muted);">@unidConv</td>
+                                    <td style="padding:12px 16px; color:var(--loza-muted);">@AbreviarUnidad(unidConv)</td>
                                 </tr>
                             }
                         </tbody>
@@ -157,8 +157,8 @@
     private List<TipoProductoRespuestaViewModel> productos = new();
     private int idProductoSeleccionado = 0;
     private decimal cantidadDeseada = 0;
-    private string unidadSeleccionada = "unidad";
-    private List<string> unidadesDisponibles = new() { "unidad" };
+    private string unidadSeleccionada = "Unidad";
+    private List<string> unidadesDisponibles = new() { "Unidad" };
     private decimal cantidadEnUnidadBase = 0;
     private string? errorCalculo;
     private bool calculando = false;
@@ -211,8 +211,7 @@
 
             if (recetaBase != null)
             {
-                // Arma el selector según la unidad base de la receta
-                unidadesDisponibles = ObtenerUnidadesDisponibles(recetaBase.UnidadBase, recetaBase.PermiteDocena);
+                unidadesDisponibles = ObtenerUnidadesDisponibles(recetaBase.UnidadBase);
                 unidadSeleccionada = unidadesDisponibles.First();
             }
         }
@@ -223,48 +222,29 @@
     }
 
     /// <summary>
-    /// Devuelve las opciones del selector según la unidad base de la receta.
-    /// Si la base es "unidad" → Unidad, Media docena, Docena
-    /// Si la base es "kg"     → kg, g
-    /// Si la base es "g"      → g, kg
-    /// Para cualquier otra    → solo esa unidad
+    /// Unidad y Docena son la misma familia (1 docena = 12 unidades).
+    /// Kilogramo es una familia aislada, sin conversión.
     /// </summary>
-   private List<string> ObtenerUnidadesDisponibles(string unidadBase, bool permiteDocena)
-   {
-        return unidadBase.Trim().ToLower() switch
+    private List<string> ObtenerUnidadesDisponibles(string unidadBase)
+    {
+        return unidadBase.Trim() switch
         {
-            "unidad" or "unidades" => permiteDocena
-                ? new List<string> { "unidad", "docena" }
-                : new List<string> { "unidad" },
-            "kg" => new List<string> { "kg" },
-            "g" or "gr" => new List<string> { "g" },
+            "Unidad" or "Docena" => new List<string> { "Unidad", "Docena" },
+            "Kilogramo" => new List<string> { "Kilogramo" },
             _ => new List<string> { unidadBase }
         };
-   }
+    }
 
     /// <summary>
-    /// Convierte la cantidad ingresada a la unidad base de la receta
-    /// para poder calcular el factor de multiplicación correctamente.
-    /// Ejemplos:
-    ///   2 docenas  → 24 unidades  (× 12)
-    ///   1 media docena → 6 unidades (× 6)
-    ///   500 g      → 0.5 kg       (÷ 1000)
-    ///   2 kg       → 2000 g       (× 1000)
+    /// Normaliza una cantidad a "unidades equivalentes" dentro de la familia Unidad/Docena.
+    /// Para Kilogramo no aplica conversión (se usa el valor tal cual).
     /// </summary>
-    private decimal ConvertirAUnidadBase(decimal cantidad, string unidadElegida, string unidadBase)
+    private decimal NormalizarAUnidades(decimal cantidad, string unidad)
     {
-        var elegida = unidadElegida.Trim().ToLower();
-        var base_ = unidadBase.Trim().ToLower();
-
-        // Si son iguales no hay conversión
-        if (elegida == base_) return cantidad;
-
-        return (elegida, base_) switch
+        return unidad.Trim() switch
         {
-            ("docena", "unidad") => cantidad * 12,
-            ("g", "kg") => cantidad / 1000,
-            ("kg", "g") => cantidad * 1000,
-            _ => cantidad
+            "Docena" => cantidad * 12,
+            _ => cantidad // "Unidad"
         };
     }
 
@@ -293,11 +273,20 @@
         calculando = true;
         try
         {
-            // Convertimos la cantidad elegida a la unidad base de la receta
-            cantidadEnUnidadBase = ConvertirAUnidadBase(cantidadDeseada, unidadSeleccionada, recetaBase.UnidadBase);
+            decimal factor;
 
-            // El factor es cuántas veces la cantidad base entra en lo que queremos hacer
-            var factor = cantidadEnUnidadBase / recetaBase.CantidadBase;
+            if (recetaBase.UnidadBase.Trim() == "Kilogramo")
+            {
+                // Sin conversión: kilogramo se calcula directo contra la base
+                factor = cantidadDeseada / recetaBase.CantidadBase;
+            }
+            else
+            {
+                // Familia Unidad/Docena: normalizamos ambos lados a unidades equivalentes
+                var baseEnUnidades = NormalizarAUnidades(recetaBase.CantidadBase, recetaBase.UnidadBase);
+                var deseadoEnUnidades = NormalizarAUnidades(cantidadDeseada, unidadSeleccionada);
+                factor = deseadoEnUnidades / baseEnUnidades;
+            }
 
             calculado = true;
 
@@ -305,11 +294,11 @@
                 return;
 
             resultados = recetaBase.Ingredientes.Select(i => new ResultadoCalculoViewModel
-            {
-                Nombre = i.Nombre,
-                CantidadCalculada = Math.Round(i.Cantidad * factor, 2),
-                Unidad = i.Unidad
-            }).ToList();
+                {
+                    Nombre = i.Nombre,
+                    CantidadCalculada = Math.Round(i.Cantidad * factor, 2),
+                    Unidad = i.Unidad
+                }).ToList();
         }
         catch (Exception ex)
         {
@@ -344,4 +333,13 @@
         public decimal CantidadCalculada { get; set; }
         public string Unidad { get; set; }
     }
+    private string AbreviarUnidad(string unidad) => unidad?.Trim() switch
+    {
+        "Gramo" => "g",
+        "Kilogramo" => "kg",
+        "Mililitro" => "ml",
+        "Litro" => "L",
+        "Unidad" => "unidad",
+        _ => unidad
+    };
 }

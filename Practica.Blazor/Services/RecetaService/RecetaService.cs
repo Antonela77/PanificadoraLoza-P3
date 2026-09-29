@@ -31,7 +31,6 @@ namespace Practica.Blazor.Services.RecetaService
                 NombreProducto = dto.NombreProducto,
                 UnidadBase = dto.UnidadBase,
                 CantidadBase = dto.CantidadBase,
-                PermiteDocena = dto.PermiteDocena,
                 Ingredientes = dto.Ingredientes.Select(i => new IngredienteRespuestaViewModel
                 {
                     IdIngrediente = i.IdIngrediente,
@@ -61,7 +60,6 @@ namespace Practica.Blazor.Services.RecetaService
                 NombreProducto = dto.NombreProducto,
                 UnidadBase = dto.UnidadBase,
                 CantidadBase = dto.CantidadBase,
-                PermiteDocena = dto.PermiteDocena,
                 Ingredientes = dto.Ingredientes.Select(i => new IngredienteRespuestaViewModel
                 {
                     IdIngrediente = i.IdIngrediente,
