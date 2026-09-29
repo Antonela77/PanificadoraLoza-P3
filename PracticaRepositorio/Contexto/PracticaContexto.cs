@@ -20,6 +20,8 @@ namespace PracticaRepositorio.Contexto
         public DbSet<DetallePedido> DetallePedido { get; set; }
         public DbSet<Pedido> Pedidos { get; set; }
         public DbSet<UnidadVenta> UnidadesVenta { get; set; }
+        public DbSet<Receta> Recetas { get; set; }
+        public DbSet<IngredienteReceta> IngredientesReceta { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // Aplica configuraciones de entidades desde el ensamblado actual.

@@ -5,6 +5,9 @@ using Practica.Blazor.Services.ClienteService;
 using Practica.Blazor.Services.PedidoService;
 using Practica.Blazor.Services.TipoProductoService;
 using Practica.Blazor.Services.UnidadVentaService;
+using Practica.Blazor.Services.IngredienteService;
+
+using Practica.Blazor.Services.RecetaService;
 
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args); //crea el host para la aplicación Blazor WebAssembly
@@ -32,6 +35,15 @@ builder.Services.AddHttpClient<IPedidoService, PedidoService>(client => //regist
 });
 
 builder.Services.AddHttpClient<IUnidadVentaService, UnidadVentaService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7287");
+});
+builder.Services.AddHttpClient<IRecetaService, RecetaService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7287");
+});
+
+builder.Services.AddHttpClient<IIngredienteService, IngredienteService>(client =>
 {
     client.BaseAddress = new Uri("https://localhost:7287");
 });

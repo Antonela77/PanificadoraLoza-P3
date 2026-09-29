@@ -1215,3 +1215,35 @@ main {
     padding: 0 !important;
     background-color: #fafafa !important;
 }
+
+/* Botones de navegación (Ir a calculadora / Ver recetas) */
+.btn-navegar {
+    background: var(--loza-oscuro, #5C1A1A);
+    color: #F5DEB3;
+    border: 1px solid var(--loza-oscuro, #5C1A1A);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+    .btn-navegar:hover {
+        background: #7a2424;
+        color: #fff;
+    }
+
+/* Cancelar: contorno rojo suave, se rellena al pasar el mouse */
+.btn-cancelar {
+    background: #fff;
+    color: #b02a37;
+    border: 1.5px solid #dc9aa1;
+    font-weight: 600;
+}
+
+    .btn-cancelar:hover {
+        background: #fdecee;
+        color: #8f1f2b;
+        border-color: #b02a37;
+    }

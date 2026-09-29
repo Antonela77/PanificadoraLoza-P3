@@ -1,10 +1,12 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso;
+using PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.UnidadVentaCasoDeUso;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.ClientePuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.PedidoPuertosDeEntrada;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.RecetaPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.TipoProductoPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UnidadVentaPuertosDeEntrada;
 
@@ -15,35 +17,23 @@ namespace PracticaCasosDeUso
         public static IServiceCollection AddServicesCasosDeUso(this IServiceCollection services)
         {
             services.AddScoped<ICrearClientePuertoDeEntrada, CrearClienteCasoDeUso>();
-
             services.AddScoped<IEliminarClientePuertoDeEntrada, EliminarClienteCasoDeUso>();
-
             services.AddScoped<IActualizarClientePuertoDeEntrada, ActualizarClienteCasoDeUso>();
-
             services.AddScoped<IObtenerClientePorIdPuertoDeEntrada, ObtenerClientePorIdCasoDeUso>();
-
             services.AddScoped<IObtenerTodosClientesPuertoDeEntrada, ObtenerTodosClientesCasoDeUso>();
 
             services.AddScoped<IRestaurarClientePuertoDeEntrada, RestaurarClienteCasoDeUso>();
 
             services.AddScoped<ICrearTipoProductoPuertoDeEntrada, CrearTipoProductoCasoDeUso>();
-
             services.AddScoped<IActualizarTipoProductoPuertoDeEntrada, ActualizarTipoProductoCasoDeUso>();
-
             services.AddScoped<IEliminarTipoProductoPuertoDeEntrada, EliminarTipoProductoCasoDeUso>();
-
             services.AddScoped<IObtenerTipoProductoPorIdPuertoDeEntrada, ObtenerTipoProductoPorIdCasoDeUso>();
-
             services.AddScoped<IObtenerTodosTipoProductoPuertoDeEntrada, ObtenerTodosTipoProductoCasoDeUso>();
 
             services.AddScoped<ICrearPedidoPuertoDeEntrada, CrearPedidoCasoDeUso>();
-
             services.AddScoped<IObtenerPedidoPorIdPuertoDeEntrada, ObtenerPedidoPorIdCasoDeUso>();
-
             services.AddScoped<IObtenerTodosPedidoPuertoDeEntrada, ObtenerTodosPedidoCasoDeUso>();
-
             services.AddScoped<IActualizarPedidoPuertoDeEntrada, ActualizarEstadoPedidoCasoDeUso>();
-
             services.AddScoped<IEliminarPedidoPuertoDeEntrada, EliminarPedidoCasoDeUso>();
             services.AddScoped<IObtenerDetallePedidoPuertoDeEntrada, ObtenerDetallePedidoCasoDeUso>();
 
@@ -51,8 +41,20 @@ namespace PracticaCasosDeUso
             services.AddScoped<IObtenerUnidadesVentaPuertoDeEntrada, ObtenerUnidadesVentaCasoDeUso>();
             services.AddScoped<IActualizarUnidadVentaPuertoDeEntrada, ActualizarUnidadVentaCasoDeUso>();
             services.AddScoped<IEliminarUnidadVentaPuertoDeEntrada, EliminarUnidadVentaCasoDeUso>();
-            return services;
 
+            // Receta
+            services.AddScoped<IObtenerTodasRecetasPuertoDeEntrada, ObtenerTodasRecetasCasoDeUso>();
+            services.AddScoped<IObtenerRecetaPorIdPuertoDeEntrada, ObtenerRecetaPorIdCasoDeUso>();
+            services.AddScoped<ICrearRecetaPuertoDeEntrada, CrearRecetaCasoDeUso>();
+            services.AddScoped<IActualizarRecetaPuertoDeEntrada, ActualizarRecetaCasoDeUso>();
+            services.AddScoped<IEliminarRecetaPuertoDeEntrada, EliminarRecetaCasoDeUso>();
+
+            // Ingrediente
+            services.AddScoped<ICrearIngredientePuertoDeEntrada, CrearIngredienteCasoDeUso>();
+            services.AddScoped<IActualizarIngredientePuertoDeEntrada, ActualizarIngredienteCasoDeUso>();
+            services.AddScoped<IEliminarIngredientePuertoDeEntrada, EliminarIngredienteCasoDeUso>();
+
+            return services;
         }
     }
 }

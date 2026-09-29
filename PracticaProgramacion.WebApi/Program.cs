@@ -68,5 +68,17 @@ app.ObtenerUnidadesVentaEndPoint();
 app.ActualizarUnidadVentaEndPoint();
 app.EliminarUnidadVentaEndPoint();
 
+// Recetas
+app.CrearRecetaEndPoint();
+app.ObtenerTodasRecetasEndPoint();
+app.ObtenerRecetaPorIdEndPoint();
+app.ActualizarRecetaEndPoint();
+app.EliminarRecetaEndPoint();
+
+// Ingredientes
+app.CrearIngredienteEndPoint();
+app.ActualizarIngredienteEndPoint();
+app.EliminarIngredienteEndPoint();
+
 
 app.Run();
