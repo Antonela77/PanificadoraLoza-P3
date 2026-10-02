@@ -1,0 +1,131 @@
+﻿@page "/"
+@layout LoginLayout
+@using Practica.Blazor.Auth
+@using Practica.Blazor.Services.UsuarioService
+@using Practica.Blazor.ViewModels.UsuarioViewModels
+@using PracticaReglasDeNegocio.DTOs.UsuarioDTO
+@using Microsoft.AspNetCore.Authorization
+@inject IUsuarioService UsuarioService
+@inject ProveedorAutenticacion Proveedor
+@inject NavigationManager NavManager
+@inject IJSRuntime JS
+
+<div class="login-page">
+    <div class="login-wave-top"></div>
+    <div class="login-wave-bottom"></div>
+
+    <div class="login-card">
+        <div class="login-header">
+            <img src="/icono.png" class="login-logo" alt="Logo" />
+            <h2 class="login-title">Panificadora Loza</h2>
+            <p class="login-subtitle">Ingresá tus credenciales para continuar</p>
+        </div>
+
+        <div class="login-body">
+            <EditForm EditContext="@editContext" OnValidSubmit="HandleLogin">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label">Correo electrónico</label>
+                    <input class="login-input"
+                           placeholder="tucorreo@gmail.com"
+                           value="@modelo.Correo"
+                           @oninput="e => modelo.Correo = e.Value?.ToString()" />
+                    <ValidationMessage For="@(() => modelo.Correo)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input class="login-input"
+                           type="password"
+                           placeholder="••••••••"
+                           value="@modelo.Contraseña"
+                           @oninput="e => modelo.Contraseña = e.Value?.ToString()" />
+                    <ValidationMessage For="@(() => modelo.Contraseña)" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert-error-loza mb-3">@errorMessage</div>
+                }
+
+                <button type="submit" class="login-btn" disabled="@cargando">
+                    @if (cargando)
+                    {
+                        <span class="spinner-border spinner-border-sm me-2"></span>
+                        <span>Ingresando...</span>
+                    }
+                    else
+                    {
+                        <span>INGRESAR</span>
+                    }
+                </button>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private LoginViewModel modelo = new();
+    private EditContext editContext;
+    private string? errorMessage;
+    private bool cargando = false;
+
+    protected override void OnInitialized()
+    {
+        editContext = new EditContext(modelo);
+    }
+
+    private async Task HandleLogin()
+    {
+        try
+        {
+            cargando = true;
+            errorMessage = null;
+
+            var solicitud = new LoginSolicitudDTO
+            {
+                Correo = modelo.Correo,
+                Contraseña = modelo.Contraseña
+            };
+
+            var resultado = await UsuarioService.LoginAsync(solicitud);
+
+            // Primero guardá en localStorage
+            await JS.InvokeVoidAsync("localStorage.setItem", "token", resultado.Token);
+            await JS.InvokeVoidAsync("localStorage.setItem", "nombreUsuario", resultado.NombreUsuario);
+            await JS.InvokeVoidAsync("localStorage.setItem", "correo", resultado.Correo);
+            await JS.InvokeVoidAsync("localStorage.setItem", "idRol", resultado.IdRol.ToString());
+            await JS.InvokeVoidAsync("localStorage.setItem", "nombreRol", resultado.NombreRol);
+            await JS.InvokeVoidAsync("localStorage.setItem", "idUsuario", resultado.IdUsuario.ToString());
+
+            // Después avisá al proveedor
+            await Proveedor.Login(new SesionUsuario
+            {
+                IdUsuario = resultado.IdUsuario,
+                NombreUsuario = resultado.NombreUsuario,
+                Correo = resultado.Correo,
+                IdRol = resultado.IdRol,
+                NombreRol = resultado.NombreRol,
+                Token = resultado.Token,
+                EstaLogueado = true
+            });
+
+            // Redirige según el rol
+            // En HandleLogin, al final reemplazá el NavigateTo por esto:
+            // if (resultado.IdRol == 1)
+            //     NavManager.NavigateTo("/", forceLoad: true);
+            // else
+            //     NavManager.NavigateTo("/pedido", forceLoad: true);
+            NavManager.NavigateTo("/inicio");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

@@ -2,11 +2,14 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PracticaReglasDeNegocio.Interfaces.Repositorios;
+using PracticaReglasDeNegocio.Interfaces.Seguridad;
 using PracticaRepositorio.Contexto;
 using PracticaRepositorio.Repositorios.ClienteRepositorio;
 using PracticaRepositorio.Repositorios.PedidoRepositorio;
 using PracticaRepositorio.Repositorios.RecetaRepositorio;
 using PracticaRepositorio.Repositorios.TipoProductoRepositorio;
+using PracticaRepositorio.Repositorios.UsuarioRepositorio;
+using PracticaRepositorio.Seguridad;
 using PracticaRepositorio.Repositorios.UnidadVentaRepositorio;
 
 namespace PracticaRepositorio
@@ -25,6 +28,8 @@ namespace PracticaRepositorio
             services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
             services.AddScoped<ITipoProductoRepositorio, TipoProductoRepositorio>();
             services.AddScoped<IPedidoRepositorio, PedidoRepositorio>();
+            services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
+            services.AddScoped<IJwtServicio, JwtServicio>();
             services.AddScoped<IUnidadVentaRepositorio, UnidadVentaRepositorio>();
             services.AddScoped<IRecetaRepositorio, RecetaRepositorio>();
 

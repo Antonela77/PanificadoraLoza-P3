@@ -1,9 +1,13 @@
 using PracticaInversionDeDependencias;
 using PracticaProgramacion.WebApi.EndPoints;
+using PracticaProgramacion.WebApi.Middleware;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 
 
-var builder = WebApplication.CreateBuilder(args); //crea el constructor de la aplicación web
+var builder = WebApplication.CreateBuilder(args); //crea el constructor de la aplicaciï¿½n web
 var connectionStringName = "DefaultConnection"; // cambiar si uso otro nombre en appsettings.json
 
 // REGISTRO DE DEPENDENCIAS
@@ -26,7 +30,26 @@ builder.Services.AddCors(options =>
                   .AllowAnyMethod();
         });
 });
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"])
+            )
+        };
+    });
 var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseCors("AllowBlazor"); //conf cors
 
@@ -41,7 +64,9 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-// Registrar los endpoints de la aplicación 
+app.UseManejadorDeExcepciones(); //para manejar las excepciones
+
+// Registrar los endpoints de la aplicaciï¿½n 
 
 app.CrearClienteEndPoint();
 app.ObtenerTodosClientesEndPoint();
@@ -62,6 +87,13 @@ app.ObtenerPedidoPorIdEndPoint();
 app.EliminarPedidoEndPoint();
 app.ActualizarPedidoEndPoint();
 app.ObtenerDetallePedidoEndPoint();
+
+app.CrearUsuarioEndPoint();
+app.ActualizarUsuarioEndPoint();
+app.ObtenerTodosUsuariosEndPoint();
+app.EliminarUsuarioEndPoint();  
+app.ObtenerUsuarioPorIdEndPoint();
+app.LoginEndPoint();
 
 app.CrearUnidadVentaEndPoint();
 app.ObtenerUnidadesVentaEndPoint();

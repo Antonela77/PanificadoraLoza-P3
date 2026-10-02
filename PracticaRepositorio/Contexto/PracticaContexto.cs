@@ -19,6 +19,11 @@ namespace PracticaRepositorio.Contexto
         //método para configurar el modelo de base de datos
         public DbSet<DetallePedido> DetallePedido { get; set; }
         public DbSet<Pedido> Pedidos { get; set; }
+        //public object Usuarios { get; internal set; }
+
+        public DbSet<Usuarios> Usuarios { get; set; }
+        public DbSet<Notas> Notas { get; set; }
+        public DbSet<Rol> Roles { get; set; }
         public DbSet<UnidadVenta> UnidadesVenta { get; set; }
         public DbSet<Receta> Recetas { get; set; }
         public DbSet<IngredienteReceta> IngredientesReceta { get; set; }

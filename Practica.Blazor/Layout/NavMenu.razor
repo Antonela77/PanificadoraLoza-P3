@@ -1,40 +1,82 @@
+@using Practica.Blazor.Auth
+@inject SesionUsuario Sesion
+@inject ProveedorAutenticacion Proveedor
+@inject NavigationManager NavManager
+
 <div class="nav-scrollable sidebar">
     <div class="sidebar-header">
         <img src="/icono.png" class="sidebar-logo" alt="Logo" />
         <span class="sidebar-title">Panificadora Loza</span>
     </div>
     <nav class="flex-column">
+
+        <!-- INICIO: ambos roles -->
         <div class="nav-item">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="menu-icon"><i class="bi bi-house-door"></i></span>
+                <span class="menu-icon">
+                    <i class="bi bi-house-door"></i>
+                </span>
                 <span class="menu-text">Inicio</span>
             </NavLink>
         </div>
+
+        <!-- CLIENTES: ambos roles -->
         <div class="nav-item">
             <NavLink class="nav-link" href="clientes">
-                <span class="menu-icon"><i class="bi bi-people"></i></span>
+                <span class="menu-icon">
+                    <i class="bi bi-people"></i>
+                </span>
                 <span class="menu-text">Clientes</span>
             </NavLink>
         </div>
+
+        <!-- PEDIDOS: ambos roles -->
         <div class="nav-item">
             <NavLink class="nav-link" href="pedido">
-                <span class="menu-icon"><i class="bi bi-clipboard-check"></i></span>
+                <span class="menu-icon">
+                    <i class="bi bi-clipboard-check"></i>
+                </span>
                 <span class="menu-text">Pedidos</span>
             </NavLink>
         </div>
-        <div class="nav-item">
-            <NavLink class="nav-link" href="tipoproducto">
-                <span class="menu-icon"><i class="bi bi-box-seam"></i></span>
-                <span class="menu-text">Productos</span>
-            </NavLink>
-        </div>
 
+        <!-- PRODUCTOS: SOLO ADMIN -->
+        @if (Sesion.IdRol == 1)
+        {
+            <div class="nav-item">
+                <NavLink class="nav-link" href="tipoproducto">
+                    <span class="menu-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </span>
+                    <span class="menu-text">Productos</span>
+                </NavLink>
+            </div>
+        }
+
+        <hr class="nav-divider" />
+
+        <!-- VENTAS: ambos roles -->
         <div class="nav-item">
             <NavLink class="nav-link" href="ventas">
-                <span class="menu-icon"><i class="bi bi-cash-coin"></i></span>
+                <span class="menu-icon">
+                    <i class="bi bi-cash-coin"></i>
+                </span>
                 <span class="menu-text">Ventas</span>
             </NavLink>
         </div>
+
+        <!-- USUARIOS: SOLO ADMIN -->
+        @if (Sesion.IdRol == 1)
+        {
+            <div class="nav-item">
+                <NavLink class="nav-link" href="usuarios">
+                    <span class="menu-icon">
+                        <i class="bi bi-person-gear"></i>
+                    </span>
+                    <span class="menu-text">Usuarios</span>
+                </NavLink>
+            </div>
+        }
 
         <hr class="nav-divider" />
         <div style="padding: 4px 16px 6px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; color: rgba(245,222,179,0.45); text-transform: uppercase;">
@@ -54,4 +96,38 @@
             </NavLink>
         </div>
     </nav>
+
+    <!-- USUARIO LOGUEADO -->
+    <div class="usuario-sidebar">
+
+        <div class="usuario-info">
+            <span class="usuario-punto"></span>
+
+            <div class="usuario-datos">
+                <span class="usuario-nombre">
+                    @Sesion.NombreUsuario
+                </span>
+
+                <span class="usuario-rol">
+                    @Sesion.NombreRol
+                </span>
+            </div>
+        </div>
+
+        <button class="btn-logout"
+                @onclick="CerrarSesion"
+                title="Cerrar sesión">
+            <i class="bi bi-power"></i>
+        </button>
+
+    </div>
+
+    @code {
+        private async Task CerrarSesion()
+        {
+            await Proveedor.Logout();
+            NavManager.NavigateTo("/login");
+        }
+    }
+
 </div>

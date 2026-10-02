@@ -1,0 +1,224 @@
+﻿
+@page "/usuarios/editar/{id:int}"
+@attribute [Authorize]
+@using Practica.Blazor.Services.UsuarioService
+@using Practica.Blazor.ViewModels.UsuarioViewModels
+@using PracticaReglasDeNegocio.DTOs.UsuarioDTO
+
+@inject IUsuarioService UsuarioService
+@inject NavigationManager NavManager
+
+<div class="page-container">
+
+    <h3>Editar Usuario</h3>
+
+    @if (cargando)
+    {
+        <div class="text-center">
+            <div class="spinner-border"
+                 style="color: var(--loza-naranja);"
+                 role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+
+            <p class="mt-2">Cargando...</p>
+        </div>
+    }
+    else if (error != null)
+    {
+        <div class="alert-error-loza">
+            @error
+        </div>
+    }
+    else
+    {
+        <div class="form-container">
+
+            <EditForm Model="modelo" OnValidSubmit="Guardar">
+
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Nombre de usuario
+                    </label>
+
+                    <input class="form-input"
+                           @bind="modelo.NombreUsuario" />
+
+                    <ValidationMessage For="@(() => modelo.NombreUsuario)" />
+                </div>
+
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Correo electrónico
+                    </label>
+
+                    <input class="form-input"
+                           value="@modelo.Correo"
+                           @oninput="e => modelo.Correo = LimpiarCorreo(e.Value?.ToString())" />
+
+                    <ValidationMessage For="@(() => modelo.Correo)" />
+                </div>
+
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Nueva contraseña
+                    </label>
+
+                    <input class="form-input"
+                           type="password"
+                           @bind="modelo.Contraseña" />
+
+                    <small class="text-muted">
+                        Dejá este campo vacío si querés conservar la contraseña actual.
+                    </small>
+
+                    <ValidationMessage For="@(() => modelo.Contraseña)" />
+                </div>
+
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Rol
+                    </label>
+
+                   
+                    <InputSelect class="form-input" @bind-Value="modelo.IdRol">
+                        <option value="">Seleccionar rol...</option>
+
+                        @if (!existeOtroAdministrador)
+                        {
+                            <option value="1">Administrador</option>
+                        }
+
+                        <option value="2">Empleado</option>
+                    </InputSelect>
+
+                    <ValidationMessage For="@(() => modelo.IdRol)" />
+                </div>
+
+
+                <div class="d-flex justify-content-between mt-4">
+
+                    <button type="submit"
+                            class="btn btn-guardar">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Guardar cambios
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-cancelar"
+                            @onclick="Cancelar">
+                        Cancelar
+                    </button>
+
+                </div>
+
+            </EditForm>
+
+        </div>
+    }
+
+</div>
+
+
+@code {
+
+    [Parameter]
+    public int id { get; set; }
+
+
+    private ActualizarUsuarioViewModel modelo = new();
+
+    private bool cargando = true;
+
+    private string? error;
+    private bool existeOtroAdministrador = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var usuario =
+                await UsuarioService.ObtenerPorIdAsync(id);
+
+            modelo.IdUsuario = usuario.IdUsuario;
+            modelo.NombreUsuario = usuario.NombreUsuario;
+            modelo.Correo = usuario.Correo;
+            modelo.IdRol = usuario.IdRol;
+
+            // La contraseña NO se carga.
+            // Queda vacía para conservar la actual
+            // si el usuario no escribe una nueva.
+            modelo.Contraseña = null;
+            // reviso la lista completa de usuarios
+            var todos = await UsuarioService.ObtenerTodosAsync();
+            existeOtroAdministrador = todos.Any(u =>
+                u.IdRol == 1 && u.IdUsuario != id);
+        }
+
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+
+    private string LimpiarCorreo(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return string.Empty;
+
+        return valor
+            .Replace(" ", "")
+            .ToLowerInvariant();
+    }
+
+
+    private async Task Guardar()
+    {
+        try
+        {
+            error = null;
+
+            modelo.NombreUsuario =
+                modelo.NombreUsuario?.Trim();
+
+            modelo.Correo =
+                modelo.Correo?.Trim().ToLowerInvariant();
+
+
+            var dto = new ActualizarUsuarioSolicitudDTO(
+                modelo.IdUsuario,
+                modelo.NombreUsuario,
+                modelo.Correo,
+                modelo.Contraseña,
+                modelo.IdRol
+            );
+
+
+            await UsuarioService.ActualizarAsync(dto);
+
+
+            NavManager.NavigateTo("/usuarios");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+
+
+    private void Cancelar()
+    {
+        NavManager.NavigateTo("/usuarios");
+    }
+}
+
