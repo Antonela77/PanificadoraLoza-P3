@@ -8,9 +8,10 @@ using PracticaRepositorio.Repositorios.ClienteRepositorio;
 using PracticaRepositorio.Repositorios.PedidoRepositorio;
 using PracticaRepositorio.Repositorios.RecetaRepositorio;
 using PracticaRepositorio.Repositorios.TipoProductoRepositorio;
-using PracticaRepositorio.Repositorios.UsuarioRepositorio;
-using PracticaRepositorio.Seguridad;
 using PracticaRepositorio.Repositorios.UnidadVentaRepositorio;
+using PracticaRepositorio.Repositorios.UsuarioRepositorio;
+using PracticaRepositorio.Repositorios.VentaRepositorio;
+using PracticaRepositorio.Seguridad;
 
 namespace PracticaRepositorio
 {
@@ -32,7 +33,7 @@ namespace PracticaRepositorio
             services.AddScoped<IJwtServicio, JwtServicio>();
             services.AddScoped<IUnidadVentaRepositorio, UnidadVentaRepositorio>();
             services.AddScoped<IRecetaRepositorio, RecetaRepositorio>();
-
+            services.AddScoped<IVentaRepositorio, VentaRepositorio>();
             return services;
 
         }

@@ -3,20 +3,16 @@ using PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso;
 using PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso;
+using PracticaCasosDeUso.CasosDeUso.UnidadVentaCasoDeUso;
 using PracticaCasosDeUso.CasosDeUso.UsuarioCasosDeUso;
+using PracticaCasosDeUso.CasosDeUso.VentaCasosDeUso;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.ClientePuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.PedidoPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.RecetaPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.TipoProductoPuertosDeEntrada;
-using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UsuarioPuertosDeEntrada;
-using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.TipoProductoPuertosDeSalida;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using PracticaCasosDeUso.CasosDeUso.UnidadVentaCasoDeUso;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UnidadVentaPuertosDeEntrada;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UsuarioPuertosDeEntrada;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.VentaPuertosDeEntrada;
 
 namespace PracticaCasosDeUso
 {
@@ -68,6 +64,13 @@ namespace PracticaCasosDeUso
             services.AddScoped<ICrearIngredientePuertoDeEntrada, CrearIngredienteCasoDeUso>();
             services.AddScoped<IActualizarIngredientePuertoDeEntrada, ActualizarIngredienteCasoDeUso>();
             services.AddScoped<IEliminarIngredientePuertoDeEntrada, EliminarIngredienteCasoDeUso>();
+
+            // Venta
+            // Venta
+            services.AddScoped<IObtenerTodasVentasPuertoDeEntrada, ObtenerTodasVentasCasoDeUso>();
+            services.AddScoped<IObtenerVentaPorIdPuertoDeEntrada, ObtenerVentaPorIdCasoDeUso>();
+            services.AddScoped<ICrearVentaPuertoDeEntrada, CrearVentaCasoDeUso>();
+            services.AddScoped<IEliminarVentaPuertoDeEntrada, EliminarVentaCasoDeUso>();
 
             return services;
         }

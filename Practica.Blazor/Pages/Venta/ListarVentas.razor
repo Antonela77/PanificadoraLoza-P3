@@ -1,0 +1,369 @@
+@page "/ventas"
+@using Practica.Blazor.Auth
+@using Practica.Blazor.Services.VentaService
+@using Practica.Blazor.ViewModels.VentaViewModels
+@using PracticaReglasDeNegocio.DTOs.VentaDTOs
+@inject IVentaService VentaService
+@inject SesionUsuario Sesion
+@inject NavigationManager NavManager
+
+<div class="page-container">
+    <div class="section-header">
+        <h1 style="margin-bottom:0; flex-shrink:0;">Ventas</h1>
+        <div class="search-box">
+            <i class="bi bi-search search-box-icon"></i>
+            <input class="search-box-input"
+                   placeholder="Buscar por cliente o vendedor..."
+                   value="@busquedaTexto"
+                   @oninput="OnBusquedaInput" />
+            @if (!string.IsNullOrEmpty(busquedaTexto))
+            {
+                <button class="search-box-clear" @onclick="LimpiarBusqueda" title="Limpiar">
+                    <i class="bi bi-x"></i>
+                </button>
+            }
+        </div>
+        <button class="btn btn-crear" @onclick='() => NavManager.NavigateTo("/ventas/crear")'>
+            <i class="bi bi-plus-lg me-1"></i> Nueva venta
+        </button>
+    </div>
+
+    <div class="filtros-estado">
+        <button class="filtro-btn @(periodo == Periodo.Todos ? "activo" : "")" @onclick="() => periodo = Periodo.Todos">
+            Todas <span class="filtro-count">@Contar(Periodo.Todos)</span>
+        </button>
+        <button class="filtro-btn @(periodo == Periodo.Hoy ? "activo" : "")" @onclick="() => periodo = Periodo.Hoy">
+            Hoy <span class="filtro-count">@Contar(Periodo.Hoy)</span>
+        </button>
+        <button class="filtro-btn @(periodo == Periodo.Semana ? "activo" : "")" @onclick="() => periodo = Periodo.Semana">
+            Esta semana <span class="filtro-count">@Contar(Periodo.Semana)</span>
+        </button>
+        <button class="filtro-btn @(periodo == Periodo.Mes ? "activo" : "")" @onclick="() => periodo = Periodo.Mes">
+            Este mes <span class="filtro-count">@Contar(Periodo.Mes)</span>
+        </button>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert-error-loza mb-3"><strong>Error:</strong> @errorMessage</div>
+    }
+    else if (isLoading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" style="color: var(--loza-naranja);" role="status"></div>
+            <p class="mt-2">Cargando ventas...</p>
+        </div>
+    }
+    else if (ventasFiltradas.Count == 0)
+    {
+        <div style="text-align:center; padding:48px; color: var(--loza-muted);">
+            <i class="bi bi-cash-coin" style="font-size:2.5rem; display:block; margin-bottom:12px;"></i>
+            <p>No se encontraron ventas.</p>
+        </div>
+    }
+    else
+    {
+
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Vendedor</th>
+                    <th>Total</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in ventasFiltradas)
+                {
+                    <tr>
+                        <td style="color: var(--loza-muted);">#@v.IdVenta</td>
+                        <td>@v.NombreCliente</td>
+                        <td>@v.NombreVendedor</td>
+                        <td style="font-weight:700; @(v.EstaAnulada ? "text-decoration:line-through; opacity:0.55;" : "")">
+                            @Moneda(v.Total)
+                        </td>
+                        <td>@v.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            @if (v.EstaAnulada)
+                            {
+                                <span class="badge-estado badge-cancelado">ANULADA</span>
+                            }
+                            else
+                            {
+                                <span class="badge-estado badge-entregado">ACTIVA</span>
+                            }
+                        </td>
+                        <td style="text-align:right; white-space:nowrap;">
+                            <button class="btn btn-ver btn-sm" title="Ver detalle" @onclick="() => AbrirDetalle(v)">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            @if (!v.EstaAnulada)
+                            {
+                                <button class="btn btn-danger btn-sm" title="Anular venta" @onclick="() => AbrirAnular(v)">
+                                    <i class="bi bi-x-circle"></i>
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@* ── Modal detalle de venta ── *@
+@if (ventaDetalle != null)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarDetalle">
+        <div class="modal-loza" style="max-width:640px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Venta #@ventaDetalle.IdVenta</h5>
+                    <p class="modal-loza-subtitle">@ventaDetalle.Fecha.ToString("dd/MM/yyyy HH:mm")</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarDetalle"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-loza-body">
+                <div class="detalle-cliente-campos" style="margin-bottom:14px;">
+                    <div>
+                        <span class="detalle-campo-label">Cliente</span>
+                        <span class="detalle-campo-valor">@ventaDetalle.NombreCliente</span>
+                    </div>
+                    <div>
+                        <span class="detalle-campo-label">Vendedor</span>
+                        <span class="detalle-campo-valor">@ventaDetalle.NombreVendedor</span>
+                    </div>
+                    <div>
+                        <span class="detalle-campo-label">Estado</span>
+                        @if (ventaDetalle.EstaAnulada)
+                        {
+                            <span class="badge-estado badge-cancelado">ANULADA</span>
+                        }
+                        else
+                        {
+                            <span class="badge-estado badge-entregado">ACTIVA</span>
+                        }
+                    </div>
+                </div>
+
+                @if (ventaDetalle.EstaAnulada)
+                {
+                    <div class="alert-error-loza mb-3">
+                        <strong>Motivo de anulación:</strong> @ventaDetalle.MotivoAnulacion
+                    </div>
+                }
+
+                <table class="table-detalles">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left;">Producto</th>
+                            <th style="text-align:left;">Unidad</th>
+                            <th style="text-align:right;">Cant.</th>
+                            <th style="text-align:right;">Precio</th>
+                            <th style="text-align:right;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in ventaDetalle.Detalles)
+                        {
+                            <tr>
+                                <td>@d.NombreProducto</td>
+                                <td>@d.Unidad</td>
+                                <td style="text-align:right;">@d.Cantidad</td>
+                                <td style="text-align:right;">@Moneda(d.Precio)</td>
+                                <td style="text-align:right; font-weight:600;">@Moneda(d.Subtotal)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <p style="text-align:right; font-size:1.1rem; font-weight:700; color: var(--loza-oscuro); margin:14px 0 0;">
+                    Total: @Moneda(ventaDetalle.Total)
+                </p>
+
+                <div class="modal-loza-footer" style="justify-content:flex-end;">
+                    <button type="button" class="btn btn-cancelar" @onclick="CerrarDetalle">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* ── Modal anular venta ── *@
+@if (ventaAAnular != null)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarAnular">
+        <div class="modal-loza" style="max-width:460px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Anular venta #@ventaAAnular.IdVenta</h5>
+                    <p class="modal-loza-subtitle">@ventaAAnular.NombreCliente · @Moneda(ventaAAnular.Total)</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarAnular"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-loza-body">
+                <div class="mb-3">
+                    <label class="form-label">Motivo de la anulación</label>
+                    <textarea class="form-input" rows="3" maxlength="200"
+                              placeholder="Ej: error de carga, cliente devolvió el pedido..."
+                              @bind="motivoAnulacion" @bind:event="oninput"></textarea>
+                    <small style="color: var(--loza-muted);">@(motivoAnulacion?.Length ?? 0)/200</small>
+                </div>
+                @if (!string.IsNullOrEmpty(errorAnular))
+                {
+                    <div class="alert-error-loza mb-2">@errorAnular</div>
+                }
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="CerrarAnular" disabled="@anulando">Cancelar</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarAnular" disabled="@anulando">
+                        @if (anulando)
+                        {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        }
+                        Anular venta
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private enum Periodo { Todos, Hoy, Semana, Mes }
+
+    private List<VentaRespuestaViewModel> ventasBackup = new();
+    private Periodo periodo = Periodo.Todos;
+    private string busquedaTexto = "";
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    // Detalle
+    private VentaRespuestaViewModel? ventaDetalle;
+
+    // Anular
+    private VentaRespuestaViewModel? ventaAAnular;
+    private string motivoAnulacion = "";
+    private string? errorAnular;
+    private bool anulando = false;
+
+    // Ventas que cumplen el periodo y la búsqueda actuales
+    private List<VentaRespuestaViewModel> ventasFiltradas =>
+        ventasBackup
+            .Where(v => CumplePeriodo(v, periodo))
+            .Where(v => string.IsNullOrWhiteSpace(busquedaTexto)
+                        || v.NombreCliente.Contains(busquedaTexto, StringComparison.OrdinalIgnoreCase)
+                        || v.NombreVendedor.Contains(busquedaTexto, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarVentas();
+    }
+
+    private async Task CargarVentas()
+    {
+        try
+        {
+            errorMessage = null;
+            ventasBackup = await VentaService.ObtenerTodasAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static bool CumplePeriodo(VentaRespuestaViewModel v, Periodo p)
+    {
+        var hoy = DateTime.Today;
+        switch (p)
+        {
+            case Periodo.Hoy:
+                return v.Fecha.Date == hoy;
+            case Periodo.Semana:
+                // la semana arranca el lunes
+                var diasDesdeLunes = ((int)hoy.DayOfWeek + 6) % 7;
+                var inicioSemana = hoy.AddDays(-diasDesdeLunes);
+                return v.Fecha.Date >= inicioSemana && v.Fecha.Date <= hoy;
+            case Periodo.Mes:
+                return v.Fecha.Year == hoy.Year && v.Fecha.Month == hoy.Month;
+            default:
+                return true;
+        }
+    }
+
+    private int Contar(Periodo p) => ventasBackup.Count(v => CumplePeriodo(v, p));
+
+    private static string Moneda(decimal monto) => "$" + monto.ToString("N2");
+
+    private void OnBusquedaInput(ChangeEventArgs e)
+    {
+        busquedaTexto = e.Value?.ToString() ?? "";
+    }
+
+    private void LimpiarBusqueda()
+    {
+        busquedaTexto = "";
+    }
+
+    // ── Detalle ──
+    private void AbrirDetalle(VentaRespuestaViewModel venta) => ventaDetalle = venta;
+    private void CerrarDetalle() => ventaDetalle = null;
+
+    // ── Anular ──
+    private void AbrirAnular(VentaRespuestaViewModel venta)
+    {
+        ventaAAnular = venta;
+        motivoAnulacion = "";
+        errorAnular = null;
+    }
+
+    private void CerrarAnular()
+    {
+        if (anulando) return;
+        ventaAAnular = null;
+        errorAnular = null;
+    }
+
+    private async Task ConfirmarAnular()
+    {
+        if (ventaAAnular == null) return;
+
+        if (string.IsNullOrWhiteSpace(motivoAnulacion))
+        {
+            errorAnular = "Indicá el motivo de la anulación.";
+            return;
+        }
+
+        anulando = true;
+        errorAnular = null;
+        try
+        {
+            await VentaService.EliminarAsync(new EliminarVentaSolicitudDTO
+            {
+                IdVenta = ventaAAnular.IdVenta,
+                IdUsuario = Sesion.IdUsuario,
+                MotivoAnulacion = motivoAnulacion.Trim()
+            });
+
+            ventaAAnular = null;
+            await CargarVentas();
+        }
+        catch (Exception ex)
+        {
+            errorAnular = ex.Message;
+        }
+        finally
+        {
+            anulando = false;
+        }
+    }
+}

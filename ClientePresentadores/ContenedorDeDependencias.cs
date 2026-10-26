@@ -3,16 +3,16 @@ using PracticaPresentadores.ClientePresentadores;
 using PracticaPresentadores.PedidoPresentadores;
 using PracticaPresentadores.RecetaPresentadores;
 using PracticaPresentadores.TipoProductoPresentadores;
+using PracticaPresentadores.UnidadVentaPresentadores;
 using PracticaPresentadores.UsuarioPresentadores;
-using PracticaReglasDeNegocio.Interfaces.Controladores.UsuarioControladores;
-using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada;
+using PracticaPresentadores.VentaPresentadores;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.ClientePuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.PedidoPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.RecetaPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.TipoProductoPuertosDeSalida;
-using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.UsuarioPuertosDeSalida;
-using PracticaPresentadores.UnidadVentaPresentadores;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.UnidadVentaPuertosDeSalida;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.UsuarioPuertosDeSalida;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.VentaPuertosDeSalida;
 
 namespace ClientePresentadores
 {
@@ -76,6 +76,12 @@ namespace ClientePresentadores
             services.AddScoped<EliminarUnidadVentaPresentador>();
             services.AddScoped<IEliminarUnidadVentaPuertoDeSalida>(sp =>
                 sp.GetRequiredService<EliminarUnidadVentaPresentador>());
+
+            // Venta
+            services.AddScoped<IObtenerTodasVentasPuertoDeSalida, ObtenerTodasVentasPresentador>();
+            services.AddScoped<IObtenerVentaPorIdPuertoDeSalida, ObtenerVentaPorIdPresentador>();
+            services.AddScoped<ICrearVentaPuertoDeSalida, CrearVentaPresentador>();
+            services.AddScoped<IEliminarVentaPuertoDeSalida, EliminarVentaPresentador>();
 
             return services;
         }

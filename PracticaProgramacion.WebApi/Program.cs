@@ -1,9 +1,9 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using PracticaInversionDeDependencias;
 using PracticaProgramacion.WebApi.EndPoints;
 using PracticaProgramacion.WebApi.Middleware;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 
 
@@ -91,7 +91,7 @@ app.ObtenerDetallePedidoEndPoint();
 app.CrearUsuarioEndPoint();
 app.ActualizarUsuarioEndPoint();
 app.ObtenerTodosUsuariosEndPoint();
-app.EliminarUsuarioEndPoint();  
+app.EliminarUsuarioEndPoint();
 app.ObtenerUsuarioPorIdEndPoint();
 app.LoginEndPoint();
 
@@ -112,5 +112,10 @@ app.CrearIngredienteEndPoint();
 app.ActualizarIngredienteEndPoint();
 app.EliminarIngredienteEndPoint();
 
+// Ventas
+app.ObtenerTodasVentasEndPoint();
+app.ObtenerVentaPorIdEndPoint();
+app.CrearVentaEndPoint();
+app.EliminarVentaEndPoint();
 
 app.Run();
