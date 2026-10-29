@@ -1,0 +1,221 @@
+@page "/recetas/crear"
+@using Practica.Blazor.Services.RecetaService
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.ViewModels.RecetaViewModels
+@using Practica.Blazor.ViewModels.TipoProductoViewModels
+@using PracticaReglasDeNegocio.DTOs.RecetaDTOs
+@inject IRecetaService RecetaService
+@inject ITipoProductoService TipoProductoService
+@inject NavigationManager NavManager
+
+<style>
+    .receta-crear-container {
+        max-width: 780px;
+    }
+</style>
+
+<div class="page-container">
+    <h3>Nueva receta</h3>
+
+    <div class="form-container receta-crear-container">
+        @if (isLoading)
+        {
+            <div class="text-center">
+                <div class="spinner-border" style="color: var(--loza-naranja);" role="status"></div>
+                <p class="mt-2">Cargando productos...</p>
+            </div>
+        }
+        else
+        {
+            <EditForm EditContext="@editContext" OnValidSubmit="GuardarReceta">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label">Producto</label>
+                    <InputSelect class="form-input" @bind-Value="recetaModelo.IdProducto">
+                        <option value="0">-- Selecciona un producto --</option>
+                        @foreach (var producto in productosDisponibles)
+                        {
+                            <option value="@producto.IdTipoProducto">@producto.TipoProducto</option>
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => recetaModelo.IdProducto)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Cantidad base</label>
+                    <InputNumber class="form-input" @bind-Value="recetaModelo.CantidadBase" />
+                    <ValidationMessage For="@(() => recetaModelo.CantidadBase)" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Unidad base</label>
+                    <InputSelect class="form-input" @bind-Value="recetaModelo.UnidadBase">
+                        <option value="">-- Seleccioná una unidad --</option>
+                        <option value="Unidad">Unidad</option>
+                        <option value="Kilogramo">Kilogramo</option>
+                        <option value="Docena">Docena</option>
+                    </InputSelect>
+                    <ValidationMessage For="@(() => recetaModelo.UnidadBase)" />
+                </div>
+
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0">Ingredientes</h5>
+                        <button type="button" class="btn btn-crear btn-sm" @onclick="AgregarIngrediente">
+                            <i class="bi bi-plus-lg me-1"></i> Agregar ingrediente
+                        </button>
+                    </div>
+
+                    @if (recetaModelo.Ingredientes.Count == 0)
+                    {
+                        <p style="color: var(--loza-muted); font-style: italic;">Todavia no agregaste ingredientes.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-detalles">
+                            <thead>
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Cantidad</th>
+                                    <th>Unidad</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var ingrediente in recetaModelo.Ingredientes)
+                                {
+                                    <tr>
+                                        <td>
+                                            <InputText class="form-input" @bind-Value="ingrediente.Nombre" />
+                                        </td>
+                                        <td style="width:140px;">
+                                            <InputNumber class="form-input" @bind-Value="ingrediente.Cantidad" />
+                                        </td>
+                                        <td style="width:160px;">
+                                            <InputSelect class="form-input" @bind-Value="ingrediente.Unidad">
+                                                <option value="">-- Unidad --</option>
+                                                <option value="Gramo">Gramo</option>
+                                                <option value="Kilogramo">Kilogramo</option>
+                                                <option value="Mililitro">Mililitro</option>
+                                                <option value="Litro">Litro</option>
+                                                <option value="Unidad">Unidad</option>
+                                            </InputSelect>
+                                        </td>
+                                        <td style="width:70px; text-align:right;">
+                                            <button type="button"
+                                                    class="btn btn-danger btn-sm"
+                                                    @onclick="() => EliminarIngrediente(ingrediente)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert-error-loza mb-2">@errorMessage</div>
+                }
+
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="submit" class="btn btn-guardar">
+                        <i class="bi bi-check-lg me-1"></i> Crear receta
+                    </button>
+                    <button type="button" class="btn btn-cancelar" @onclick="Cancelar">Cancelar</button>
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    private CrearRecetaViewModel recetaModelo = new();
+    private List<TipoProductoRespuestaViewModel> productos = new();
+    private List<TipoProductoRespuestaViewModel> productosDisponibles = new();
+    private EditContext editContext = default!;
+    private bool isLoading = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        editContext = new EditContext(recetaModelo);
+
+        try
+        {
+            productos = await TipoProductoService.ObtenerTodosAsync();
+            var recetasExistentes = await RecetaService.ObtenerTodasAsync();
+            var idsConReceta = recetasExistentes.Select(r => r.IdProducto).ToHashSet();
+
+            productosDisponibles = productos
+                .Where(p => !idsConReceta.Contains(p.IdTipoProducto))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void AgregarIngrediente()
+    {
+        recetaModelo.Ingredientes.Add(new IngredienteFormViewModel());
+    }
+
+    private void EliminarIngrediente(IngredienteFormViewModel ingrediente)
+    {
+        recetaModelo.Ingredientes.Remove(ingrediente);
+    }
+
+    private async Task GuardarReceta()
+    {
+        try
+        {
+            errorMessage = null;
+
+            var ingredientesValidos = recetaModelo.Ingredientes
+                .Where(i => !string.IsNullOrWhiteSpace(i.Nombre)
+                            && i.Cantidad > 0
+                            && !string.IsNullOrWhiteSpace(i.Unidad))
+                .Select(i => new CrearIngredienteSolicitudDTO
+                {
+                    Nombre = i.Nombre.Trim(),
+                    Cantidad = i.Cantidad,
+                    Unidad = i.Unidad.Trim()
+                })
+                .ToList();
+
+            if (ingredientesValidos.Count != recetaModelo.Ingredientes.Count)
+            {
+                errorMessage = "Completa todos los ingredientes correctamente o elimina los que esten vacios.";
+                return;
+            }
+
+            await RecetaService.CrearAsync(new CrearRecetaSolicitudDTO
+            {
+                IdProducto = recetaModelo.IdProducto,
+                CantidadBase = recetaModelo.CantidadBase,
+                UnidadBase = recetaModelo.UnidadBase.Trim(),
+                Ingredientes = ingredientesValidos
+            });
+
+            NavManager.NavigateTo("/recetas");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    private void Cancelar()
+    {
+        NavManager.NavigateTo("/recetas");
+    }
+}

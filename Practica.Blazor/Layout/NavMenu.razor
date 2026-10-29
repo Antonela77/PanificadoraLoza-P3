@@ -4,12 +4,10 @@
 @inject NavigationManager NavManager
 
 <div class="nav-scrollable sidebar">
-
     <div class="sidebar-header">
         <img src="/icono.png" class="sidebar-logo" alt="Logo" />
         <span class="sidebar-title">Panificadora Loza</span>
     </div>
-
     <nav class="flex-column">
 
         <!-- INICIO: ambos roles -->
@@ -55,8 +53,6 @@
             </div>
         }
 
-        <hr class="nav-divider" />
-
         <!-- VENTAS: ambos roles -->
         <div class="nav-item">
             <NavLink class="nav-link" href="ventas">
@@ -80,6 +76,23 @@
             </div>
         }
 
+        <hr class="nav-divider" />
+        <div style="padding: 4px 16px 6px; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em; color: rgba(245,222,179,0.45); text-transform: uppercase;">
+            Elaboración
+        </div>
+
+        <div class="nav-item">
+            <NavLink class="nav-link" href="recetas">
+                <span class="menu-icon"><i class="bi bi-journal-text"></i></span>
+                <span class="menu-text">Recetas</span>
+            </NavLink>
+        </div>
+        <div class="nav-item">
+            <NavLink class="nav-link" href="calculadora">
+                <span class="menu-icon"><i class="bi bi-calculator"></i></span>
+                <span class="menu-text">Calculadora</span>
+            </NavLink>
+        </div>
     </nav>
 
     <!-- USUARIO LOGUEADO -->
@@ -101,7 +114,7 @@
 
         <button class="btn-logout"
                 @onclick="CerrarSesion"
-                title="Cerrar sesi�n">
+                title="Cerrar sesión">
             <i class="bi bi-power"></i>
         </button>
 

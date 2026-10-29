@@ -1,0 +1,718 @@
+@page "/recetas"
+@using Practica.Blazor.Services.RecetaService
+@using Practica.Blazor.Services.IngredienteService
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.ViewModels.RecetaViewModels
+@using Practica.Blazor.ViewModels.TipoProductoViewModels
+@using PracticaReglasDeNegocio.DTOs.RecetaDTOs
+@using System.ComponentModel.DataAnnotations
+@inject IRecetaService RecetaService
+@inject IIngredienteService IngredienteService
+@inject ITipoProductoService TipoProductoService
+@inject NavigationManager NavManager
+
+<style>
+    .btn-expandir .bi {
+        display: inline-block;
+        transition: transform 0.22s ease;
+    }
+
+    .btn-expandir {
+        background: none;
+        border: none;
+        color: var(--loza-muted);
+        cursor: pointer;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        transition: color 0.15s, background 0.15s;
+    }
+
+        .btn-expandir:hover {
+            color: var(--loza-oscuro);
+            background: var(--loza-crema-b);
+        }
+
+    .btn-expandir.expandido .bi {
+        transform: rotate(180deg);
+    }
+
+    .receta-expandido {
+        background: #fafafa;
+        border-left: 4px solid #c0764a;
+        padding: 0 0 12px 0;
+    }
+
+    .receta-expandido-header {
+        background: #f5ede6;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .receta-expandido-titulo {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #7a4a2e;
+        text-transform: uppercase;
+    }
+
+    .ingrediente-card {
+        display: flex;
+        align-items: center;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+        padding: 10px 16px;
+        margin: 6px 16px;
+        gap: 12px;
+    }
+
+    .ingrediente-card-nombre {
+        flex: 1;
+        font-weight: 500;
+        font-size: 0.92rem;
+        color: #3a2010;
+    }
+
+    .ingrediente-card-cantidad {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: #7a1c1c;
+        min-width: 100px;
+        text-align: right;
+    }
+
+    .ingrediente-card-acciones {
+        display: flex;
+        gap: 6px;
+    }
+
+    .btn-accion {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: opacity 0.15s;
+    }
+
+        .btn-accion:hover {
+            opacity: 0.82;
+        }
+
+    .btn-accion-editar {
+        background: #f5a623;
+        color: #fff;
+    }
+
+    .btn-accion-eliminar {
+        background: #dc3545;
+        color: #fff;
+    }
+
+    .btn-nueva-unidad {
+        font-size: 0.8rem;
+        padding: 5px 14px;
+        border: 1.5px solid #c0764a;
+        background: transparent;
+        color: #7a1c1c;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s, color 0.15s;
+    }
+
+        .btn-nueva-unidad:hover {
+            background: #c0764a;
+            color: #fff;
+        }
+
+    .badge-ingredientes {
+        display: inline-block;
+        background: #f5ede6;
+        color: #7a4a2e;
+        font-size: 0.72rem;
+        font-weight: 600;
+        border-radius: 12px;
+        padding: 1px 8px;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+
+    .fila-ingredientes td {
+        padding: 0 !important;
+        background: #fafafa !important;
+    }
+</style>
+
+<div class="page-container">
+    <div class="section-header">
+        <h1 style="margin-bottom:0; flex-shrink:0;">Recetas</h1>
+        <div class="search-box">
+            <i class="bi bi-search search-box-icon"></i>
+            <input class="search-box-input"
+                   placeholder="Buscar receta..."
+                   value="@busquedaTexto"
+                   @oninput="OnBusquedaInput" />
+            @if (!string.IsNullOrEmpty(busquedaTexto))
+            {
+                <button class="search-box-clear" @onclick="MostrarTodos" title="Limpiar">
+                    <i class="bi bi-x"></i>
+                </button>
+            }
+        </div>
+        <a href="/calculadora" class="btn btn-navegar" style="display:flex; align-items:center; gap:6px;">
+            <i class="bi bi-calculator"></i> Ir a calculadora
+        </a>
+        <button class="btn btn-crear" @onclick='() => NavManager.NavigateTo("/recetas/crear")'>
+            <i class="bi bi-plus-lg me-1"></i> Nueva receta
+        </button>
+    </div>
+
+    @if (errorMessage != null)
+    {
+        <div class="alert-error-loza mb-3"><strong>Error:</strong> @errorMessage</div>
+    }
+    else if (isLoading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" style="color: var(--loza-naranja);" role="status"></div>
+            <p class="mt-2">Cargando recetas...</p>
+        </div>
+    }
+    else if (recetas == null || recetas.Count == 0)
+    {
+        <div style="text-align:center; padding:48px; color: var(--loza-muted);">
+            <i class="bi bi-journal-text" style="font-size:2.5rem; display:block; margin-bottom:12px;"></i>
+            <p>No se encontraron recetas registradas.</p>
+        </div>
+    }
+    else
+    {
+        <table class="table-modern">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>PRODUCTO</th>
+                    <th>CANTIDAD BASE</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var receta in recetas)
+                {
+                    var estaExpandido = expandidos.Contains(receta.IdReceta);
+                    <tr>
+                        <td style="width:36px;">
+                            <button class="btn-expandir @(estaExpandido ? "expandido" : "")"
+                                    @onclick="() => ToggleExpansion(receta.IdReceta)">
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                        </td>
+                        <td>
+                            <div style="font-weight:600;">
+                                @receta.NombreProducto.ToUpper()
+                                @if (receta.Ingredientes.Count > 0)
+                                {
+                                    <span class="badge-ingredientes">@receta.Ingredientes.Count ingr.</span>
+                                }
+                            </div>
+                        </td>
+                        <td style="color: var(--loza-muted); font-size:0.9rem;">
+                            @receta.CantidadBase.ToString("G29") @receta.UnidadBase
+                        </td>
+                        <td style="text-align:right;">
+                            <button class="btn btn-editar btn-sm me-2"
+                                    @onclick="() => AbrirModalEditar(receta)"
+                                    type="button">
+                                <i class="bi bi-pencil-square"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm"
+                                    @onclick="() => ConfirmarEliminarReceta(receta.IdReceta)"
+                                    type="button">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+
+                    @if (estaExpandido)
+                    {
+                        <tr class="fila-ingredientes">
+                            <td></td>
+                            <td colspan="3" style="padding:0;">
+                                <div class="receta-expandido">
+                                    <div class="receta-expandido-header">
+                                        <span class="receta-expandido-titulo">Ingredientes</span>
+                                        <button class="btn-nueva-unidad"
+                                                @onclick="() => AbrirModalCrearIngrediente(receta.IdReceta)"
+                                                type="button">
+                                            <i class="bi bi-plus-lg me-1"></i> Agregar ingrediente
+                                        </button>
+                                    </div>
+
+                                    @if (receta.Ingredientes.Count == 0)
+                                    {
+                                        <p style="font-size:0.85rem; color:var(--loza-muted); padding:12px 16px; font-style:italic;">
+                                            No hay ingredientes cargados.
+                                        </p>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var ing in receta.Ingredientes)
+                                        {
+                                            <div class="ingrediente-card">
+                                                <span class="ingrediente-card-nombre">@ing.Nombre</span>
+                                                <span class="ingrediente-card-cantidad">@ing.Cantidad.ToString("G29") @AbreviarUnidad(ing.Unidad)</span> @*G29 muestra el número sin ceros innecesarios*@
+                                                <div class="ingrediente-card-acciones">
+                                                    <button class="btn-accion btn-accion-editar"
+                                                            @onclick="() => AbrirModalEditarIngrediente(ing)"
+                                                            title="Editar">
+                                                        <i class="bi bi-pencil-square"></i>
+                                                    </button>
+                                                    <button class="btn-accion btn-accion-eliminar"
+                                                            @onclick="() => ConfirmarEliminarIngrediente(ing.IdIngrediente)"
+                                                            title="Eliminar">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (mostrarConfirmacionReceta)
+    {
+        <div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog">
+                <div class="modal-content" style="border-radius:12px;">
+                    <div class="modal-header"><h5 class="modal-title">Eliminar receta</h5></div>
+                    <div class="modal-body"><p>¿Estás segura que deseas eliminar esta receta?</p></div>
+                    <div class="modal-footer">
+                        <button class="btn btn-cancelar" @onclick="() => mostrarConfirmacionReceta = false">Cancelar</button>
+                        <button class="btn btn-danger" @onclick="EliminarReceta">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (mostrarConfirmacionIngrediente)
+    {
+        <div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog">
+                <div class="modal-content" style="border-radius:12px;">
+                    <div class="modal-header"><h5 class="modal-title">Eliminar ingrediente</h5></div>
+                    <div class="modal-body"><p>¿Estás segura que deseas eliminar este ingrediente?</p></div>
+                    <div class="modal-footer">
+                        <button class="btn btn-cancelar" @onclick="() => mostrarConfirmacionIngrediente = false">Cancelar</button>
+                        <button class="btn btn-danger" @onclick="EliminarIngrediente">Eliminar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@* ── Modal Editar Receta ── *@
+@if (mostrarModalEditar)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalEditar">
+        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Editar Receta</h5>
+                    <p class="modal-loza-subtitle">@recetaEditando?.NombreProducto</p>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalEditar"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-loza-body">
+                @if (editContextEditar == null)
+                {
+                    <div class="text-center py-3">
+                        <div class="spinner-border spinner-border-sm" style="color: var(--loza-naranja);" role="status"></div>
+                    </div>
+                }
+                else
+                {
+                    <EditForm EditContext="@editContextEditar" OnValidSubmit="GuardarEdicionReceta">
+                        <DataAnnotationsValidator />
+                        <div class="mb-3">
+                            <label class="form-label">Cantidad base</label>
+                            <InputNumber class="form-input" @bind-Value="recetaEditar.CantidadBase" />
+                            <ValidationMessage For="@(() => recetaEditar.CantidadBase)" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Unidad base</label>
+                            <InputSelect class="form-input" @bind-Value="recetaEditar.UnidadBase">
+                                <option value="Unidad">Unidad</option>
+                                <option value="Kilogramo">Kilogramo</option>
+                                <option value="Docena">Docena</option>
+                            </InputSelect>
+                            <ValidationMessage For="@(() => recetaEditar.UnidadBase)" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(errorModalEditar))
+                        {
+                            <div class="alert-error-loza mb-2">@errorModalEditar</div>
+                        }
+                        <div class="modal-loza-footer">
+                            <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditar">Cancelar</button>
+                            <button type="submit" class="btn btn-guardar">
+                                <i class="bi bi-check-lg me-1"></i> Guardar cambios
+                            </button>
+                        </div>
+                    </EditForm>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@* ── Modal Crear Ingrediente ── *@
+@if (mostrarModalCrearIngrediente)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalCrearIngrediente">
+        <div class="modal-loza" style="max-width:400px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Nuevo ingrediente</h5>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalCrearIngrediente"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-loza-body">
+                <div class="mb-3">
+                    <label class="form-label">Unidad</label>
+                    <InputSelect class="form-input" @bind-Value="nuevoIngrediente.Unidad">
+                        <option value="">-- Seleccioná una unidad --</option>
+                        <option value="Gramo">Gramo</option>
+                        <option value="Kilogramo">Kilogramo</option>
+                        <option value="Mililitro">Mililitro</option>
+                        <option value="Litro">Litro</option>
+                        <option value="Unidad">Unidad</option>
+                    </InputSelect>
+                </div>
+                @if (!string.IsNullOrEmpty(errorModalIngrediente))
+                {
+                    <div class="alert-error-loza mb-2">@errorModalIngrediente</div>
+                }
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="CerrarModalCrearIngrediente">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="GuardarIngrediente">
+                        <i class="bi bi-check-lg me-1"></i> Guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* ── Modal Editar Ingrediente ── *@
+@if (mostrarModalEditarIngrediente)
+{
+    <div class="modal-loza-overlay" @onclick="CerrarModalEditarIngrediente">
+        <div class="modal-loza" style="max-width:400px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Editar ingrediente</h5>
+                </div>
+                <button class="modal-loza-close" @onclick="CerrarModalEditarIngrediente"><i class="bi bi-x-lg"></i></button>
+            </div>
+            <div class="modal-loza-body">
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <InputText class="form-input" @bind-Value="ingredienteEditar.Nombre" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Cantidad</label>
+                    <InputNumber class="form-input" @bind-Value="ingredienteEditar.Cantidad" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Unidad</label>
+                    <InputSelect class="form-input" @bind-Value="ingredienteEditar.Unidad">
+                        <option value="">-- Seleccioná una unidad --</option>
+                        <option value="Gramo">Gramo</option>
+                        <option value="Kilogramo">Kilogramo</option>
+                        <option value="Mililitro">Mililitro</option>
+                        <option value="Litro">Litro</option>
+                        <option value="Unidad">Unidad</option>
+                    </InputSelect>
+                </div>
+                @if (!string.IsNullOrEmpty(errorModalEditarIngrediente))
+                {
+                    <div class="alert-error-loza mb-2">@errorModalEditarIngrediente</div>
+                }
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditarIngrediente">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="GuardarEdicionIngrediente">
+                        <i class="bi bi-check-lg me-1"></i> Guardar cambios
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<RecetaRespuestaViewModel> recetas = new();
+    private List<RecetaRespuestaViewModel> recetasBackup = new();
+    private List<TipoProductoRespuestaViewModel> productos = new();
+    private string busquedaTexto = "";
+    private bool isLoading = true;
+    private string? errorMessage;
+    private HashSet<int> expandidos = new();
+
+    // Receta editar
+    private bool mostrarModalEditar = false;
+    private ActualizarRecetaViewModel recetaEditar = new();
+    private RecetaRespuestaViewModel? recetaEditando;
+    private EditContext? editContextEditar;
+    private string? errorModalEditar;
+
+    // Receta eliminar
+    private bool mostrarConfirmacionReceta = false;
+    private int idRecetaAEliminar;
+
+    // Ingrediente crear
+    private bool mostrarModalCrearIngrediente = false;
+    private int idRecetaIngrediente;
+    private CrearIngredienteViewModel nuevoIngrediente = new();
+    private string? errorModalIngrediente;
+
+    // Ingrediente editar
+    private bool mostrarModalEditarIngrediente = false;
+    private ActualizarIngredienteViewModel ingredienteEditar = new();
+    private string? errorModalEditarIngrediente;
+
+    // Ingrediente eliminar
+    private bool mostrarConfirmacionIngrediente = false;
+    private int idIngredienteAEliminar;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            recetas = await RecetaService.ObtenerTodasAsync();
+            recetasBackup = recetas.ToList();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ToggleExpansion(int idReceta)
+    {
+        if (expandidos.Contains(idReceta)) expandidos.Remove(idReceta);
+        else expandidos.Add(idReceta);
+    }
+
+    private void OnBusquedaInput(ChangeEventArgs e)
+    {
+        busquedaTexto = e.Value?.ToString() ?? "";
+        recetas = string.IsNullOrWhiteSpace(busquedaTexto)
+            ? recetasBackup.ToList()
+            : recetasBackup.Where(r => r.NombreProducto.Contains(busquedaTexto, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    private void MostrarTodos()
+    {
+        busquedaTexto = "";
+        recetas = recetasBackup.ToList();
+    }
+
+    // ── Receta Editar ──
+    private void AbrirModalEditar(RecetaRespuestaViewModel receta)
+    {
+        recetaEditando = receta;
+        recetaEditar = new ActualizarRecetaViewModel
+        {
+            IdReceta = receta.IdReceta,
+            CantidadBase = receta.CantidadBase / 1m,
+            UnidadBase = receta.UnidadBase
+        };
+        editContextEditar = new EditContext(recetaEditar);
+        errorModalEditar = null;
+        mostrarModalEditar = true;
+    }
+
+    private void CerrarModalEditar()
+    {
+        mostrarModalEditar = false;
+        errorModalEditar = null;
+        editContextEditar = null;
+    }
+
+    private async Task GuardarEdicionReceta()
+    {
+        try
+        {
+            await RecetaService.ActualizarAsync(new ActualizarRecetaSolicitudDTO
+            {
+                IdReceta = recetaEditar.IdReceta,
+                CantidadBase = recetaEditar.CantidadBase,
+                UnidadBase = recetaEditar.UnidadBase,
+            });
+            CerrarModalEditar();
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorModalEditar = ex.Message;
+        }
+    }
+
+    // ── Receta Eliminar ──
+    private void ConfirmarEliminarReceta(int idReceta)
+    {
+        idRecetaAEliminar = idReceta;
+        mostrarConfirmacionReceta = true;
+    }
+
+    private async Task EliminarReceta()
+    {
+        mostrarConfirmacionReceta = false;
+        try
+        {
+            await RecetaService.EliminarAsync(idRecetaAEliminar);
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+
+    // ── Ingrediente Crear ──
+    private void AbrirModalCrearIngrediente(int idReceta)
+    {
+        idRecetaIngrediente = idReceta;
+        nuevoIngrediente = new CrearIngredienteViewModel { IdReceta = idReceta };
+        errorModalIngrediente = null;
+        mostrarModalCrearIngrediente = true;
+    }
+
+    private void CerrarModalCrearIngrediente()
+    {
+        mostrarModalCrearIngrediente = false;
+        errorModalIngrediente = null;
+    }
+
+    private async Task GuardarIngrediente()
+    {
+        if (string.IsNullOrWhiteSpace(nuevoIngrediente.Nombre) || nuevoIngrediente.Cantidad <= 0 || string.IsNullOrWhiteSpace(nuevoIngrediente.Unidad))
+        {
+            errorModalIngrediente = "Completá todos los campos correctamente.";
+            return;
+        }
+        try
+        {
+            await IngredienteService.CrearAsync(new CrearIngredienteSolicitudDTO
+            {
+                IdReceta = idRecetaIngrediente,
+                Nombre = nuevoIngrediente.Nombre,
+                Cantidad = nuevoIngrediente.Cantidad,
+                Unidad = nuevoIngrediente.Unidad
+            });
+            CerrarModalCrearIngrediente();
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorModalIngrediente = ex.Message;
+        }
+    }
+
+    // ── Ingrediente Editar ──
+    private void AbrirModalEditarIngrediente(IngredienteRespuestaViewModel ing)
+    {
+        ingredienteEditar = new ActualizarIngredienteViewModel
+        {
+            IdIngrediente = ing.IdIngrediente,
+            Nombre = ing.Nombre,
+            Cantidad = ing.Cantidad / 1m,
+            Unidad = ing.Unidad
+        };
+        errorModalEditarIngrediente = null;
+        mostrarModalEditarIngrediente = true;
+    }
+
+    private void CerrarModalEditarIngrediente()
+    {
+        mostrarModalEditarIngrediente = false;
+        errorModalEditarIngrediente = null;
+    }
+
+    private async Task GuardarEdicionIngrediente()
+    {
+        if (string.IsNullOrWhiteSpace(ingredienteEditar.Nombre) || ingredienteEditar.Cantidad <= 0 || string.IsNullOrWhiteSpace(ingredienteEditar.Unidad))
+        {
+            errorModalEditarIngrediente = "Completá todos los campos correctamente.";
+            return;
+        }
+        try
+        {
+            await IngredienteService.ActualizarAsync(new ActualizarIngredienteSolicitudDTO
+            {
+                IdIngrediente = ingredienteEditar.IdIngrediente,
+                Nombre = ingredienteEditar.Nombre,
+                Cantidad = ingredienteEditar.Cantidad,
+                Unidad = ingredienteEditar.Unidad
+            });
+            CerrarModalEditarIngrediente();
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorModalEditarIngrediente = ex.Message;
+        }
+    }
+
+    // ── Ingrediente Eliminar ──
+    private void ConfirmarEliminarIngrediente(int idIngrediente)
+    {
+        idIngredienteAEliminar = idIngrediente;
+        mostrarConfirmacionIngrediente = true;
+    }
+
+    private async Task EliminarIngrediente()
+    {
+        mostrarConfirmacionIngrediente = false;
+        try
+        {
+            await IngredienteService.EliminarAsync(idIngredienteAEliminar);
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+    }
+    private string AbreviarUnidad(string unidad) => unidad?.Trim() switch
+    {
+        "Gramo" => "g",
+        "Kilogramo" => "kg",
+        "Mililitro" => "ml",
+        "Litro" => "L",
+        "Unidad" => "unidad",
+        _ => unidad
+    };
+}

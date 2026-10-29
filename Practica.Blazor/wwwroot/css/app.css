@@ -60,13 +60,11 @@ a, .btn-link {
 /*  LAYOUT PRINCIPAL             */
 /* ============================= */
 
-/* contenedor ra�z: sidebar + main */
 .page {
     display: flex;
     height: 100%;
 }
 
-/* sidebar fijo al hacer scroll */
 .sidebar {
     flex-shrink: 0;
     position: sticky;
@@ -75,7 +73,6 @@ a, .btn-link {
     overflow-y: auto;
 }
 
-/* main ocupa el resto */
 main {
     flex: 1;
     display: flex;
@@ -84,7 +81,6 @@ main {
     min-height: 100%;
 }
 
-/* article donde se renderiza @Body */
 .content {
     flex: 1;
 }
@@ -135,19 +131,6 @@ main {
         color: #fff;
     }
 
-.btn-cancelar {
-    background-color: #fff;
-    color: var(--loza-oscuro);
-    border: 1px solid var(--loza-borde);
-    border-radius: 8px;
-    padding: 8px 18px;
-}
-
-    .btn-cancelar:hover {
-        background-color: var(--loza-crema-b);
-        color: var(--loza-oscuro);
-    }
-
 .btn-editar {
     background-color: var(--loza-naranja);
     color: #fff;
@@ -173,7 +156,7 @@ main {
         color: var(--loza-naranja-h);
     }
 
-/* bot�n volver � marr�n oscuro con texto crema */
+/* botón volver — marrón oscuro con texto crema */
 .btn-volver {
     background: var(--loza-oscuro);
     border: 1px solid var(--loza-oscuro);
@@ -283,7 +266,6 @@ main {
     border-color: #A5B4FC;
 }
 
-/* badge grande con punto de color � usado en el detalle del pedido */
 .badge-estado-grande {
     display: inline-flex;
     align-items: center;
@@ -313,7 +295,6 @@ main {
         border-color: var(--badge-canc-brd);
     }
 
-/* punto de color dentro del badge grande */
 .badge-dot {
     width: 7px;
     height: 7px;
@@ -407,7 +388,7 @@ main {
     }
 
 /* ============================= */
-/*  P�GINA CONTENEDOR            */
+/*  PÁGINA CONTENEDOR            */
 /* ============================= */
 
 .page-container {
@@ -416,7 +397,6 @@ main {
     padding: 16px 24px;
 }
 
-/* cabecera: t�tulo + buscador + bot�n */
 .section-header {
     display: flex;
     align-items: center;
@@ -442,7 +422,6 @@ main {
     flex: 1;
     max-width: 340px;
 }
-/* �cono lupa dentro del input a la izquierda */
 .search-box-icon {
     position: absolute;
     left: 12px;
@@ -450,7 +429,6 @@ main {
     font-size: 0.9rem;
     pointer-events: none;
 }
-/* padding a ambos lados para no tapar los �conos */
 .search-box-input {
     width: 100%;
     padding: 9px 36px 9px 36px;
@@ -467,7 +445,6 @@ main {
         border-color: var(--loza-naranja);
         box-shadow: 0 0 0 3px rgba(232, 146, 10, 0.12);
     }
-/* bot�n X para limpiar, aparece solo cuando hay texto */
 .search-box-clear {
     position: absolute;
     right: 8px;
@@ -523,7 +500,6 @@ main {
         border-color: var(--loza-oscuro);
         color: #F5DEB3;
     }
-/* contador de pedidos dentro del filtro */
 .filtro-count {
     background: rgba(0, 0, 0, 0.08);
     border-radius: 10px;
@@ -537,7 +513,7 @@ main {
 }
 
 /* ============================= */
-/*  CARD DE DETALLE (gen�rica)   */
+/*  CARD DE DETALLE (genérica)   */
 /* ============================= */
 
 .card-detalle {
@@ -586,7 +562,6 @@ main {
 /*  DETALLE PEDIDO               */
 /* ============================= */
 
-/* encabezado: t�tulo a la izquierda, bot�n a la derecha */
 .detalle-encabezado {
     display: flex;
     justify-content: space-between;
@@ -594,7 +569,6 @@ main {
     margin-bottom: 20px;
 }
 
-/* etiqueta "DETALLE" con borde naranja a la izquierda */
 .detalle-seccion-label {
     font-size: 0.7rem;
     font-weight: 700;
@@ -605,7 +579,6 @@ main {
     padding-left: 8px;
 }
 
-/* t�tulo con n�mero protagonista */
 .detalle-titulo {
     font-size: 2rem;
     font-weight: 700;
@@ -616,19 +589,16 @@ main {
     gap: 10px;
 }
 
-/* n�mero #N resaltado en naranja */
 .detalle-numero {
     color: var(--loza-naranja);
 }
 
-/* fecha y hora debajo del t�tulo */
 .detalle-fecha-registro {
     font-size: 0.82rem;
     color: var(--loza-muted);
     margin-top: 2px;
 }
 
-/* fila de tarjetas: cliente (2 cols) + estado (1 col) */
 .detalle-info-row {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -636,7 +606,6 @@ main {
     margin-bottom: 20px;
 }
 
-/* cada tarjeta con sombra para que sobresalga del fondo */
 .detalle-info-card {
     background: #fff;
     border: 1px solid var(--loza-borde);
@@ -645,7 +614,6 @@ main {
     box-shadow: 0 2px 12px rgba(92, 26, 26, 0.07);
 }
 
-/* etiqueta peque�a en may�sculas dentro de la tarjeta */
 .detalle-info-label {
     font-size: 0.68rem;
     font-weight: 700;
@@ -655,7 +623,6 @@ main {
     text-transform: uppercase;
 }
 
-/* nombre grande del cliente */
 .detalle-info-nombre {
     font-size: 1.05rem;
     font-weight: 700;
@@ -663,14 +630,12 @@ main {
     margin: 4px 0 10px;
 }
 
-/* fila de campos (tel�fono, direcci�n) dentro de la tarjeta cliente */
 .detalle-cliente-campos {
     display: flex;
     gap: 32px;
     flex-wrap: wrap;
 }
 
-/* etiqueta de campo */
 .detalle-campo-label {
     display: block;
     font-size: 0.7rem;
@@ -681,7 +646,6 @@ main {
     margin-bottom: 2px;
 }
 
-/* valor del campo */
 .detalle-campo-valor {
     display: block;
     font-size: 0.9rem;
@@ -689,13 +653,11 @@ main {
     color: var(--loza-texto);
 }
 
-/* tarjeta de estado */
 .detalle-estado-card {
     display: flex;
     flex-direction: column;
 }
 
-/* mensaje cuando el pedido ya fue entregado */
 .detalle-estado-final {
     font-size: 0.78rem;
     color: var(--loza-muted);
@@ -703,7 +665,6 @@ main {
     font-style: italic;
 }
 
-/* tarjeta contenedora de la tabla de productos */
 .detalle-productos-card {
     background: #fff;
     border: 1px solid var(--loza-borde);
@@ -712,7 +673,6 @@ main {
     box-shadow: 0 2px 12px rgba(92, 26, 26, 0.07);
 }
 
-/* t�tulo de la secci�n productos */
 .detalle-productos-titulo {
     font-size: 0.78rem;
     font-weight: 700;
@@ -759,7 +719,7 @@ main {
     }
 
 .index-logo {
-    width: 380px; /* agrandado para mejor presencia visual */
+    width: 380px;
     max-width: 70%;
     margin-bottom: 2rem;
 }
@@ -767,20 +727,17 @@ main {
 .welcome-content h2 {
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--loza-oscuro); /* marr�n oscuro para armonizar con el logo */
+    color: var(--loza-oscuro);
     margin-bottom: 1rem;
     max-width: 560px;
     text-align: center;
     line-height: 1.4;
 }
 
-/* Sidebar: estilos en NavMenu.razor.css */
-
 /* ============================= */
 /*  MODAL ESTILO LOZA            */
 /* ============================= */
 
-/* fondo oscuro con blur */
 .modal-loza-overlay {
     position: fixed;
     inset: 0;
@@ -803,7 +760,6 @@ main {
     box-shadow: 0 8px 40px rgba(92, 26, 26, 0.2);
 }
 
-/* header marr�n oscuro */
 .modal-loza-header {
     background: var(--loza-oscuro);
     border-radius: 16px 16px 0 0;
@@ -826,7 +782,6 @@ main {
     margin: 0;
 }
 
-/* bot�n X cerrar */
 .modal-loza-close {
     background: rgba(255, 255, 255, 0.12);
     border: none;
@@ -850,14 +805,12 @@ main {
     padding: 20px 24px;
 }
 
-/* grilla de dos columnas para los campos */
 .modal-loza-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 16px;
 }
 
-/* footer con botones */
 .modal-loza-footer {
     display: flex;
     justify-content: space-between;
@@ -1105,7 +1058,6 @@ main {
         cursor: not-allowed;
     }
 
-```css
 /* ============================= */
 /*  USUARIO ACTIVO - SIDEBAR     */
 /* ============================= */
@@ -1115,7 +1067,6 @@ main {
     border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-/* t�tulo USUARIO ACTIVO */
 .usuario-activo-titulo {
     display: flex;
     align-items: center;
@@ -1128,7 +1079,6 @@ main {
     letter-spacing: 0.09em;
 }
 
-/* puntito que indica que est� activo */
 .usuario-punto {
     width: 7px;
     height: 7px;
@@ -1138,7 +1088,6 @@ main {
     flex-shrink: 0;
 }
 
-/* tarjeta con los datos */
 .usuario-card {
     display: flex;
     align-items: center;
@@ -1150,7 +1099,6 @@ main {
     border-radius: 9px;
 }
 
-/* c�rculo del usuario */
 .usuario-avatar {
     width: 34px;
     height: 34px;
@@ -1164,7 +1112,6 @@ main {
     font-size: 0.95rem;
 }
 
-/* datos */
 .usuario-datos {
     min-width: 0;
     display: flex;
@@ -1172,7 +1119,6 @@ main {
     line-height: 1.3;
 }
 
-/* nombre */
 .usuario-nombre {
     color: #F5DEB3;
     font-size: 0.85rem;
@@ -1182,14 +1128,12 @@ main {
     text-overflow: ellipsis;
 }
 
-/* rol */
 .usuario-rol {
     color: rgba(245, 222, 179, 0.60);
     font-size: 0.72rem;
     margin-top: 2px;
 }
 
-/* bot�n cerrar sesi�n */
 .btn-cerrar-sesion {
     width: 100%;
     height: 36px;
@@ -1238,29 +1182,11 @@ main {
     min-width: 0;
 }
 
-.usuario-punto {
-    width: 8px;
-    height: 8px;
-    min-width: 8px;
-    border-radius: 50%;
-    background-color: #70B946;
-    box-shadow: 0 0 0 3px rgba(112, 185, 70, 0.12);
-}
-
 .usuario-datos {
     display: flex;
     flex-direction: column;
     min-width: 0;
     line-height: 1.2;
-}
-
-.usuario-nombre {
-    color: #F5DEB3;
-    font-size: 0.84rem;
-    font-weight: 600;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .usuario-rol {
@@ -1294,16 +1220,15 @@ main {
         background-color: rgba(255, 255, 255, 0.08);
         color: #fff;
     }
+
 /* ============================= */
 /*  FILA EXPANDIBLE (Productos)  */
 /* ============================= */
 
-/* fila de unidades de venta � fondo crema para distinguirla */
 .fila-unidades {
     background-color: var(--loza-crema) !important;
 }
 
-/* tabla de unidades de venta dentro de la fila expandible */
 .tabla-unidades {
     width: 100%;
     border-collapse: collapse;
@@ -1333,7 +1258,6 @@ main {
         border-bottom: none;
     }
 
-/* bot�n para expandir/colapsar la fila */
 .btn-expandir {
     background: none;
     border: none;
@@ -1351,17 +1275,15 @@ main {
     }
 
 /* ============================= */
-/*  PRODUCTOS � UNIDADES CARD    */
+/*  PRODUCTOS — UNIDADES CARD    */
 /* ============================= */
 
-/* contenedor de la secci�n expandida con borde izquierdo */
 .producto-expandido {
     border-left: 3px solid var(--loza-naranja);
     padding: 16px 20px;
     background: #fafafa;
 }
 
-/* encabezado de la secci�n expandida */
 .producto-expandido-header {
     display: flex;
     justify-content: space-between;
@@ -1377,7 +1299,6 @@ main {
     text-transform: uppercase;
 }
 
-/* cada unidad de venta como una card */
 .unidad-card {
     display: flex;
     align-items: center;
@@ -1399,7 +1320,6 @@ main {
         margin-bottom: 0;
     }
 
-/* nombre de la unidad */
 .unidad-card-nombre {
     font-weight: 600;
     font-size: 0.92rem;
@@ -1407,7 +1327,6 @@ main {
     flex: 1;
 }
 
-/* precio de la unidad */
 .unidad-card-precio {
     font-size: 1rem;
     font-weight: 700;
@@ -1415,13 +1334,11 @@ main {
     margin: 0 20px;
 }
 
-/* botones de acci�n de la unidad */
 .unidad-card-acciones {
     display: flex;
     gap: 6px;
 }
 
-/* botones uniformes 36x36 */
 .btn-accion {
     width: 34px;
     height: 34px;
@@ -1454,7 +1371,6 @@ main {
         background: #f5c0c0;
     }
 
-/* estado vac�o dentro del expandido */
 .producto-sin-precios {
     color: var(--loza-muted);
     font-size: 0.85rem;
@@ -1700,3 +1616,36 @@ main {
         grid-template-columns: 1fr;
     }
 }
+/* Botones de navegación (Ir a calculadora / Ver recetas) */
+.btn-navegar {
+    background: var(--loza-oscuro, #5C1A1A);
+    color: #F5DEB3;
+    border: 1px solid var(--loza-oscuro, #5C1A1A);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s;
+}
+
+    .btn-navegar:hover {
+        background: #7a2424;
+        color: #fff;
+    }
+
+/* Cancelar: contorno rojo suave, se rellena al pasar el mouse */
+.btn-cancelar {
+    background: #fff;
+    color: #b02a37;
+    border: 1.5px solid #dc9aa1;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-weight: 600;
+}
+
+    .btn-cancelar:hover {
+        background: #fdecee;
+        color: #8f1f2b;
+        border-color: #b02a37;
+    }

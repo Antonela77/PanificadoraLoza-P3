@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using PracticaControladores.ClienteControladores;
+using PracticaControladores.IngredienteControladores;
 using PracticaControladores.PedidoControladores;
 using PracticaControladores.ReporteControladores;
 using PracticaControladores.TipoProductoControladores;
@@ -16,6 +17,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using PracticaControladores.RecetaControladores;
+using PracticaControladores.VentaControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.IngredienteControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.RecetaControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.VentaControladores;
 
 namespace PracticaControladores
 {
@@ -28,8 +34,8 @@ namespace PracticaControladores
             services.AddScoped<IActualizarClienteControlador, ActualizarClienteControlador>();
             services.AddScoped<IObtenerClientePorIdControlador, ObtenerClientePorIdControlador>();
             services.AddScoped<IObtenerTodosClientesControlador, ObtenerTodosClientesControlador>();
-
             services.AddScoped<IRestaurarClienteControlador, RestaurarClienteControlador>();
+
 
             services.AddScoped<ICrearTipoProductoControlador, CrearTipoProductoControlador>();
             services.AddScoped<IEliminarTipoProductoControlador, EliminarTipoProductoControlador>();
@@ -40,8 +46,8 @@ namespace PracticaControladores
             services.AddScoped<ICrearPedidoControlador, CrearPedidoControlador>();
             services.AddScoped<IObtenerPedidoPorIdControlador, ObtenerPorIdPedidoControlador>();
             services.AddScoped<IObtenerTodosPedidosControlador, ObtenerTodosPedidoControlador>();
-            services.AddScoped<IEliminarPedidoControlador, EliminarPedidoControlador>();
             services.AddScoped<IActualizarPedidoControlador, ActualizarPedidoControlador>();
+            services.AddScoped<IEliminarPedidoControlador, EliminarPedidoControlador>();
             services.AddScoped<IObtenerDetallePedidoControlador, ObtenerDetallePedidoControlador>();
 
             services.AddScoped<ICrearUsuarioControlador, CrearUsuarioControlador>();
@@ -60,8 +66,27 @@ namespace PracticaControladores
 
             services.AddScoped<IObtenerReporteControlador, ObtenerReporteControlador>();
 
-            return services;
 
+            // Receta
+            services.AddScoped<IObtenerTodasRecetasControlador, ObtenerTodasRecetasControlador>();
+            services.AddScoped<IObtenerRecetaPorIdControlador, ObtenerRecetaPorIdControlador>();
+            services.AddScoped<ICrearRecetaControlador, CrearRecetaControlador>();
+            services.AddScoped<IActualizarRecetaControlador, ActualizarRecetaControlador>();
+            services.AddScoped<IEliminarRecetaControlador, EliminarRecetaControlador>();
+
+            // Ingrediente
+            services.AddScoped<ICrearIngredienteControlador, CrearIngredienteControlador>();
+            services.AddScoped<IActualizarIngredienteControlador, ActualizarIngredienteControlador>();
+            services.AddScoped<IEliminarIngredienteControlador, EliminarIngredienteControlador>();
+
+            // Venta
+            services.AddScoped<IObtenerTodasVentasControlador, ObtenerTodasVentasControlador>();
+            services.AddScoped<IObtenerVentaPorIdControlador, ObtenerVentaPorIdControlador>();
+            services.AddScoped<ICrearVentaControlador, CrearVentaControlador>();
+            services.AddScoped<IEliminarVentaControlador, EliminarVentaControlador>();
+
+
+            return services;
         }
     }
 }

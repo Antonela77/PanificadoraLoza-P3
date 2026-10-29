@@ -10,6 +10,8 @@ using PracticaRepositorio.Repositorios.ReporteRepositorio;
 using PracticaRepositorio.Repositorios.TipoProductoRepositorio;
 using PracticaRepositorio.Repositorios.UnidadVentaRepositorio;
 using PracticaRepositorio.Repositorios.UsuarioRepositorio;
+using PracticaRepositorio.Repositorios.RecetaRepositorio;
+using PracticaRepositorio.Repositorios.VentaRepositorio;
 using PracticaRepositorio.Seguridad;
 
 namespace PracticaRepositorio
@@ -33,6 +35,8 @@ namespace PracticaRepositorio
             services.AddScoped<IUnidadVentaRepositorio, UnidadVentaRepositorio>();
             services.AddScoped<IReporteRepositorio, ReporteRepositorio>();
 
+            services.AddScoped<IRecetaRepositorio, RecetaRepositorio>();
+            services.AddScoped<IVentaRepositorio, VentaRepositorio>();
             return services;
 
         }

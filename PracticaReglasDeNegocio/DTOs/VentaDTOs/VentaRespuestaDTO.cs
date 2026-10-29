@@ -1,0 +1,17 @@
+namespace PracticaReglasDeNegocio.DTOs.VentaDTOs
+{
+    public class VentaRespuestaDTO
+    {
+        public int IdVenta { get; set; }
+        public DateTime Fecha { get; set; }
+        public int IdCliente { get; set; }
+        public string NombreCliente { get; set; } = "";
+        public int IdUsuario { get; set; }
+        public string NombreVendedor { get; set; } = "";
+        public int Estado { get; set; }
+        public string EstadoNombre { get; set; } = "";
+        public string? MotivoAnulacion { get; set; }
+        public decimal Total { get; set; }
+        public List<DetalleVentaRespuestaDTO> Detalles { get; set; } = new();
+    }
+}
