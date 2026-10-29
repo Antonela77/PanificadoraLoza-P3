@@ -100,5 +100,6 @@ app.ObtenerUnidadesVentaEndPoint();
 app.ActualizarUnidadVentaEndPoint();
 app.EliminarUnidadVentaEndPoint();
 
+app.ObtenerReporteEndPoint();
 
 app.Run();

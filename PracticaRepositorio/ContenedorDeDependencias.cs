@@ -6,10 +6,11 @@ using PracticaReglasDeNegocio.Interfaces.Seguridad;
 using PracticaRepositorio.Contexto;
 using PracticaRepositorio.Repositorios.ClienteRepositorio;
 using PracticaRepositorio.Repositorios.PedidoRepositorio;
+using PracticaRepositorio.Repositorios.ReporteRepositorio;
 using PracticaRepositorio.Repositorios.TipoProductoRepositorio;
+using PracticaRepositorio.Repositorios.UnidadVentaRepositorio;
 using PracticaRepositorio.Repositorios.UsuarioRepositorio;
 using PracticaRepositorio.Seguridad;
-using PracticaRepositorio.Repositorios.UnidadVentaRepositorio;
 
 namespace PracticaRepositorio
 {
@@ -30,6 +31,7 @@ namespace PracticaRepositorio
             services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
             services.AddScoped<IJwtServicio, JwtServicio>();
             services.AddScoped<IUnidadVentaRepositorio, UnidadVentaRepositorio>();
+            services.AddScoped<IReporteRepositorio, ReporteRepositorio>();
 
             return services;
 

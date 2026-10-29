@@ -1,19 +1,21 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using PracticaControladores.ClienteControladores;
 using PracticaControladores.PedidoControladores;
+using PracticaControladores.ReporteControladores;
 using PracticaControladores.TipoProductoControladores;
+using PracticaControladores.UnidadVentaControladores;
 using PracticaControladores.UsuarioControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.ClienteControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.PedidoControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.ReporteControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.TipoProductoControladores;
+using PracticaReglasDeNegocio.Interfaces.Controladores.UnidadVentaControladores;
 using PracticaReglasDeNegocio.Interfaces.Controladores.UsuarioControladores;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using PracticaControladores.UnidadVentaControladores;
-using PracticaReglasDeNegocio.Interfaces.Controladores.UnidadVentaControladores;
 
 namespace PracticaControladores
 {
@@ -54,6 +56,10 @@ namespace PracticaControladores
             services.AddScoped<IObtenerUnidadesVentaControlador, ObtenerUnidadesVentaControlador>();
             services.AddScoped<IActualizarUnidadVentaControlador, ActualizarUnidadVentaControlador>();
             services.AddScoped<IEliminarUnidadVentaControlador, EliminarUnidadVentaControlador>();
+
+
+            services.AddScoped<IObtenerReporteControlador, ObtenerReporteControlador>();
+
             return services;
 
         }

@@ -82,7 +82,7 @@
                         <option value="0">-- Seleccioná un cliente --</option>
                         @foreach (var cliente in clientes)
                         {
-                            <option value="@cliente.IdCliente">@cliente.NombreCliente</option>
+                            <option value="@cliente.IdCliente">@cliente.NombreCliente  @cliente.ApellidoCliente</option>
                         }
                     </InputSelect>
                     <ValidationMessage For="@(() => pedidoModelo.IdCliente)" />

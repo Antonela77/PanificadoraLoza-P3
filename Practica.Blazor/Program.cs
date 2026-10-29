@@ -6,9 +6,10 @@ using Practica.Blazor;
 using Practica.Blazor.Auth;
 using Practica.Blazor.Services.ClienteService;
 using Practica.Blazor.Services.PedidoService;
+using Practica.Blazor.Services.ReporteService;
 using Practica.Blazor.Services.TipoProductoService;
-using Practica.Blazor.Services.UsuarioService;
 using Practica.Blazor.Services.UnidadVentaService;
+using Practica.Blazor.Services.UsuarioService;
 
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args); //crea el host para la aplicaci�n Blazor WebAssembly
@@ -42,8 +43,16 @@ builder.Services.AddScoped<AuthenticationStateProvider, ProveedorAutenticacion>(
 builder.Services.AddScoped<ProveedorAutenticacion>();
 // Registra el servicio de usuario
 builder.Services.AddHttpClient<IUsuarioService, UsuarioService>(client =>
+{   client.BaseAddress = new Uri("https://localhost:7287");
+}); 
 //Registra el servicio de unidad de venta
 builder.Services.AddHttpClient<IUnidadVentaService, UnidadVentaService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7287");
+});
+
+//Registra el servicio de reporte
+builder.Services.AddHttpClient<IReporteService, ReporteService>(client =>
 {
     client.BaseAddress = new Uri("https://localhost:7287");
 });

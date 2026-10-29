@@ -1,11 +1,15 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso;
+using PracticaCasosDeUso.CasosDeUso.ReporteCasosDeUso;
 using PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso;
+using PracticaCasosDeUso.CasosDeUso.UnidadVentaCasoDeUso;
 using PracticaCasosDeUso.CasosDeUso.UsuarioCasosDeUso;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.ClientePuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.PedidoPuertosDeEntrada;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.ReportePuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.TipoProductoPuertosDeEntrada;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UnidadVentaPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UsuarioPuertosDeEntrada;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.TipoProductoPuertosDeSalida;
 using System;
@@ -13,8 +17,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using PracticaCasosDeUso.CasosDeUso.UnidadVentaCasoDeUso;
-using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.UnidadVentaPuertosDeEntrada;
 
 namespace PracticaCasosDeUso
 {
@@ -66,6 +68,9 @@ namespace PracticaCasosDeUso
             services.AddScoped<IObtenerUnidadesVentaPuertoDeEntrada, ObtenerUnidadesVentaCasoDeUso>();
             services.AddScoped<IActualizarUnidadVentaPuertoDeEntrada, ActualizarUnidadVentaCasoDeUso>();
             services.AddScoped<IEliminarUnidadVentaPuertoDeEntrada, EliminarUnidadVentaCasoDeUso>();
+
+            services.AddScoped<IObtenerReportePuertoDeEntrada, ObtenerReporteCasoDeUso>();
+
             return services;
 
         }
