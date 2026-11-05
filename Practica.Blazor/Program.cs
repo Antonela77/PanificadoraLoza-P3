@@ -54,13 +54,17 @@ builder.Services.AddHttpClient<IUnidadVentaService, UnidadVentaService>(client =
     client.BaseAddress = new Uri("https://localhost:7287");
 });
 
-//Registra el servicio de reporte
+// Registra el servicio de reporte
 builder.Services.AddHttpClient<IReporteService, ReporteService>(client =>
-builder.Services.AddHttpClient<IRecetaService, RecetaService>(client =>
 {
     client.BaseAddress = new Uri("https://localhost:7287");
 });
 
+// Registra el servicio de receta
+builder.Services.AddHttpClient<IRecetaService, RecetaService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7287");
+});
 builder.Services.AddHttpClient<IIngredienteService, IngredienteService>(client =>
 {
     client.BaseAddress = new Uri("https://localhost:7287");

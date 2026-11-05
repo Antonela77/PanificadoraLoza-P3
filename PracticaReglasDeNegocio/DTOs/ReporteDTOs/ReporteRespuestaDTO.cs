@@ -9,6 +9,7 @@
         public List<PedidosPorDiaDTO> PedidosUltimos7Dias { get; set; }
         public List<ProductoMasPedidoDTO> Top5Productos { get; set; }
         public List<UltimoPedidoDTO> UltimosPedidos { get; set; }
+        public ResumenVentasMesDTO ResumenVentasMes { get; set; }
     }
 
     public class PedidosPorDiaDTO
@@ -31,5 +32,12 @@
         public string NombreCliente { get; set; }
         public DateTime FechaPedido { get; set; }
         public string Estado { get; set; }
+    }
+
+    public class ResumenVentasMesDTO
+    {
+        public decimal Facturacion { get; set; }
+        public int CantidadVentas { get; set; }
+        public decimal PromedioPorOperacion { get; set; }
     }
 }

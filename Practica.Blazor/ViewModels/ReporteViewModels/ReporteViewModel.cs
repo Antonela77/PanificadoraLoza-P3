@@ -9,6 +9,7 @@
         public List<PedidosPorDiaViewModel> PedidosUltimos7Dias { get; set; }
         public List<ProductoMasPedidoViewModel> Top5Productos { get; set; }
         public List<UltimoPedidoViewModel> UltimosPedidos { get; set; }
+        public ResumenVentasMesViewModel? ResumenVentasMes { get; set; }
     }
 
     public class PedidosPorDiaViewModel
@@ -31,5 +32,13 @@
         public string NombreCliente { get; set; }
         public DateTime FechaPedido { get; set; }
         public string Estado { get; set; }
+    }
+    
+
+    public class ResumenVentasMesViewModel
+    {
+        public decimal Facturacion { get; set; }
+        public int CantidadVentas { get; set; }
+        public decimal PromedioPorOperacion { get; set; }
     }
 }

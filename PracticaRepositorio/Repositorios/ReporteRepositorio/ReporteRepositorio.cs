@@ -152,5 +152,35 @@ namespace PracticaRepositorio.Repositorios.ReporteRepositorio
             }
             catch (MySqlException ex) { throw new DBMySqlException(ex.Number, ex.Message); }
         }
+        public async Task<ResumenVentasMesDTO> ObtenerResumenVentasMes()
+        {
+            try
+            {
+                var hoy = DateTime.Today;
+                var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
+                var inicioMesSiguiente = inicioMes.AddMonths(1);
+
+                var totales = await _contexto.Ventas
+                    .Where(v => !v.Borrado
+                           && v.Estado != EstadoVenta.Anulada
+                           && v.Fecha >= inicioMes
+                           && v.Fecha < inicioMesSiguiente)
+                    .Select(v => v.Detalles
+                        .Where(d => !d.Borrado)
+                        .Sum(d => d.Cantidad * d.Precio))
+                    .ToListAsync();
+
+                var cantidad = totales.Count;
+                var facturacion = totales.Sum();
+
+                return new ResumenVentasMesDTO
+                {
+                    Facturacion = facturacion,
+                    CantidadVentas = cantidad,
+                    PromedioPorOperacion = cantidad > 0 ? facturacion / cantidad : 0
+                };
+            }
+            catch (MySqlException ex) { throw new DBMySqlException(ex.Number, ex.Message); }
+        }
     }
 }

@@ -206,19 +206,38 @@
             <!-- COLUMNA DERECHA -->
             <div style="display:flex; flex-direction:column; gap:16px;">
 
-                <!-- 4.4 VENTAS FUTURO -->
+                <!-- 4.4 RESUMEN MENSUAL DE VENTAS -->
                 <div class="dashboard-card">
                     <div class="dashboard-card-header">
                         <i class="bi bi-cash-coin me-2"></i> Resumen mensual de ventas
                     </div>
                     <div class="dashboard-card-body">
-                        <div class="dashboard-vacio">
-                            <i class="bi bi-clock" style="font-size:2rem; color:var(--loza-muted);"></i>
-                            <p style="color:var(--loza-muted);">Próximamente disponible</p>
-                            <p style="font-size:0.8rem; color:var(--loza-muted);">
-                                Este espacio mostrará la facturación mensual, cantidad de ventas y promedio por operación cuando el módulo de ventas esté disponible.
-                            </p>
-                        </div>
+                        @if (reporte.ResumenVentasMes == null || reporte.ResumenVentasMes.CantidadVentas == 0)
+                        {
+                            <div class="dashboard-vacio">
+                                <i class="bi bi-cash-coin" style="font-size:2rem;"></i>
+                                <p>Sin ventas este mes</p>
+                            </div>
+                        }
+                        else
+                        {
+                            var r = reporte.ResumenVentasMes;
+                            var cultura = new System.Globalization.CultureInfo("es-AR");
+                            <div class="indicador-datos mb-3">
+                                <span class="indicador-valor">@r.Facturacion.ToString("C0", cultura)</span>
+                                <span class="indicador-label">Facturación del mes</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <div class="indicador-datos">
+                                    <span class="indicador-valor">@r.CantidadVentas</span>
+                                    <span class="indicador-label">Ventas</span>
+                                </div>
+                                <div class="indicador-datos">
+                                    <span class="indicador-valor">@r.PromedioPorOperacion.ToString("C0", cultura)</span>
+                                    <span class="indicador-label">Promedio por operación</span>
+                                </div>
+                            </div>
+                        }
                     </div>
                 </div>
 

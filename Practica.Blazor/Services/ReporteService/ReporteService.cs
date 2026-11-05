@@ -48,7 +48,14 @@ namespace Practica.Blazor.Services.ReporteService
                     NombreCliente = u.NombreCliente,
                     FechaPedido = u.FechaPedido,
                     Estado = u.Estado
-                }).ToList()
+                }).ToList(),
+              
+                ResumenVentasMes = r.ResumenVentasMes == null ? null : new ResumenVentasMesViewModel
+                {
+                    Facturacion = r.ResumenVentasMes.Facturacion,
+                    CantidadVentas = r.ResumenVentasMes.CantidadVentas,
+                    PromedioPorOperacion = r.ResumenVentasMes.PromedioPorOperacion
+                }
             };
         }
     }

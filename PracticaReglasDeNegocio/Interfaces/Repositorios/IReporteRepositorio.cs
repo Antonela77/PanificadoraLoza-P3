@@ -9,4 +9,5 @@ public interface IReporteRepositorio
     Task<List<PedidosPorDiaDTO>> ObtenerPedidosUltimos7Dias();
     Task<List<ProductoMasPedidoDTO>> ObtenerTop5Productos();
     Task<List<UltimoPedidoDTO>> ObtenerUltimosPedidos();
+    Task<ResumenVentasMesDTO> ObtenerResumenVentasMes();
 }

@@ -28,7 +28,8 @@ namespace PracticaCasosDeUso.CasosDeUso.ReporteCasosDeUso
                 ClientesRegistrados = await _repositorio.ObtenerClientesRegistrados(),
                 PedidosUltimos7Dias = await _repositorio.ObtenerPedidosUltimos7Dias(),
                 Top5Productos = await _repositorio.ObtenerTop5Productos(),
-                UltimosPedidos = await _repositorio.ObtenerUltimosPedidos()
+                UltimosPedidos = await _repositorio.ObtenerUltimosPedidos(),
+                ResumenVentasMes = await _repositorio.ObtenerResumenVentasMes()
             };
 
             envoltorio.Reporte = reporte;
