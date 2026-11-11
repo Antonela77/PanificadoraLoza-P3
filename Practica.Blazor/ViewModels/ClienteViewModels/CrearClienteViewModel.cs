@@ -39,7 +39,7 @@ namespace Practica.Blazor.ViewModels.ClienteViewModels
 
 
 
-        [RegularExpression(@"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*\.com(\.ar)?$",
+        [RegularExpression(@"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*\.[a-zA-Z]{2,}$",
          ErrorMessage = "El correo debe tener un formato válido")]
         [MaxLength(100, ErrorMessage = "El correo no puede tener más de 100 caracteres.")]
         public string Correo { get; set; }
