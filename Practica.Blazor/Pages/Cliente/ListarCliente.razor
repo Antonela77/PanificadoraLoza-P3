@@ -65,6 +65,12 @@
             <i class="bi bi-plus-lg me-1"></i> Nuevo Cliente
         </button>
     </div>
+    @if (!string.IsNullOrEmpty(mensajeExito))
+    {
+        <div class="alert-success-loza mb-3">
+            <i class="bi bi-check-circle me-1"></i> <strong>@mensajeExito</strong>
+        </div>
+    }
 
     @if (errorMessage != null)
     {
@@ -198,16 +204,19 @@
 
 </div>
 
+@* ================================ *@
+@*   MODAL NUEVO CLIENTE            *@
+@* ================================ *@
 @if (mostrarModalCrear)
 {
-    <div class="modal-loza-overlay" @onclick="CerrarModalCrear">
+    <div class="modal-loza-overlay">
         <div class="modal-loza" @onclick:stopPropagation="true">
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Nuevo Cliente</h5>
                     <p class="modal-loza-subtitle">Completá los datos del nuevo cliente</p>
                 </div>
-                <button class="modal-loza-close" @onclick="CerrarModalCrear">
+                <button class="modal-loza-close" @onclick="PedirConfirmacionCrear">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -259,7 +268,7 @@
                         <div class="alert-error-loza mb-2">@errorModalCrear</div>
                     }
                     <div class="modal-loza-footer">
-                        <button type="button" class="btn btn-cancelar" @onclick="CerrarModalCrear">Cancelar</button>
+                        <button type="button" class="btn btn-cancelar" @onclick="PedirConfirmacionCrear">Cancelar</button>
                         <button type="submit" class="btn btn-guardar">
                             <i class="bi bi-check-lg me-1"></i> Registrar cliente
                         </button>
@@ -270,16 +279,52 @@
     </div>
 }
 
+@* ================================ *@
+@*   MODAL RESTAURAR CLIENTE        *@
+@* ================================ *@
+@if (mostrarModalRestaurar)
+{
+    <div class="modal-loza-overlay">
+        <div class="modal-loza" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Cliente eliminado</h5>
+                    <p class="modal-loza-subtitle">Este DNI pertenece a un cliente eliminado anteriormente</p>
+                </div>
+            </div>
+            <div class="modal-loza-body">
+                <p>El DNI ingresado corresponde a un cliente que fue eliminado del sistema.</p>
+                <p>¿Deseas <strong>restaurarlo</strong> con sus datos originales?</p>
+
+                @if (!string.IsNullOrEmpty(errorModalRestaurar))
+                {
+                    <div class="alert-error-loza mb-2">@errorModalRestaurar</div>
+                }
+
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="CancelarRestaurar">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarRestaurar">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar cliente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* ================================ *@
+@*   MODAL EDITAR CLIENTE           *@
+@* ================================ *@
 @if (mostrarModalEditar)
 {
-    <div class="modal-loza-overlay" @onclick="CerrarModalEditar">
+    <div class="modal-loza-overlay">
         <div class="modal-loza" @onclick:stopPropagation="true">
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Editar Cliente</h5>
                     <p class="modal-loza-subtitle">Modificá los datos del cliente</p>
                 </div>
-                <button class="modal-loza-close" @onclick="CerrarModalEditar">
+                <button class="modal-loza-close" @onclick="PedirConfirmacionEditar">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -339,13 +384,37 @@
                             <div class="alert-error-loza mb-2">@errorModalEditar</div>
                         }
                         <div class="modal-loza-footer">
-                            <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditar">Cancelar</button>
+                            <button type="button" class="btn btn-cancelar" @onclick="PedirConfirmacionEditar">Cancelar</button>
                             <button type="submit" class="btn btn-guardar">
                                 <i class="bi bi-check-lg me-1"></i> Guardar cambios
                             </button>
                         </div>
                     </EditForm>
                 }
+            </div>
+        </div>
+    </div>
+}
+
+@* ================================ *@
+@*   CONFIRMAR SALIDA SIN GUARDAR   *@
+@* ================================ *@
+@if (mostrarConfirmarSalida)
+{
+    <div class="modal-loza-overlay">
+        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">¿Salir sin guardar?</h5>
+                    <p class="modal-loza-subtitle">Se perderán todos los cambios</p>
+                </div>
+            </div>
+            <div class="modal-loza-body">
+                <p>¿Estás segura que querés salir? Se perderán todos los cambios que hiciste.</p>
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="SeguirEditando">Seguir editando</button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarSalida">Sí, salir</button>
+                </div>
             </div>
         </div>
     </div>
@@ -377,6 +446,25 @@
     private EditContext editContextCrear;
     private ValidationMessageStore messageStoreCrear;
     private string? errorModalCrear;
+    private string? mensajeExito;
+
+    // ---- ABRIR EL MODAL DESDE EL ACCESO RÁPIDO (/clientes?nuevo=true) ----
+    [SupplyParameterFromQuery(Name = "nuevo")]
+    public string? Nuevo { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (Nuevo == "true" && !mostrarModalCrear)
+        {
+            AbrirModalCrear();
+            Nuevo = null;
+        }
+    }
+
+    // ---- MODAL RESTAURAR ----
+    private bool mostrarModalRestaurar = false;
+    private int idClienteARestaurar;
+    private string? errorModalRestaurar;
 
     // ---- MODAL EDITAR ----
     private bool mostrarModalEditar = false;
@@ -384,6 +472,15 @@
     private int idClienteEditar; // guarda el id del cliente que se está editando
     private ActualizarClienteViewModel modeloEditar = new();
     private string? errorModalEditar;
+
+    // ---- CONFIRMAR SALIDA ----
+    private bool mostrarConfirmarSalida = false;
+    private string modalPendienteDeCerrar = ""; // "crear" o "editar"
+
+    // ---- VALORES ORIGINALES (para saber si cambió algo al editar) ----
+    private string? direccionOriginal;
+    private string? telefonoOriginal;
+    private string? correoOriginal;
 
     // ---- PAGINACIÓN ----
     private int PaginaActual = 1;
@@ -404,8 +501,9 @@
     {
         try
         {
-            // Obtiene todos los clientes
-            clientes = await ClienteService.ObtenerTodosAsync();
+            // Obtiene todos los clientes y los ordena por IdCliente descendente
+            var todos = await ClienteService.ObtenerTodosAsync();
+            clientes = todos.OrderByDescending(c => c.IdCliente).ToList();
 
             // Guarda una copia de seguridad para búsquedas
             clientesBackup = clientes.ToList();
@@ -488,6 +586,15 @@
         errorModalCrear = null;
     }
 
+    private async Task MostrarExito(string mensaje)
+    {
+        mensajeExito = mensaje;
+        StateHasChanged();
+        await Task.Delay(3000);
+        mensajeExito = null;
+        StateHasChanged();
+    }
+
     private async Task GuardarNuevoCliente()
     {
         try
@@ -495,11 +602,12 @@
             messageStoreCrear.Clear();
             editContextCrear.NotifyValidationStateChanged();
             errorModalCrear = null;
+
             nuevoCliente.NombreCliente = nuevoCliente.NombreCliente?.Trim();
             nuevoCliente.ApellidoCliente = nuevoCliente.ApellidoCliente?.Trim();
             nuevoCliente.Direccion = nuevoCliente.Direccion?.Trim();
             nuevoCliente.Correo = nuevoCliente.Correo?.Trim().ToLowerInvariant();
-            // Convierte el ViewModel al DTO que espera la API
+
             var dtoCrear = new CrearClienteSolicitudDTO
             {
                 NombreCliente = nuevoCliente.NombreCliente.ToUpperInvariant(),
@@ -509,15 +617,53 @@
                 Telefono = nuevoCliente.Telefono,
                 Correo = nuevoCliente.Correo
             };
-            await ClienteService.CrearAsync(dtoCrear);
+
+            var idEliminado = await ClienteService.CrearAsync(dtoCrear);
+
+            if (idEliminado.HasValue)
+            {
+                // Hay un cliente eliminado con ese DNI: mostrar modal de restaurar
+                idClienteARestaurar = idEliminado.Value;
+                mostrarModalCrear = false;
+                mostrarModalRestaurar = true;
+                return;
+            }
+
             CerrarModalCrear();
+            BusquedaTexto = "";
+            PaginaActual = 1;
             await OnInitializedAsync();
+            await MostrarExito("CLIENTE GENERADO EXITOSAMENTE");
         }
         catch (Exception ex)
         {
             messageStoreCrear.Add(editContextCrear.Field(nameof(nuevoCliente.Dni)), ex.Message);
             editContextCrear.NotifyValidationStateChanged();
         }
+    }
+
+    private async Task ConfirmarRestaurar()
+    {
+        try
+        {
+            errorModalRestaurar = null;
+            await ClienteService.RestaurarAsync(idClienteARestaurar);
+            mostrarModalRestaurar = false;
+            await OnInitializedAsync();
+        }
+        catch (Exception ex)
+        {
+            errorModalRestaurar = ex.Message;
+        }
+    }
+
+    private void CancelarRestaurar()
+    {
+        mostrarModalRestaurar = false;
+        errorModalRestaurar = null;
+        idClienteARestaurar = 0;
+        // Vuelve a mostrar el formulario con los datos cargados para corregir el DNI
+        mostrarModalCrear = true;
     }
 
     private async Task AbrirModalEditar(int idCliente)
@@ -537,6 +683,11 @@
             modeloEditar.Direccion = cliente.Direccion;
             modeloEditar.Telefono = cliente.Telefono;
             modeloEditar.Correo = cliente.Correo;
+
+            // Guardamos los valores originales para detectar cambios
+            direccionOriginal = cliente.Direccion;
+            telefonoOriginal = cliente.Telefono;
+            correoOriginal = cliente.Correo;
         }
         catch (Exception ex)
         {
@@ -552,6 +703,59 @@
     {
         mostrarModalEditar = false;
         errorModalEditar = null;
+    }
+
+    // ---- DETECTAR CAMBIOS Y CONFIRMAR SALIDA ----
+    private bool HayCambiosCrear =>
+        !string.IsNullOrWhiteSpace(nuevoCliente.NombreCliente) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.ApellidoCliente) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Dni) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Telefono) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Correo) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Direccion);
+
+    private bool HayCambiosEditar =>
+        (modeloEditar.Direccion ?? "").Trim() != (direccionOriginal ?? "").Trim() ||
+        (modeloEditar.Telefono ?? "").Trim() != (telefonoOriginal ?? "").Trim() ||
+        (modeloEditar.Correo ?? "").Trim() != (correoOriginal ?? "").Trim();
+
+    private void PedirConfirmacionCrear()
+    {
+        if (!HayCambiosCrear)
+        {
+            CerrarModalCrear();
+            return;
+        }
+        modalPendienteDeCerrar = "crear";
+        mostrarConfirmarSalida = true;
+    }
+
+    private void PedirConfirmacionEditar()
+    {
+        if (!HayCambiosEditar)
+        {
+            CerrarModalEditar();
+            return;
+        }
+        modalPendienteDeCerrar = "editar";
+        mostrarConfirmarSalida = true;
+    }
+
+    private void SeguirEditando()
+    {
+        mostrarConfirmarSalida = false;
+        modalPendienteDeCerrar = "";
+    }
+
+    private void ConfirmarSalida()
+    {
+        if (modalPendienteDeCerrar == "crear")
+            CerrarModalCrear();
+        else if (modalPendienteDeCerrar == "editar")
+            CerrarModalEditar();
+
+        mostrarConfirmarSalida = false;
+        modalPendienteDeCerrar = "";
     }
 
     private async Task GuardarEdicion()
