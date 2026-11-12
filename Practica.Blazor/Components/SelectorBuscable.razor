@@ -1,0 +1,321 @@
+@typeparam TItem
+@using System.Globalization
+@using System.Text
+
+<style>
+    .selector-buscable {
+        position: relative;
+    }
+
+    .selector-campo {
+        position: relative;
+    }
+
+    .selector-campo .selector-input {
+        padding-right: 34px;
+    }
+
+    .selector-limpiar {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        padding: 0 4px;
+        margin: 0;
+        color: var(--loza-muted);
+        font-size: 1.3rem;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+        .selector-limpiar:hover {
+            color: var(--loza-oscuro);
+        }
+
+    .selector-lista {
+        position: absolute;
+        z-index: 1000;
+        left: 0;
+        right: 0;
+        margin: 2px 0 0;
+        padding: 4px;
+        list-style: none;
+        background: #fff;
+        border: 1px solid var(--loza-borde);
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(92, 26, 26, 0.15);
+        max-height: 260px;
+        overflow-y: auto;
+    }
+
+    .selector-opcion {
+        list-style: none;
+        padding: 8px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.92rem;
+        color: var(--loza-texto);
+    }
+
+        .selector-opcion.resaltado,
+        .selector-opcion:hover {
+            background: var(--loza-crema-b);
+        }
+
+        .selector-opcion.seleccionado {
+            font-weight: 700;
+            color: var(--loza-oscuro);
+        }
+
+    .selector-detalle {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 400;
+        color: var(--loza-muted);
+        margin-top: 1px;
+    }
+
+    .selector-vacio,
+    .selector-mas {
+        list-style: none;
+        padding: 8px 10px;
+        color: var(--loza-muted);
+        font-size: 0.85rem;
+        font-style: italic;
+    }
+</style>
+
+@* Campo con buscador: se escribe para filtrar y se elige con el mouse o con el teclado (flechas + Enter). *@
+<div class="selector-buscable">
+    <div class="selector-campo">
+        <input type="text"
+               class="form-input selector-input"
+               placeholder="@Placeholder"
+               value="@texto"
+               disabled="@Disabled"
+               autocomplete="off"
+               form="selector-sin-formulario"
+               @oninput="OnInput"
+               @onfocus="Abrir"
+               @onclick="Abrir"
+               @onblur="Cerrar"
+               @onkeydown="OnKeyDown" />
+
+        @if (AllowClear && Value != 0 && !Disabled)
+        {
+            <button type="button" class="selector-limpiar" title="Quitar selección"
+                    @onmousedown="Limpiar" @onmousedown:preventDefault="true">
+                <i class="bi bi-x"></i>
+            </button>
+        }
+    </div>
+
+    @if (abierto && !Disabled)
+    {
+        <ul class="selector-lista">
+            @if (resultados.Count == 0)
+            {
+                <li class="selector-vacio">
+                    @(Items != null && Items.Any() ? "No se encontraron resultados" : SinOpciones)
+                </li>
+            }
+            else
+            {
+                @for (var i = 0; i < resultados.Count; i++)
+                {
+                    var item = resultados[i];
+                    var indice = i;
+                    <li class="selector-opcion @(indice == resaltado ? "resaltado" : "") @(ValueSelector(item) == Value ? "seleccionado" : "")"
+                        @onmousedown="() => Seleccionar(item)"
+                        @onmousedown:preventDefault="true">
+                        @TextSelector(item)
+                        @if (DetailSelector != null)
+                        {
+                            var detalle = DetailSelector(item);
+                            if (!string.IsNullOrWhiteSpace(detalle))
+                            {
+                                <span class="selector-detalle">@detalle</span>
+                            }
+                        }
+                    </li>
+                }
+                @if (hayMas)
+                {
+                    <li class="selector-mas">Hay más resultados: seguí escribiendo para acotar la búsqueda.</li>
+                }
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private const int MaxResultados = 50;
+
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+
+    // Cómo obtener el id y el texto visible de cada elemento
+    [Parameter, EditorRequired] public Func<TItem, int> ValueSelector { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<TItem, string> TextSelector { get; set; } = default!;
+
+    // Segunda línea opcional de cada opción (por ejemplo DNI y domicilio). También se usa para buscar.
+    [Parameter] public Func<TItem, string>? DetailSelector { get; set; }
+
+    // Id seleccionado (0 = ninguno)
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+
+    [Parameter] public string Placeholder { get; set; } = "Escribí para buscar...";
+    [Parameter] public string SinOpciones { get; set; } = "No hay opciones disponibles";
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool AllowClear { get; set; } = true;
+
+    private string texto = "";
+    private bool abierto;
+    private int resaltado = -1;
+    private int valorMostrado = int.MinValue;
+    private bool hayMas;
+    private List<TItem> resultados = new();
+
+    protected override void OnParametersSet()
+    {
+        // Si el valor cambió desde afuera (por ejemplo, la pantalla lo reinició), se actualiza el texto
+        if (Value != valorMostrado)
+        {
+            valorMostrado = Value;
+            texto = Value == 0 ? "" : TextoDeValor(Value);
+        }
+        else if (Value != 0 && texto == "")
+        {
+            // los datos llegaron después del valor
+            texto = TextoDeValor(Value);
+        }
+    }
+
+    private string TextoBusqueda(TItem item)
+    {
+        var detalle = DetailSelector?.Invoke(item);
+        return string.IsNullOrWhiteSpace(detalle) ? TextSelector(item) : $"{TextSelector(item)} {detalle}";
+    }
+
+    private string TextoDeValor(int valor)
+    {
+        if (Items == null) return "";
+        foreach (var i in Items)
+            if (ValueSelector(i) == valor) return TextSelector(i);
+        return "";
+    }
+
+    private void Abrir()
+    {
+        abierto = true;
+        // con algo ya elegido se muestran todas las opciones; si no, las que coinciden con lo escrito
+        Filtrar(ignorarTexto: Value != 0);
+    }
+
+    private async Task Cerrar()
+    {
+        abierto = false;
+
+        if (Value == 0 && !string.IsNullOrWhiteSpace(texto))
+        {
+            // si lo escrito coincide exactamente con una opción, se elige; si no, se limpia
+            var exacta = (Items ?? Enumerable.Empty<TItem>())
+                .Where(i => Normalizar(TextSelector(i)) == Normalizar(texto))
+                .Take(2).ToList();
+
+            if (exacta.Count == 1)
+                await Seleccionar(exacta[0]);
+            else
+                texto = "";
+        }
+    }
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        texto = e.Value?.ToString() ?? "";
+        abierto = true;
+        Filtrar();
+
+        // si se edita el texto, deja de haber una opción elegida
+        if (Value != 0)
+            await CambiarValor(0);
+    }
+
+    private void Filtrar(bool ignorarTexto = false)
+    {
+        var consulta = ignorarTexto ? "" : Normalizar(texto);
+        var todos = Items ?? Enumerable.Empty<TItem>();
+
+        var coincidencias = string.IsNullOrWhiteSpace(consulta)
+            ? todos
+            : todos.Where(i => Normalizar(TextoBusqueda(i)).Contains(consulta));
+
+        var lista = coincidencias.Take(MaxResultados + 1).ToList();
+        hayMas = lista.Count > MaxResultados;
+        resultados = lista.Take(MaxResultados).ToList();
+        resaltado = resultados.Count > 0 ? 0 : -1;
+    }
+
+    private async Task Seleccionar(TItem item)
+    {
+        texto = TextSelector(item);
+        abierto = false;
+        await CambiarValor(ValueSelector(item));
+    }
+
+    private async Task Limpiar()
+    {
+        texto = "";
+        abierto = false;
+        await CambiarValor(0);
+    }
+
+    private async Task CambiarValor(int nuevo)
+    {
+        Value = nuevo;
+        valorMostrado = nuevo;
+        await ValueChanged.InvokeAsync(nuevo);
+    }
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                if (!abierto) Abrir();
+                else if (resultados.Count > 0) resaltado = (resaltado + 1) % resultados.Count;
+                break;
+            case "ArrowUp":
+                if (resultados.Count > 0) resaltado = (resaltado - 1 + resultados.Count) % resultados.Count;
+                break;
+            case "Enter":
+                if (abierto && resaltado >= 0 && resaltado < resultados.Count)
+                    await Seleccionar(resultados[resaltado]);
+                break;
+            case "Escape":
+                abierto = false;
+                break;
+        }
+    }
+
+    // Busca sin importar mayúsculas ni tildes ("jose" encuentra "José")
+    private static string Normalizar(string s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        try
+        {
+            var descompuesto = s.Normalize(NormalizationForm.FormD);
+            var sb = new StringBuilder(descompuesto.Length);
+            foreach (var ch in descompuesto)
+                if (CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
+                    sb.Append(ch);
+            return sb.ToString().ToLowerInvariant();
+        }
+        catch
+        {
+            return s.ToLowerInvariant();
+        }
+    }
+}

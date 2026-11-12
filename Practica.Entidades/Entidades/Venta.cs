@@ -13,6 +13,9 @@ namespace Practica.Entidades.Entidades
 
         public Cliente? Cliente { get; set; }
         public Usuarios? Usuario { get; set; }
+        public MetodoPago MetodoPago { get; set; } = MetodoPago.Efectivo;
+        public TipoEntrega TipoEntrega { get; set; } = TipoEntrega.EnElLocal;
+        public int? IdVentaCorregida { get; set; }
         public ICollection<DetalleVenta> Detalles { get; set; } = new List<DetalleVenta>();
     }
 }

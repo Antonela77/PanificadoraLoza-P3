@@ -23,6 +23,9 @@ namespace PracticaRepositorio.EFCore.Configuraciones
             builder.Property(v => v.FechaActualizado).HasColumnName("FechaActualizado");
             builder.Property(v => v.Borrado).HasColumnName("Borrado");
 
+            builder.Property(v => v.MetodoPago).HasColumnName("metodoPago").HasConversion<int>().IsRequired();
+            builder.Property(v => v.TipoEntrega).HasColumnName("tipoEntrega").HasConversion<int>().IsRequired();
+
             builder.HasOne(v => v.Cliente)
                    .WithMany()
                    .HasForeignKey(v => v.IdCliente);
@@ -34,6 +37,13 @@ namespace PracticaRepositorio.EFCore.Configuraciones
             builder.HasMany(v => v.Detalles)
                    .WithOne(d => d.Venta)
                    .HasForeignKey(d => d.IdVenta);
+
+            builder.Property(v => v.IdVentaCorregida).HasColumnName("ventaCorregida");
+
+            builder.HasOne<Venta>()
+                   .WithMany()
+                   .HasForeignKey(v => v.IdVentaCorregida)
+                   .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

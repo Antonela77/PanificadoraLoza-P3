@@ -72,6 +72,7 @@ namespace Practica.Blazor.Services.VentaService
             {
                 IdVenta = dto.IdVenta,
                 Fecha = dto.Fecha,
+                FechaRegistro = dto.FechaRegistro,
                 IdCliente = dto.IdCliente,
                 NombreCliente = dto.NombreCliente,
                 IdUsuario = dto.IdUsuario,

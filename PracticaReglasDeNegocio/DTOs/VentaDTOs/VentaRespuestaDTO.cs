@@ -12,6 +12,12 @@ namespace PracticaReglasDeNegocio.DTOs.VentaDTOs
         public string EstadoNombre { get; set; } = "";
         public string? MotivoAnulacion { get; set; }
         public decimal Total { get; set; }
+        public int MetodoPago { get; set; }
+        public string MetodoPagoNombre { get; set; } = "";
+        public int TipoEntrega { get; set; }
+        public string TipoEntregaNombre { get; set; } = "";
+        public DateTime FechaRegistro { get; set; }
+        public int? IdVentaCorregida { get; set; }
         public List<DetalleVentaRespuestaDTO> Detalles { get; set; } = new();
     }
 }

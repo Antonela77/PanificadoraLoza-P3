@@ -31,11 +31,39 @@ namespace PracticaCasosDeUso.CasosDeUso.VentaCasosDeUso
             if (solicitud.Detalles == null || solicitud.Detalles.Count == 0)
                 errores.Add(new ValidacionErrorDTO { PropertyName = "Detalles", ErrorMessage = "Debe agregar al menos un producto." });
 
+            if (!Enum.IsDefined(typeof(MetodoPago), solicitud.MetodoPago))
+                errores.Add(new ValidacionErrorDTO { PropertyName = "MetodoPago", ErrorMessage = "El método de pago no es válido." });
+
+            if (!Enum.IsDefined(typeof(TipoEntrega), solicitud.TipoEntrega))
+                errores.Add(new ValidacionErrorDTO { PropertyName = "TipoEntrega", ErrorMessage = "El tipo de entrega no es válido." });
+
+            if (solicitud.Fecha.HasValue && solicitud.Fecha.Value > DateTime.Now.AddMinutes(5))
+                errores.Add(new ValidacionErrorDTO { PropertyName = "Fecha", ErrorMessage = "La fecha de la venta no puede ser futura." });
+
             if (errores.Count > 0)
             {
                 respuesta.ErroresValidacion = errores;
                 await _presentador.Manejar(respuesta);
                 return;
+            }
+
+            // Corrección: esta venta reemplaza a otra, que solo se anula si todo sale bien
+            Venta? original = null;
+            if (solicitud.CorrigeVentaId.HasValue)
+            {
+                original = await _repositorio.ObtenerVentaPorId(solicitud.CorrigeVentaId.Value);
+
+                if (original == null)
+                    errores.Add(new ValidacionErrorDTO { PropertyName = "CorrigeVentaId", ErrorMessage = "La venta que se quiere corregir no existe." });
+                else if (original.Estado == EstadoVenta.Anulada)
+                    errores.Add(new ValidacionErrorDTO { PropertyName = "CorrigeVentaId", ErrorMessage = "La venta que se quiere corregir ya está anulada." });
+
+                if (errores.Count > 0)
+                {
+                    respuesta.ErroresValidacion = errores;
+                    await _presentador.Manejar(respuesta);
+                    return;
+                }
             }
 
             // Cliente: opcional. Si no se elige ninguno, la venta va a "Consumidor final"
@@ -64,6 +92,12 @@ namespace PracticaCasosDeUso.CasosDeUso.VentaCasosDeUso
                 idCliente = consumidorFinal.Id;
             }
 
+            // En una corrección, los productos que ya estaban en la venta original conservan su precio
+            var preciosOriginales = original?.Detalles
+                .GroupBy(d => d.IdUnidadVenta)
+                .ToDictionary(g => g.Key, g => g.First().Precio)
+                ?? new Dictionary<int, decimal>();
+
             var ahora = DateTime.Now;
             var detalles = new List<DetalleVenta>();
 
@@ -86,7 +120,8 @@ namespace PracticaCasosDeUso.CasosDeUso.VentaCasosDeUso
                 {
                     IdUnidadVenta = unidad.Id,
                     Cantidad = item.Cantidad,
-                    Precio = unidad.Precio,   // precio congelado al momento de la venta
+                    // precio congelado al momento de la venta (o el original, si es una corrección)
+                    Precio = preciosOriginales.TryGetValue(unidad.Id, out var precioOriginal) ? precioOriginal : unidad.Precio,
                     CreadoPor = solicitud.IdUsuario,
                     FechaCreado = ahora,
                     FechaActualizado = ahora
@@ -102,10 +137,13 @@ namespace PracticaCasosDeUso.CasosDeUso.VentaCasosDeUso
 
             var venta = new Venta
             {
-                Fecha = ahora,
+                Fecha = solicitud.Fecha ?? ahora,
                 IdCliente = idCliente,
                 IdUsuario = solicitud.IdUsuario,
                 Estado = EstadoVenta.Activa,
+                MetodoPago = solicitud.MetodoPago,
+                TipoEntrega = solicitud.TipoEntrega,
+                IdVentaCorregida = original?.Id,
                 CreadoPor = solicitud.IdUsuario,
                 FechaCreado = ahora,
                 FechaActualizado = ahora,
@@ -113,11 +151,23 @@ namespace PracticaCasosDeUso.CasosDeUso.VentaCasosDeUso
             };
 
             await _repositorio.CrearVenta(venta);
+
+            // La original se anula en el mismo guardado: o se hace todo, o no se hace nada
+            if (original != null)
+            {
+                original.Estado = EstadoVenta.Anulada;
+                original.MotivoAnulacion = "Corregida: reemplazada por una venta nueva";
+                original.ActualizadoPor = solicitud.IdUsuario;
+                original.FechaActualizado = ahora;
+            }
+
             await _repositorio.GuardarCambios();
 
             respuesta.IdVenta = venta.Id;
             respuesta.Total = detalles.Sum(d => d.Cantidad * d.Precio);
-            respuesta.Mensaje = "Venta registrada correctamente.";
+            respuesta.Mensaje = original == null
+                ? "Venta registrada correctamente."
+                : $"Venta registrada. La venta #{original.Id} quedó anulada y reemplazada.";
             await _presentador.Manejar(respuesta);
         }
     }
