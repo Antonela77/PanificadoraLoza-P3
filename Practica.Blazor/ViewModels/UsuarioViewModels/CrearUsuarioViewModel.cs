@@ -20,7 +20,11 @@ namespace Practica.Blazor.ViewModels.UsuarioViewModels
             ErrorMessage = "La contraseña debe tener al menos 6 caracteres.")]
         public string Contraseña { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "Debés seleccionar un rol.")]
-        public int IdRol { get; set; }
+        [Required(ErrorMessage = "Debés repetir la contraseña.")]
+        [Compare(nameof(Contraseña), ErrorMessage = "Las contraseñas no coinciden.")]
+        public string RepetirContraseña { get; set; } = string.Empty;
+
+        // Siempre se crea como Empleado (el administrador ya existe)
+        public int IdRol { get; set; } = 2;
     }
 }
