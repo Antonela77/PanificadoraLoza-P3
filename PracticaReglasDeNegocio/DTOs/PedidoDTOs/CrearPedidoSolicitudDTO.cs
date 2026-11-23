@@ -1,4 +1,6 @@
-﻿namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
+﻿using Practica.Entidades.Enums;
+
+namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
 {
     public class CrearPedidoSolicitudDTO
     {
@@ -14,6 +16,7 @@
         public DateTime FechaPedido { get; set; }
         public DateTime FechaEntrega { get; set; }
         public List<DetallePedidoDTO> DetallesPedido { get; set; } = new List<DetallePedidoDTO>();
+        public TipoEntrega TipoEntrega { get; set; } = TipoEntrega.EnElLocal;
     }
 
 }

@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Practica.Entidades.Enums;
+using System.ComponentModel.DataAnnotations;
 
 namespace Practica.Blazor.ViewModels.PedidoViewModels
 {
@@ -15,6 +16,7 @@ namespace Practica.Blazor.ViewModels.PedidoViewModels
 
         [Required(ErrorMessage = "Debe ingresar la fecha del pedido.")]
         public DateTime FechaPedido { get; set; } = DateTime.Now;
+        public TipoEntrega TipoEntrega { get; set; } = TipoEntrega.EnElLocal;
 
         // FechaEntrega: cuándo el cliente quiere retirar el pedido
         // el sistema valida en el backend que sea al menos 48hs después de ahora

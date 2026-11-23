@@ -81,6 +81,11 @@ namespace Practica.Blazor.Services.VentaService
                 EstadoNombre = dto.EstadoNombre,
                 MotivoAnulacion = dto.MotivoAnulacion,
                 Total = dto.Total,
+                MetodoPago = dto.MetodoPago,
+                MetodoPagoNombre = dto.MetodoPagoNombre,
+                TipoEntrega = dto.TipoEntrega,
+                TipoEntregaNombre = dto.TipoEntregaNombre,
+                IdVentaCorregida = dto.IdVentaCorregida,
                 Detalles = dto.Detalles.Select(d => new DetalleVentaRespuestaViewModel
                 {
                     IdDetalleVenta = d.IdDetalleVenta,

@@ -1,4 +1,4 @@
-﻿namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
+namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
 {
     public class DetallePedidoDTO
     {
@@ -6,6 +6,7 @@
         public string? Tipo { get; set; }
         public int Cantidad { get; set; }
         public int IdUnidadVenta { get; set; }
+        public string? NombreUnidad { get; set; }
         public decimal Precio { get; set; }
     }
 }

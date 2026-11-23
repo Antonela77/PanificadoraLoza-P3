@@ -42,6 +42,39 @@
         font-size: 0.9rem;
     }
 
+    .venta-cliente-fecha {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+    }
+
+    .venta-pago-fila {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        max-width: 560px;
+    }
+
+    /* Tabla del detalle: columnas de ancho fijo y contenido centrado para que quede pareja */
+    .venta-tabla {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+        .venta-tabla th,
+        .venta-tabla td {
+            vertical-align: middle;
+        }
+
+        .venta-tabla .col-centro {
+            text-align: center;
+        }
+
+        .venta-tabla .col-derecha {
+            text-align: right;
+        }
+
     .venta-opciones-fila {
         display: grid;
         grid-template-columns: 1fr 1fr 1fr;
@@ -113,6 +146,8 @@
 
     @@media (max-width: 700px) {
         .venta-agregar-fila,
+        .venta-cliente-fecha,
+        .venta-pago-fila,
         .venta-opciones-fila {
             grid-template-columns: 1fr;
         }
@@ -142,6 +177,7 @@
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Venta sin registrar</h5>
+                    <p class="modal-loza-subtitle">Tenés una venta a medio cargar</p>
                 </div>
             </div>
             <div class="modal-loza-body">
@@ -184,9 +220,9 @@
                 <div style="font-weight:600; color: var(--loza-oscuro);">@Sesion.NombreUsuario</div>
             </div>
 
-            <div class="mb-3">
-                <label class="form-label">Cliente</label>
-                <div style="max-width: 300px;">
+            <div class="venta-cliente-fecha mb-3">
+                <div>
+                    <label class="form-label">Cliente</label>
                     <SelectorBuscable TItem="ClienteRespuestaViewModel"
                                       Items="clientes"
                                       ValueSelector="c => c.IdCliente"
@@ -195,33 +231,129 @@
                                       @bind-Value="idClienteSel"
                                       Placeholder="Consumidor final" />
                 </div>
-
-                @if (clienteSeleccionado != null)
-                {
-                    <div class="venta-cliente-datos">
-                        <div class="detalle-cliente-campos">
-                            <div>
-                                <span class="detalle-campo-label">Documento</span>
-                                <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Dni)</span>
-                            </div>
-                            <div>
-                                <span class="detalle-campo-label">Domicilio</span>
-                                <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Direccion)</span>
-                            </div>
-                            <div>
-                                <span class="detalle-campo-label">Teléfono</span>
-                                <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Telefono)</span>
-                            </div>
-                            <div>
-                                <span class="detalle-campo-label">Correo</span>
-                                <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Correo)</span>
-                            </div>
-                        </div>
-                    </div>
-                }
+                <div>
+                    <label class="form-label">Fecha de la venta</label>
+                    <input type="datetime-local" class="form-input"
+                           max="@FechaMaxima"
+                           @bind="fechaVenta"
+                           @bind:format="yyyy-MM-ddTHH:mm" />
+                </div>
             </div>
 
-            <div class="venta-opciones-fila mb-3">
+            @if (clienteSeleccionado != null)
+            {
+                <div class="venta-cliente-datos mb-3" style="margin-top:0;">
+                    <div class="detalle-cliente-campos">
+                        <div>
+                            <span class="detalle-campo-label">Documento</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Dni)</span>
+                        </div>
+                        <div>
+                            <span class="detalle-campo-label">Domicilio</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Direccion)</span>
+                        </div>
+                        <div>
+                            <span class="detalle-campo-label">Teléfono</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Telefono)</span>
+                        </div>
+                        <div>
+                            <span class="detalle-campo-label">Correo</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Correo)</span>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <h5 style="margin-top:24px;">Productos</h5>
+
+            @* al elegir un producto se agrega solo al detalle (cantidad 1, primera unidad) *@
+            <div class="mb-2" style="max-width:420px;">
+                <label class="form-label">Producto</label>
+                <SelectorBuscable @key="selectorKey"
+                                  TItem="TipoProductoRespuestaViewModel"
+                                  Items="productos"
+                                  ValueSelector="p => p.IdTipoProducto"
+                                  TextSelector="p => p.TipoProducto"
+                                  Value="0"
+                                  ValueChanged="OnProductoSeleccionado"
+                                  Placeholder="Escribí para buscar un producto" />
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorLinea))
+            {
+                <div class="alert-error-loza mb-2">@errorLinea</div>
+            }
+
+            @if (lineas.Count == 0)
+            {
+                <p style="color: var(--loza-muted); font-style: italic; margin-top:12px;">Todavía no agregaste productos.</p>
+            }
+            else
+            {
+                <table class="table table-detalles venta-tabla">
+                    <colgroup>
+                        <col style="width:26%;" />
+                        <col style="width:25%;" />
+                        <col style="width:15%;" />
+                        <col style="width:15%;" />
+                        <col style="width:19%;" />
+                        <col style="width:60px;" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th style="text-align:left;">Producto</th>
+                            <th class="col-centro">Unidad</th>
+                            <th class="col-centro">Cantidad</th>
+                            <th class="col-derecha">Precio</th>
+                            <th class="col-derecha">Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var l in lineas)
+                        {
+                            <tr>
+                                <td>@l.NombreProducto</td>
+                                <td class="col-centro">
+                                    @if (unidadesPorProducto.TryGetValue(l.IdTipoProducto, out var unidadesFila) && unidadesFila.Count > 1)
+                                    {
+                                        <select class="form-input" style="width:100%; min-width:170px; max-width:200px; margin:0 auto;" @onchange="e => CambiarUnidad(l, e)">
+                                            @foreach (var u in unidadesFila)
+                                            {
+                                                <option value="@u.IdUnidadVenta" selected="@(u.IdUnidadVenta == l.IdUnidadVenta)">@NombreUnidadCorto(u.Descripcion)</option>
+                                            }
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        @l.NombreUnidad
+                                    }
+                                </td>
+                                <td class="col-centro">
+                                    <input type="number" class="form-input" style="text-align:center; width:90px; margin:0 auto;"
+                                           min="1" max="10000" step="1"
+                                           value="@l.Cantidad"
+                                           onkeydown="if(['-','+','e','E','.',','].includes(event.key)) return false;"
+                                           @onchange="e => CambiarCantidad(l, e)" />
+                                </td>
+                                <td class="col-derecha">@Moneda(l.Precio)</td>
+                                <td class="col-derecha" style="font-weight:600;">@Moneda(l.Subtotal)</td>
+                                <td style="width:60px; text-align:right;">
+                                    <button type="button" class="btn btn-danger btn-sm" title="Quitar" @onclick="() => QuitarLinea(l)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <p style="text-align:right; font-size:1.2rem; font-weight:700; color: var(--loza-oscuro); margin:12px 0 0;">
+                    Total: @Moneda(total)
+                </p>
+            }
+
+            <div class="venta-pago-fila" style="margin-top:24px;">
                 <div>
                     <label class="form-label">Método de pago</label>
                     <select class="form-input" @bind="metodoPagoSel">
@@ -238,102 +370,7 @@
                         <option value="EnvioADomicilio">Envío a domicilio</option>
                     </select>
                 </div>
-                <div>
-                    <label class="form-label">Fecha de la venta</label>
-                    <input type="datetime-local" class="form-input"
-                           max="@FechaMaxima"
-                           @bind="fechaVenta"
-                           @bind:format="yyyy-MM-ddTHH:mm" />
-                </div>
             </div>
-
-            <h5 style="margin-top:24px;">Productos</h5>
-
-            <div class="venta-agregar-fila mb-2">
-                <div>
-                    <label class="form-label">Producto</label>
-                    <SelectorBuscable TItem="TipoProductoRespuestaViewModel"
-                                      Items="productos"
-                                      ValueSelector="p => p.IdTipoProducto"
-                                      TextSelector="p => p.TipoProducto"
-                                      Value="idTipoProductoSel"
-                                      ValueChanged="OnProductoSeleccionado"
-                                      Placeholder="Escribí para buscar un producto" />
-                </div>
-                <div>
-                    <label class="form-label">Unidad de venta</label>
-                    <select class="form-input" @onchange="OnUnidadChange"
-                            disabled="@(idTipoProductoSel == 0 || cargandoUnidades || unidadesDisponibles.Count == 1)">
-                        <option value="0" selected="@(idUnidadVentaSel == 0)">-- Seleccioná --</option>
-                        @foreach (var u in unidadesDisponibles)
-                        {
-                            <option value="@u.IdUnidadVenta" selected="@(idUnidadVentaSel == u.IdUnidadVenta)">@u.Descripcion</option>
-                        }
-                    </select>
-                </div>
-                <div>
-                    <label class="form-label">Cantidad</label>
-                    <input type="number" min="1" step="1" class="form-input" @bind="cantidad" />
-                </div>
-                <div>
-                    <button type="button" class="btn btn-crear" @onclick="AgregarLinea">
-                        <i class="bi bi-plus-lg me-1"></i> Agregar
-                    </button>
-                </div>
-            </div>
-
-            @if (idTipoProductoSel != 0 && !cargandoUnidades && unidadesDisponibles.Count == 0)
-            {
-                <p style="color: var(--loza-muted); font-style: italic; font-size:0.88rem;">
-                    Este producto todavía no tiene precios cargados. Cargalos desde la pantalla Productos.
-                </p>
-            }
-
-            @if (!string.IsNullOrEmpty(errorLinea))
-            {
-                <div class="alert-error-loza mb-2">@errorLinea</div>
-            }
-
-            @if (lineas.Count == 0)
-            {
-                <p style="color: var(--loza-muted); font-style: italic; margin-top:12px;">Todavía no agregaste productos.</p>
-            }
-            else
-            {
-                <table class="table table-detalles">
-                    <thead>
-                        <tr>
-                            <th style="text-align:left;">Producto</th>
-                            <th style="text-align:left;">Unidad</th>
-                            <th style="text-align:right;">Cant.</th>
-                            <th style="text-align:right;">Precio</th>
-                            <th style="text-align:right;">Subtotal</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var l in lineas)
-                        {
-                            <tr>
-                                <td>@l.NombreProducto</td>
-                                <td>@l.NombreUnidad</td>
-                                <td style="text-align:right;">@l.Cantidad</td>
-                                <td style="text-align:right;">@Moneda(l.Precio)</td>
-                                <td style="text-align:right; font-weight:600;">@Moneda(l.Subtotal)</td>
-                                <td style="width:60px; text-align:right;">
-                                    <button type="button" class="btn btn-danger btn-sm" title="Quitar" @onclick="() => QuitarLinea(l)">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-
-                <p style="text-align:right; font-size:1.2rem; font-weight:700; color: var(--loza-oscuro); margin:12px 0 0;">
-                    Total: @Moneda(total)
-                </p>
-            }
 
             @if (!string.IsNullOrEmpty(errorMessage))
             {
@@ -371,6 +408,7 @@
 
     private class LineaVenta
     {
+        public int IdTipoProducto { get; set; }
         public int IdUnidadVenta { get; set; }
         public string NombreProducto { get; set; } = "";
         public string NombreUnidad { get; set; } = "";
@@ -381,13 +419,15 @@
 
     private List<ClienteRespuestaViewModel> clientes = new();
     private List<TipoProductoRespuestaViewModel> productos = new();
-    private List<UnidadVentaRespuestaViewModel> unidadesDisponibles = new();
+    // unidades de venta ya consultadas por producto (para no repetir la consulta)
+    private Dictionary<int, List<UnidadVentaRespuestaViewModel>> unidadesPorProducto = new();
+
+    // cambia en cada alta para que el buscador de producto quede vacío
+    private int selectorKey = 0;
+    private bool agregandoProducto = false;
     private List<LineaVenta> lineas = new();
 
     private int idClienteSel = 0;
-    private int idTipoProductoSel = 0;
-    private int idUnidadVentaSel = 0;
-    private int cantidad = 1;
 
     private MetodoPago metodoPagoSel = MetodoPago.Efectivo;
     private TipoEntrega tipoEntregaSel = TipoEntrega.EnElLocal;
@@ -398,7 +438,6 @@
     private string FechaMaxima => DateTime.Now.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture);
 
     private bool isLoading = true;
-    private bool cargandoUnidades = false;
     private bool guardando = false;
     private string? errorMessage;
     private string? errorLinea;
@@ -512,91 +551,111 @@
     private static string Dato(string? valor) =>
         string.IsNullOrWhiteSpace(valor) || valor.Trim() == "-" ? "—" : valor.Trim();
 
+    // Nombre de la unidad sin el precio ("Media docena — $1.200" -> "Media docena"); el kilo se muestra como kg
+    private static string NombreUnidadCorto(string? descripcion)
+    {
+        var nombre = (descripcion ?? "").Split('—')[0].Trim();
+        return nombre.Equals("Kilo", StringComparison.OrdinalIgnoreCase) ? "kg" : nombre;
+    }
+
+    // Al elegir un producto: se agrega al detalle con cantidad 1 y la primera unidad.
+    // Si esa unidad ya estaba en la venta, suma 1 a la cantidad.
     private async Task OnProductoSeleccionado(int idProducto)
     {
-        errorLinea = null;
-        idUnidadVentaSel = 0;
-        unidadesDisponibles = new();
-        idTipoProductoSel = idProducto;
-
-        if (idProducto <= 0)
+        if (idProducto <= 0 || agregandoProducto)
             return;
 
-        cargandoUnidades = true;
+        agregandoProducto = true;
+        errorLinea = null;
+
         try
         {
-            unidadesDisponibles = await UnidadVentaService.ObtenerPorTipoProductoAsync(idProducto);
+            if (!unidadesPorProducto.TryGetValue(idProducto, out var unidades))
+            {
+                try
+                {
+                    unidades = await UnidadVentaService.ObtenerPorTipoProductoAsync(idProducto);
+                }
+                catch (Exception ex)
+                {
+                    errorLinea = ex.Message;
+                    selectorKey++;
+                    return;
+                }
+                unidadesPorProducto[idProducto] = unidades;
+            }
 
-            // Si el producto tiene una sola unidad de venta, se elige sola.
-            // Si tiene más de una, queda para que la elija quien vende.
-            if (unidadesDisponibles.Count == 1)
-                idUnidadVentaSel = unidadesDisponibles[0].IdUnidadVenta;
-        }
-        catch (Exception ex)
-        {
-            errorLinea = ex.Message;
+            if (unidades.Count == 0)
+            {
+                errorLinea = "Este producto todavía no tiene precios cargados. Cargalos desde la pantalla Productos.";
+                selectorKey++;
+                return;
+            }
+
+            var unidad = unidades[0];
+
+            var existente = lineas.FirstOrDefault(l => l.IdUnidadVenta == unidad.IdUnidadVenta);
+            if (existente != null)
+            {
+                existente.Cantidad++;
+            }
+            else
+            {
+                lineas.Add(new LineaVenta
+                {
+                    IdTipoProducto = idProducto,
+                    IdUnidadVenta = unidad.IdUnidadVenta,
+                    NombreProducto = unidad.NombreProducto,
+                    NombreUnidad = NombreUnidadCorto(unidad.Descripcion),
+                    Cantidad = 1,
+                    Precio = unidad.Precio
+                });
+            }
+
+            selectorKey++;
         }
         finally
         {
-            cargandoUnidades = false;
+            agregandoProducto = false;
         }
     }
 
-    private void OnUnidadChange(ChangeEventArgs e)
+    // La cantidad siempre es un entero entre 1 y 10000 (nunca 0 ni negativa)
+    private void CambiarCantidad(LineaVenta linea, ChangeEventArgs e)
     {
-        int.TryParse(e.Value?.ToString(), out idUnidadVentaSel);
+        if (!int.TryParse(e.Value?.ToString(), out var cantidad) || cantidad < 1)
+            cantidad = 1;
+        if (cantidad > 10000)
+            cantidad = 10000;
+
+        linea.Cantidad = cantidad;
     }
 
-    private void AgregarLinea()
+    // Cambia la unidad de una línea y actualiza su precio
+    private void CambiarUnidad(LineaVenta linea, ChangeEventArgs e)
     {
-        errorLinea = null;
+        if (!int.TryParse(e.Value?.ToString(), out var idUnidad))
+            return;
 
-        if (idTipoProductoSel == 0)
-        {
-            errorLinea = "Seleccioná un producto.";
+        if (!unidadesPorProducto.TryGetValue(linea.IdTipoProducto, out var unidades))
             return;
-        }
-        if (idUnidadVentaSel == 0)
-        {
-            errorLinea = "Seleccioná la unidad de venta.";
-            return;
-        }
-        if (cantidad <= 0)
-        {
-            errorLinea = "La cantidad debe ser mayor a cero.";
-            return;
-        }
 
-        var unidad = unidadesDisponibles.FirstOrDefault(u => u.IdUnidadVenta == idUnidadVentaSel);
+        var unidad = unidades.FirstOrDefault(u => u.IdUnidadVenta == idUnidad);
         if (unidad == null)
+            return;
+
+        // si ya hay otra línea con esa unidad, se juntan en una sola
+        var otra = lineas.FirstOrDefault(l => l != linea && l.IdUnidadVenta == unidad.IdUnidadVenta);
+        if (otra != null)
         {
-            errorLinea = "La unidad seleccionada no es válida.";
+            otra.Cantidad += linea.Cantidad;
+            lineas.Remove(linea);
             return;
         }
 
-        // Si ya está esa misma unidad en la venta, se suma la cantidad
-        var existente = lineas.FirstOrDefault(l => l.IdUnidadVenta == unidad.IdUnidadVenta);
-        if (existente != null)
-        {
-            existente.Cantidad += cantidad;
-        }
-        else
-        {
-            lineas.Add(new LineaVenta
-            {
-                IdUnidadVenta = unidad.IdUnidadVenta,
-                NombreProducto = unidad.NombreProducto,
-                NombreUnidad = unidad.Descripcion.Split(" — ")[0],
-                Cantidad = cantidad,
-                Precio = unidad.Precio
-            });
-        }
-
-        // Queda listo para cargar el siguiente producto
-        idTipoProductoSel = 0;
-        idUnidadVentaSel = 0;
-        unidadesDisponibles = new();
-        cantidad = 1;
+        linea.IdUnidadVenta = unidad.IdUnidadVenta;
+        linea.NombreUnidad = NombreUnidadCorto(unidad.Descripcion);
+        linea.Precio = unidad.Precio;
     }
 
     private void QuitarLinea(LineaVenta linea)
@@ -671,10 +730,6 @@
         ventaOriginal = null;
         lineas = new();
         idClienteSel = 0;
-        idTipoProductoSel = 0;
-        idUnidadVentaSel = 0;
-        unidadesDisponibles = new();
-        cantidad = 1;
         metodoPagoSel = MetodoPago.Efectivo;
         tipoEntregaSel = TipoEntrega.EnElLocal;
         fechaInicial = AhoraSinSegundos();

@@ -48,6 +48,9 @@
         <button class="filtro-btn @(periodo == Periodo.Mes ? "activo" : "")" @onclick="() => periodo = Periodo.Mes">
             Este mes <span class="filtro-count">@Contar(Periodo.Mes)</span>
         </button>
+        <button class="filtro-btn @(periodo == Periodo.Anuladas ? "activo" : "")" @onclick="() => periodo = Periodo.Anuladas">
+            Anuladas <span class="filtro-count">@Contar(Periodo.Anuladas)</span>
+        </button>
     </div>
 
     @if (errorMessage != null)
@@ -137,7 +140,7 @@
 @if (ventaDetalle != null)
 {
     <div class="modal-loza-overlay" @onclick="CerrarDetalle">
-        <div class="modal-loza" style="max-width:640px;" @onclick:stopPropagation="true">
+        <div class="modal-loza" style="max-width:760px;" @onclick:stopPropagation="true">
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Venta #@ventaDetalle.IdVenta</h5>
@@ -146,7 +149,7 @@
                 <button class="modal-loza-close" @onclick="CerrarDetalle"><i class="bi bi-x-lg"></i></button>
             </div>
             <div class="modal-loza-body">
-                <div class="detalle-cliente-campos" style="margin-bottom:14px;">
+                <div class="detalle-cliente-campos" style="margin-bottom:18px; gap:28px;">
                     <div>
                         <span class="detalle-campo-label">Cliente</span>
                         <span class="detalle-campo-valor">@ventaDetalle.NombreCliente</span>
@@ -173,14 +176,14 @@
                     <div>
                         <span class="detalle-campo-label">Entrega</span>
                         <span class="detalle-campo-valor">@ventaDetalle.TipoEntregaNombre</span>
-                        @if ((ventaDetalle.FechaRegistro - ventaDetalle.Fecha).TotalMinutes > 5)
-                        {
-                            <div>
-                                <span class="detalle-campo-label">Registrada</span>
-                                <span class="detalle-campo-valor">@ventaDetalle.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</span>
-                            </div>
-                        }
                     </div>
+                    @if ((ventaDetalle.FechaRegistro - ventaDetalle.Fecha).TotalMinutes > 5)
+                    {
+                        <div>
+                            <span class="detalle-campo-label">Cargada el</span>
+                            <span class="detalle-campo-valor">@ventaDetalle.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                    }
                 </div>
 
                 @if (ventaDetalle.EstaAnulada)
@@ -277,7 +280,7 @@
 }
 
 @code {
-    private enum Periodo { Todos, Hoy, Semana, Mes }
+    private enum Periodo { Todos, Hoy, Semana, Mes, Anuladas }
 
     // Llega desde Nueva venta: /ventas?registrada=15
     [Parameter, SupplyParameterFromQuery(Name = "registrada")]
@@ -307,6 +310,8 @@
             .Where(v => string.IsNullOrWhiteSpace(busquedaTexto)
                         || v.NombreCliente.Contains(busquedaTexto, StringComparison.OrdinalIgnoreCase)
                         || v.NombreVendedor.Contains(busquedaTexto, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(v => v.EstaAnulada)
+            .ThenByDescending(v => v.IdVenta)
             .ToList();
 
     protected override async Task OnInitializedAsync()
@@ -359,6 +364,8 @@
                 return v.Fecha.Date >= inicioSemana && v.Fecha.Date <= hoy;
             case Periodo.Mes:
                 return v.Fecha.Year == hoy.Year && v.Fecha.Month == hoy.Month;
+            case Periodo.Anuladas:
+                return v.EstaAnulada;
             default:
                 return true;
         }

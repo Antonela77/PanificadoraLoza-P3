@@ -44,6 +44,8 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                    .WithMany()
                    .HasForeignKey(v => v.IdVentaCorregida)
                    .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Property(v => v.IdPedido).HasColumnName("pedido");
         }
     }
 }
