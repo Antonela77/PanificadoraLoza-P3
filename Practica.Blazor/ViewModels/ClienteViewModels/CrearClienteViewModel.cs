@@ -39,7 +39,8 @@ namespace Practica.Blazor.ViewModels.ClienteViewModels
 
 
 
-        [RegularExpression(@"^[^@\s]+@(gmail\.com(\.ar)?|yahoo\.com(\.ar)?|hotmail\.com(\.ar)?|outlook\.com(\.ar)?|live\.com(\.ar)?)$",ErrorMessage = "El correo electrónico no es válido.")]
+        [RegularExpression(@"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*\.[a-zA-Z]{2,}$",
+         ErrorMessage = "El correo debe tener un formato válido")]
         [MaxLength(100, ErrorMessage = "El correo no puede tener más de 100 caracteres.")]
         public string Correo { get; set; }
 

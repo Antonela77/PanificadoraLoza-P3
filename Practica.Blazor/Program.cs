@@ -6,10 +6,11 @@ using Practica.Blazor.Auth;
 using Practica.Blazor.Services.ClienteService;
 using Practica.Blazor.Services.IngredienteService;
 using Practica.Blazor.Services.PedidoService;
-using Practica.Blazor.Services.RecetaService;
+using Practica.Blazor.Services.ReporteService;
 using Practica.Blazor.Services.TipoProductoService;
 using Practica.Blazor.Services.UnidadVentaService;
 using Practica.Blazor.Services.UsuarioService;
+using Practica.Blazor.Services.RecetaService;
 using Practica.Blazor.Services.VentaService;
 
 
@@ -45,21 +46,25 @@ builder.Services.AddScoped<ProveedorAutenticacion>();
 
 // Registra el servicio de usuario
 builder.Services.AddHttpClient<IUsuarioService, UsuarioService>(client =>
-{
-    client.BaseAddress = new Uri("https://localhost:7287");
-});
-
+{   client.BaseAddress = new Uri("https://localhost:7287");
+}); 
 //Registra el servicio de unidad de venta
 builder.Services.AddHttpClient<IUnidadVentaService, UnidadVentaService>(client =>
 {
     client.BaseAddress = new Uri("https://localhost:7287");
 });
 
-builder.Services.AddHttpClient<IRecetaService, RecetaService>(client =>
+// Registra el servicio de reporte
+builder.Services.AddHttpClient<IReporteService, ReporteService>(client =>
 {
     client.BaseAddress = new Uri("https://localhost:7287");
 });
 
+// Registra el servicio de receta
+builder.Services.AddHttpClient<IRecetaService, RecetaService>(client =>
+{
+    client.BaseAddress = new Uri("https://localhost:7287");
+});
 builder.Services.AddHttpClient<IIngredienteService, IngredienteService>(client =>
 {
     client.BaseAddress = new Uri("https://localhost:7287");

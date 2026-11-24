@@ -90,7 +90,8 @@ namespace PracticaProgramacion.WebApi.EndPoints
             {
                 var result = await controller.ActualizarUsuario(request);
 
-                if (result.ErroresValidacion != null && result.ErroresValidacion.Any())
+                if ((result.Errores != null && result.Errores.Any())
+                    || (result.ErroresValidacion != null && result.ErroresValidacion.Any()))
                 {
                     return Results.BadRequest(result);
                 }

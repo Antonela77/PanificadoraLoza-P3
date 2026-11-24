@@ -1,5 +1,4 @@
 ﻿using PracticaReglasDeNegocio.Envoltorios.ClienteEnvoltorio;
-using PracticaReglasDeNegocio.Envoltorios.ClienteEnvoltorio;
 using System;
 using System.Collections.Generic;
 using System.Linq;

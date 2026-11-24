@@ -23,7 +23,10 @@ namespace Practica.Blazor.ViewModels.UsuarioViewModels
             ErrorMessage = "La contraseña debe tener al menos 6 caracteres.")]
         public string? Contraseña { get; set; }
 
-        [Required(ErrorMessage = "Debés seleccionar un rol.")]
+        // Se carga con el rol actual del usuario y no se puede cambiar desde la pantalla
         public int? IdRol { get; set; }
+
+        
+        public string ContraseñaAdmin { get; set; } = string.Empty;
     }
 }

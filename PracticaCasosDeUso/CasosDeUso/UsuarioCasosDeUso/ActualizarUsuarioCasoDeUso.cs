@@ -36,11 +36,28 @@ namespace PracticaCasosDeUso.CasosDeUso.UsuarioCasosDeUso
                 await _presentador.Manejar(envoltorio);
                 return;
             }
+            // Verifica la contraseña del administrador que confirma el cambio
+            var admin = await _repositorio.ObtenerUsuarioPorId(solicitud.IdAdmin);
+            var adminValido = admin != null
+                && admin.IdRol == 1
+                && !string.IsNullOrEmpty(solicitud.ContraseñaAdmin)
+                && BCrypt.Net.BCrypt.Verify(solicitud.ContraseñaAdmin, admin.Contraseña);
 
+            if (!adminValido)
+            {
+                envoltorio.Errores.Add(new ValidacionErrorDTO
+                {
+                    PropertyName = "ContraseñaAdmin",
+                    ErrorMessage = "La contraseña de administrador es incorrecta"
+                });
+                envoltorio.Mensaje = "La contraseña de administrador es incorrecta";
+                await _presentador.Manejar(envoltorio);
+                return;
+            }
             if (solicitud.NombreUsuario != null) usuario.NombreUsuario = solicitud.NombreUsuario;
             if (solicitud.Correo != null) usuario.Correo = solicitud.Correo;
             if (solicitud.Contraseña != null) usuario.Contraseña = BCrypt.Net.BCrypt.HashPassword(solicitud.Contraseña);
-            if (solicitud.IdRol != null) usuario.IdRol = solicitud.IdRol.Value;
+     
             usuario.FechaActualizado = DateTime.UtcNow;
 
             await _repositorio.ActualizarUsuario(usuario);

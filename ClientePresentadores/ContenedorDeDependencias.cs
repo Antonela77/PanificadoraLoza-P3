@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using PracticaPresentadores.ClientePresentadores;
 using PracticaPresentadores.PedidoPresentadores;
+using PracticaPresentadores.ReportePresentadores;
 using PracticaPresentadores.RecetaPresentadores;
 using PracticaPresentadores.TipoProductoPresentadores;
 using PracticaPresentadores.UnidadVentaPresentadores;
@@ -8,10 +9,11 @@ using PracticaPresentadores.UsuarioPresentadores;
 using PracticaPresentadores.VentaPresentadores;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.ClientePuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.PedidoPuertosDeSalida;
-using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.RecetaPuertosDeSalida;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.ReportePuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.TipoProductoPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.UnidadVentaPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.UsuarioPuertosDeSalida;
+using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.RecetaPuertosDeSalida;
 using PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeSalida.VentaPuertosDeSalida;
 
 namespace ClientePresentadores
@@ -79,6 +81,7 @@ namespace ClientePresentadores
             services.AddScoped<IEliminarUnidadVentaPuertoDeSalida>(sp =>
                 sp.GetRequiredService<EliminarUnidadVentaPresentador>());
 
+            services.AddScoped<IObtenerReportePuertoDeSalida, ReportePresentador>();
             // Venta
             services.AddScoped<IObtenerTodasVentasPuertoDeSalida, ObtenerTodasVentasPresentador>();
             services.AddScoped<IObtenerVentaPorIdPuertoDeSalida, ObtenerVentaPorIdPresentador>();

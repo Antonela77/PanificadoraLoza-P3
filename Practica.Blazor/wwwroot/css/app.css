@@ -1383,6 +1383,239 @@ main {
     background-color: #fafafa !important;
 }
 
+
+/* ============================= */
+/*  DASHBOARD  REPORTES                  */
+/* ============================= */
+
+.dashboard-indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+.indicador-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--loza-borde);
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(92,26,26,0.06);
+}
+
+.indicador-icono {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+.indicador-datos {
+    display: flex;
+    flex-direction: column;
+}
+
+.indicador-valor {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--loza-oscuro);
+    line-height: 1;
+}
+
+.indicador-label {
+    font-size: 0.78rem;
+    color: var(--loza-muted);
+    margin-top: 4px;
+}
+
+.dashboard-fila {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+}
+
+.dashboard-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--loza-borde);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(92,26,26,0.06);
+}
+
+.dashboard-card-header {
+    background: var(--loza-oscuro);
+    color: #F5DEB3;
+    padding: 12px 18px;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.dashboard-card-body {
+    padding: 16px 18px;
+}
+
+.dashboard-vacio {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--loza-muted);
+}
+
+    .dashboard-vacio p {
+        margin: 8px 0 0;
+        font-size: 0.88rem;
+    }
+
+/* Gráfico de barras */
+.grafico-barras {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 160px;
+    padding-bottom: 8px;
+}
+
+.grafico-barra-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+}
+
+.grafico-valor {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--loza-oscuro);
+    height: 16px;
+}
+
+.grafico-barra-wrap {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 2px;
+}
+
+.grafico-barra {
+    width: 100%;
+    background: var(--loza-naranja);
+    border-radius: 4px 4px 0 0;
+    min-height: 4px;
+    transition: height 0.3s;
+}
+
+.grafico-dia {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--loza-oscuro);
+    margin-top: 4px;
+}
+
+.grafico-fecha {
+    font-size: 0.65rem;
+    color: var(--loza-muted);
+}
+
+/* Top 5 */
+.top5-item {
+    margin-bottom: 12px;
+}
+
+.top5-encabezado {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.top5-posicion {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--loza-naranja);
+    width: 24px;
+}
+
+.top5-nombre {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--loza-oscuro);
+    font-weight: 500;
+}
+
+.top5-cantidad {
+    font-size: 0.78rem;
+    color: var(--loza-muted);
+}
+
+.top5-barra-wrap {
+    height: 6px;
+    background: var(--loza-crema-b);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.top5-barra {
+    height: 100%;
+    background: var(--loza-naranja);
+    border-radius: 3px;
+    transition: width 0.3s;
+}
+
+/* Accesos rápidos */
+.accesos-rapidos {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.acceso-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--loza-crema);
+    border-radius: 8px;
+    border: 1px solid var(--loza-borde);
+    color: var(--loza-oscuro);
+    text-decoration: none;
+    font-size: 0.88rem;
+    font-weight: 500;
+    transition: background 0.15s;
+}
+
+    .acceso-btn:hover {
+        background: var(--loza-crema-b);
+        color: var(--loza-oscuro);
+    }
+
+    .acceso-btn i {
+        color: var(--loza-naranja);
+        font-size: 1rem;
+    }
+
+/* Responsive */
+@media (max-width: 900px) {
+    .dashboard-indicadores {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dashboard-fila {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 500px) {
+    .dashboard-indicadores {
+        grid-template-columns: 1fr;
+    }
+}
 /* Botones de navegación (Ir a calculadora / Ver recetas) */
 .btn-navegar {
     background: var(--loza-oscuro, #5C1A1A);

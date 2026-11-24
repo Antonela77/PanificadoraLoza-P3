@@ -1,13 +1,300 @@
 @page "/inicio"
 @attribute [Authorize]
-<div class="index-page">
-    <div class="welcome-content">
+@using Practica.Blazor.Auth
+@using Practica.Blazor.Services.ReporteService
+@using Practica.Blazor.ViewModels.ReporteViewModels
+@inject IReporteService ReporteService
+@inject SesionUsuario Sesion
+@inject NavigationManager NavManager
 
-        <img src="/imagenes/Logo-menu.png?v=2"
-             alt="Logo Panificadora Loza"
-             class="index-logo" />
+<div class="page-container">
 
-        <h2>Bienvenido al Sistema de Gestión de Panificadora Loza</h2>
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border" style="color: var(--loza-naranja);" role="status"></div>
+            <p class="mt-2">Cargando reporte...</p>
+        </div>
+    }
+    else if (errorMessage != null)
+    {
+        <div class="alert-error-loza mb-3">@errorMessage</div>
+    }
+    else if (reporte != null)
+    {
+        <!-- ENCABEZADO -->
+        <div class="section-header mb-4">
+            <div>
+                <h1 style="margin-bottom:4px;">Bienvenido, @Sesion.NombreUsuario</h1>
+                <p style="color:var(--loza-muted); margin:0;">@DateTime.Now.ToString("dddd dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-AR"))</p>
+            </div>
+        </div>
 
-    </div>
+        <!-- 4.1 INDICADORES -->
+        <div class="dashboard-indicadores mb-4">
+            <div class="indicador-card">
+                <div class="indicador-icono" style="background:#FEF3E2;">
+                    <i class="bi bi-clipboard-check" style="color:var(--loza-naranja);"></i>
+                </div>
+                <div class="indicador-datos">
+                    <span class="indicador-valor">@reporte.PedidosHoy</span>
+                    <span class="indicador-label">Pedidos de hoy</span>
+                </div>
+            </div>
+            <div class="indicador-card">
+                <div class="indicador-icono" style="background:#FEF3E2;">
+                    <i class="bi bi-hourglass-split" style="color:#854F0B;"></i>
+                </div>
+                <div class="indicador-datos">
+                    <span class="indicador-valor">@reporte.PedidosPendientes</span>
+                    <span class="indicador-label">Pendientes</span>
+                </div>
+            </div>
+            <div class="indicador-card">
+                <div class="indicador-icono" style="background:#EAF3DE;">
+                    <i class="bi bi-check-circle" style="color:#3B6D11;"></i>
+                </div>
+                <div class="indicador-datos">
+                    <span class="indicador-valor">@reporte.EntregadosHoy</span>
+                    <span class="indicador-label">Entregados hoy</span>
+                </div>
+            </div>
+            <div class="indicador-card">
+                <div class="indicador-icono" style="background:#EEF2FF;">
+                    <i class="bi bi-people" style="color:#3730A3;"></i>
+                </div>
+                <div class="indicador-datos">
+                    <span class="indicador-valor">@reporte.ClientesRegistrados</span>
+                    <span class="indicador-label">Clientes registrados</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- FILA: GRÁFICO + TOP 5 -->
+        <div class="dashboard-fila mb-4">
+
+            <!-- 4.2 GRÁFICO ÚLTIMOS 7 DÍAS -->
+            <div class="dashboard-card dashboard-card-grande">
+                <div class="dashboard-card-header">
+                    <i class="bi bi-bar-chart me-2"></i> Pedidos últimos 7 días
+                </div>
+                <div class="dashboard-card-body">
+                    @if (reporte.PedidosUltimos7Dias == null || !reporte.PedidosUltimos7Dias.Any(d => d.Cantidad > 0))
+                    {
+                        <div class="dashboard-vacio">
+                            <i class="bi bi-bar-chart" style="font-size:2rem;"></i>
+                            <p>No hay pedidos en los últimos 7 días</p>
+                        </div>
+                    }
+                    else
+                    {
+                        var maxCantidad = reporte.PedidosUltimos7Dias.Max(d => d.Cantidad);
+                        <div class="grafico-barras">
+                            @foreach (var dia in reporte.PedidosUltimos7Dias)
+                            {
+                                var altura = maxCantidad > 0 ? (dia.Cantidad * 100 / maxCantidad) : 0;
+                                <div class="grafico-barra-col">
+                                    <span class="grafico-valor">@(dia.Cantidad > 0 ? dia.Cantidad.ToString() : "")</span>
+                                    <div class="grafico-barra-wrap">
+                                        <div class="grafico-barra" style="height:@(altura)%;"></div>
+                                    </div>
+                                    <span class="grafico-dia">@dia.Dia</span>
+                                    <span class="grafico-fecha">@dia.Fecha</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- 4.3 TOP 5 PRODUCTOS -->
+            <div class="dashboard-card dashboard-card-chico">
+                <div class="dashboard-card-header">
+                    <i class="bi bi-trophy me-2"></i> Top 5 más solicitados
+                </div>
+                <div class="dashboard-card-body">
+                    @if (reporte.Top5Productos == null || !reporte.Top5Productos.Any())
+                    {
+                        <div class="dashboard-vacio">
+                            <i class="bi bi-trophy" style="font-size:2rem;"></i>
+                            <p>Sin datos esta semana</p>
+                        </div>
+                    }
+                    else
+                    {
+                        var maxUnidades = reporte.Top5Productos.Max(p => p.TotalUnidades);
+                        @foreach (var producto in reporte.Top5Productos)
+                        {
+                            var porcentaje = maxUnidades > 0 ? (producto.TotalUnidades * 100 / maxUnidades) : 0;
+                            <div class="top5-item">
+                                <div class="top5-encabezado">
+                                    <span class="top5-posicion">#@producto.Posicion</span>
+                                    <span class="top5-nombre">@producto.NombreProducto</span>
+                                    <span class="top5-cantidad">@producto.TotalUnidades u.</span>
+                                </div>
+                                <div class="top5-barra-wrap">
+                                    <div class="top5-barra" style="width:@(porcentaje)%;"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- FILA: ÚLTIMOS PEDIDOS + VENTAS FUTURO + ACCESOS RÁPIDOS -->
+        <div class="dashboard-fila mb-4">
+
+            <!-- 4.5 ÚLTIMOS PEDIDOS -->
+            <div class="dashboard-card dashboard-card-grande">
+                <div class="dashboard-card-header">
+                    <i class="bi bi-clock-history me-2"></i> Últimos pedidos
+                </div>
+                <div class="dashboard-card-body">
+                    @if (reporte.UltimosPedidos == null || !reporte.UltimosPedidos.Any())
+                    {
+                        <div class="dashboard-vacio">
+                            <i class="bi bi-inbox" style="font-size:2rem;"></i>
+                            <p>No hay pedidos registrados</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <table class="table-modern">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Cliente</th>
+                                    <th>Fecha</th>
+                                    <th>Estado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var pedido in reporte.UltimosPedidos)
+                                {
+                                    <tr>
+                                        <td><strong>#@pedido.IdPedido</strong></td>
+                                        <td>@pedido.NombreCliente</td>
+                                        <td>@pedido.FechaPedido.ToString("dd/MM/yy HH:mm")</td>
+                                        <td>
+                                            <span class="badge-estado @ObtenerClaseBadge(pedido.Estado)">
+                                                @pedido.Estado
+                                            </span>
+                                        </td>
+                                        <td>
+
+                                            <button class="btn btn-ver btn-sm"
+                                                    @onclick='() => NavManager.NavigateTo($"/pedido/detalle/{pedido.IdPedido}")'>
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        <div class="mt-2 text-end">
+                            <a href="/pedido" style="color:var(--loza-naranja); font-size:0.85rem;">
+                                Ver todos los pedidos →
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+
+                <!-- 4.4 RESUMEN MENSUAL DE VENTAS -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <i class="bi bi-cash-coin me-2"></i> Resumen mensual de ventas
+                    </div>
+                    <div class="dashboard-card-body">
+                        @if (reporte.ResumenVentasMes == null || reporte.ResumenVentasMes.CantidadVentas == 0)
+                        {
+                            <div class="dashboard-vacio">
+                                <i class="bi bi-cash-coin" style="font-size:2rem;"></i>
+                                <p>Sin ventas este mes</p>
+                            </div>
+                        }
+                        else
+                        {
+                            var r = reporte.ResumenVentasMes;
+                            var cultura = new System.Globalization.CultureInfo("es-AR");
+                            <div class="indicador-datos mb-3">
+                                <span class="indicador-valor">@r.Facturacion.ToString("C0", cultura)</span>
+                                <span class="indicador-label">Facturación del mes</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <div class="indicador-datos">
+                                    <span class="indicador-valor">@r.CantidadVentas</span>
+                                    <span class="indicador-label">Ventas</span>
+                                </div>
+                                <div class="indicador-datos">
+                                    <span class="indicador-valor">@r.PromedioPorOperacion.ToString("C0", cultura)</span>
+                                    <span class="indicador-label">Promedio por operación</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- 4.6 ACCESOS RÁPIDOS -->
+                <div class="dashboard-card">
+                    <div class="dashboard-card-header">
+                        <i class="bi bi-lightning me-2"></i> Accesos rápidos
+                    </div>
+                    <div class="dashboard-card-body">
+                        <div class="accesos-rapidos">
+                            <a href="/pedido/crear" class="acceso-btn">
+                                <i class="bi bi-plus-circle"></i>
+                                <span>Nuevo pedido</span>
+                            </a>
+                            <a href="/crear/cliente" class="acceso-btn">
+                                <i class="bi bi-person-plus"></i>
+                                <span>Agregar cliente</span>
+                            </a>
+                            <a href="/pedido" class="acceso-btn">
+                                <i class="bi bi-list-check"></i>
+                                <span>Ver pedidos</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    }
 </div>
+
+@code {
+    private ReporteViewModel? reporte;
+    private bool cargando = true;
+    private string? errorMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            reporte = await ReporteService.ObtenerReporteAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private string ObtenerClaseBadge(string estado) => estado switch
+    {
+        "Pendiente" => "badge-pendiente",
+        "Entregado" => "badge-entregado",
+        "Cancelado" => "badge-cancelado",
+        _ => ""
+    };
+}

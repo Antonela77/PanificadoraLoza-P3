@@ -12,7 +12,7 @@
 
         <!-- INICIO: ambos roles -->
         <div class="nav-item">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+            <NavLink class="nav-link" href="inicio" Match="NavLinkMatch.All">
                 <span class="menu-icon">
                     <i class="bi bi-house-door"></i>
                 </span>
@@ -124,7 +124,7 @@
         private async Task CerrarSesion()
         {
             await Proveedor.Logout();
-            NavManager.NavigateTo("/login");
+            NavManager.NavigateTo("/");
         }
     }
 

@@ -101,6 +101,7 @@ app.ObtenerUnidadesVentaEndPoint();
 app.ActualizarUnidadVentaEndPoint();
 app.EliminarUnidadVentaEndPoint();
 
+app.ObtenerReporteEndPoint();
 // Recetas
 app.CrearRecetaEndPoint();
 app.ObtenerTodasRecetasEndPoint();
