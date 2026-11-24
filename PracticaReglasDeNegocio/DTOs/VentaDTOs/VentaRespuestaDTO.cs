@@ -19,5 +19,7 @@ namespace PracticaReglasDeNegocio.DTOs.VentaDTOs
         public DateTime FechaRegistro { get; set; }
         public int? IdVentaCorregida { get; set; }
         public List<DetalleVentaRespuestaDTO> Detalles { get; set; } = new();
+        public DateTime? FechaEdicion { get; set; }
+        public string? NombreUsuarioEdicion { get; set; }
     }
 }

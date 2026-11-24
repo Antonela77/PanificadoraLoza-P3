@@ -7,6 +7,53 @@
 @inject SesionUsuario Sesion
 @inject NavigationManager NavManager
 
+
+<style>
+    .venta-toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #fff;
+        border: 1px solid var(--badge-entr-brd);
+        border-left: 5px solid #3B6D11;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+        padding: 14px 16px;
+        max-width: 420px;
+        animation: venta-toast-entra 0.25s ease-out;
+    }
+
+    .venta-toast-cerrar {
+        background: none;
+        border: none;
+        color: var(--loza-muted);
+        font-size: 1.3rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0 4px;
+    }
+
+        .venta-toast-cerrar:hover {
+            color: var(--loza-oscuro);
+        }
+
+    @@keyframes venta-toast-entra {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+</style>
+
 <div class="page-container">
     <div class="section-header">
         <h1 style="margin-bottom:0; flex-shrink:0;">Ventas</h1>
@@ -30,8 +77,12 @@
 
     @if (mensajeExito != null)
     {
-        <div class="alert-success-loza mb-3">
-            <i class="bi bi-check-circle me-1"></i> @mensajeExito
+        <div class="venta-toast" role="status">
+            <i class="bi bi-check-circle-fill" style="color:#3B6D11; font-size:1.5rem;"></i>
+            <div style="font-weight:700; color: var(--loza-oscuro);">@mensajeExito</div>
+            <button type="button" class="venta-toast-cerrar" title="Cerrar" @onclick="() => mensajeExito = null">
+                <i class="bi bi-x"></i>
+            </button>
         </div>
     }
 
@@ -114,6 +165,10 @@
                             {
                                 <span class="badge-estado badge-entregado">ACTIVA</span>
                             }
+                            @if (v.EstaEditada)
+                            {
+                                <span class="badge-estado badge-enproceso" style="margin-left:6px;">EDITADA</span>
+                            }
                         </td>
                         <td style="text-align:right; white-space:nowrap;">
                             <button class="btn btn-ver btn-sm" title="Ver detalle" @onclick="() => AbrirDetalle(v)">
@@ -121,7 +176,7 @@
                             </button>
                             @if (!v.EstaAnulada)
                             {
-                                <button class="btn btn-editar btn-sm" title="Corregir venta" @onclick="() => Corregir(v)">
+                                <button class="btn btn-editar btn-sm" title="Editar venta" @onclick="() => Corregir(v)">
                                     <i class="bi bi-pencil-square"></i>
                                 </button>
                                 <button class="btn btn-danger btn-sm" title="Anular venta" @onclick="() => AbrirAnular(v)">
@@ -177,6 +232,13 @@
                         <span class="detalle-campo-label">Entrega</span>
                         <span class="detalle-campo-valor">@ventaDetalle.TipoEntregaNombre</span>
                     </div>
+                    @if (ventaDetalle.EstaEditada)
+                    {
+                        <div>
+                            <span class="detalle-campo-label">Editada</span>
+                            <span class="detalle-campo-valor">@ventaDetalle.FechaEdicion?.ToString("dd/MM/yyyy HH:mm") · @ventaDetalle.NombreUsuarioEdicion</span>
+                        </div>
+                    }
                     @if ((ventaDetalle.FechaRegistro - ventaDetalle.Fecha).TotalMinutes > 5)
                     {
                         <div>
@@ -248,7 +310,6 @@
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Anular venta #@ventaAAnular.IdVenta</h5>
-                    <p class="modal-loza-subtitle">@ventaAAnular.NombreCliente · @Moneda(ventaAAnular.Total)</p>
                 </div>
                 <button class="modal-loza-close" @onclick="CerrarAnular"><i class="bi bi-x-lg"></i></button>
             </div>
@@ -286,6 +347,9 @@
     [Parameter, SupplyParameterFromQuery(Name = "registrada")]
     public int? IdVentaRegistrada { get; set; }
 
+    [Parameter, SupplyParameterFromQuery(Name = "editada")]
+    public int? IdVentaEditada { get; set; }
+
     private string? mensajeExito;
 
     private List<VentaRespuestaViewModel> ventasBackup = new();
@@ -320,7 +384,12 @@
 
         if (IdVentaRegistrada.HasValue)
         {
-            mensajeExito = $"Venta #{IdVentaRegistrada} registrada correctamente.";
+            mensajeExito = $"Venta #{IdVentaRegistrada} registrada exitosamente";
+            _ = OcultarMensaje();
+        }
+        if (IdVentaEditada.HasValue)
+        {
+            mensajeExito = $"Venta #{IdVentaEditada} editada exitosamente";
             _ = OcultarMensaje();
         }
     }
@@ -438,7 +507,7 @@
         }
     }
     private void Corregir(VentaRespuestaViewModel venta) =>
-    NavManager.NavigateTo($"/ventas/crear?corregir={venta.IdVenta}");
+    NavManager.NavigateTo($"/ventas/crear?editar={venta.IdVenta}");
 
     // Venta nueva que reemplazó a esta, si fue corregida
     private int? ReemplazadaPor(VentaRespuestaViewModel venta) =>

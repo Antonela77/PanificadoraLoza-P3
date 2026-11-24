@@ -26,6 +26,7 @@ namespace PracticaRepositorio.Repositorios.VentaRepositorio
                 return await _contexto.Ventas
                     .Include(v => v.Cliente)
                     .Include(v => v.Usuario)
+                    .Include(v => v.UsuarioEdicion)
                     .Include(v => v.Detalles.Where(d => !d.Borrado))
                         .ThenInclude(d => d.UnidadVenta)
                             .ThenInclude(u => u!.TipoProducto)
@@ -46,6 +47,7 @@ namespace PracticaRepositorio.Repositorios.VentaRepositorio
                 return await _contexto.Ventas
                     .Include(v => v.Cliente)
                     .Include(v => v.Usuario)
+                    .Include(v => v.UsuarioEdicion)
                     .Include(v => v.Detalles.Where(d => !d.Borrado))
                         .ThenInclude(d => d.UnidadVenta)
                             .ThenInclude(u => u!.TipoProducto)

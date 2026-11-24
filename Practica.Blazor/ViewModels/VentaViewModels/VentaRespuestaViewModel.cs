@@ -36,5 +36,8 @@ namespace Practica.Blazor.ViewModels.VentaViewModels
         public bool EsEnvio => TipoEntrega == 2;
         public DateTime FechaRegistro { get; set; }
         public int? IdVentaCorregida { get; set; }
+        public DateTime? FechaEdicion { get; set; }
+        public string? NombreUsuarioEdicion { get; set; }
+        public bool EstaEditada => FechaEdicion.HasValue;
     }
 }

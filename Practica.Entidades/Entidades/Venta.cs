@@ -17,5 +17,8 @@ namespace Practica.Entidades.Entidades
         public int? IdVentaCorregida { get; set; }
         public ICollection<DetalleVenta> Detalles { get; set; } = new List<DetalleVenta>();
         public int? IdPedido { get; set; }
+        public DateTime? FechaEdicion { get; set; }
+        public int? IdUsuarioEdicion { get; set; }
+        public Usuarios? UsuarioEdicion { get; set; }
     }
 }

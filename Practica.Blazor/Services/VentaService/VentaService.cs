@@ -65,6 +65,17 @@ namespace Practica.Blazor.Services.VentaService
             if (!httpResponse.IsSuccessStatusCode)
                 throw new Exception("Error del servidor al anular la venta.");
         }
+        public async Task EditarAsync(EditarVentaSolicitudDTO solicitud)
+        {
+            var httpResponse = await _http.PutAsJsonAsync("/venta/editar", solicitud);
+            var response = await httpResponse.Content.ReadFromJsonAsync<EditarVentaEnvoltorio>();
+
+            if (response?.ErroresValidacion?.Any() == true)
+                throw new Exception(response.ErroresValidacion.First().ErrorMessage);
+
+            if (!httpResponse.IsSuccessStatusCode)
+                throw new Exception("Error del servidor al editar la venta.");
+        }
 
         private static VentaRespuestaViewModel MapearVenta(VentaRespuestaDTO dto)
         {

@@ -46,6 +46,15 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                    .OnDelete(DeleteBehavior.Restrict);
 
             builder.Property(v => v.IdPedido).HasColumnName("pedido");
+
+
+            builder.Property(v => v.FechaEdicion).HasColumnName("fechaEdicion");
+            builder.Property(v => v.IdUsuarioEdicion).HasColumnName("usuarioEdicion");
+
+            builder.HasOne(v => v.UsuarioEdicion)
+                   .WithMany()
+                   .HasForeignKey(v => v.IdUsuarioEdicion)
+                   .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

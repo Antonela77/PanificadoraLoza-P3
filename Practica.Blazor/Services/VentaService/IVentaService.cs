@@ -13,5 +13,6 @@ namespace Practica.Blazor.Services.VentaService
 
         // No borra: anula la venta y deja registrado el motivo
         Task EliminarAsync(EliminarVentaSolicitudDTO solicitud);
+        Task EditarAsync(EditarVentaSolicitudDTO solicitud);
     }
 }

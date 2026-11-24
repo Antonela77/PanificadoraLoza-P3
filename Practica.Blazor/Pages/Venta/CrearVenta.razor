@@ -176,8 +176,8 @@
         <div class="modal-loza" style="max-width:440px;">
             <div class="modal-loza-header">
                 <div>
-                    <h5 class="modal-loza-title">Venta sin registrar</h5>
-                    <p class="modal-loza-subtitle">Tenés una venta a medio cargar</p>
+                    <h5 class="modal-loza-title">@(ventaOriginal != null ? "Cambios sin guardar" : "Venta sin registrar")</h5>
+                    <p class="modal-loza-subtitle">@(ventaOriginal != null ? "Tenés cambios sin guardar" : "Tenés una venta a medio cargar")</p>
                 </div>
             </div>
             <div class="modal-loza-body">
@@ -194,7 +194,7 @@
 }
 
 <div class="page-container">
-    <h3>Nueva venta</h3>
+    <h3>@(ventaOriginal != null ? $"Editar venta #{ventaOriginal.IdVenta}" : "Nueva venta")</h3>
 
     <div class="form-container venta-crear-container">
         @if (isLoading)
@@ -210,8 +210,7 @@
             {
                 <div class="venta-correccion mb-3">
                     <i class="bi bi-pencil-square me-1"></i>
-                    Estás corrigiendo la <strong>venta #@ventaOriginal.IdVenta</strong>. Al registrar esta venta, la #@ventaOriginal.IdVenta
-                    queda anulada y se reemplaza por esta. Los productos que ya estaban conservan su precio original.
+                    Estás editando la <strong>venta #@ventaOriginal.IdVenta</strong>
                 </div>
             }
 
@@ -388,7 +387,7 @@
                     {
                         <i class="bi bi-check-lg me-1"></i>
                     }
-                    Registrar venta
+                    @(ventaOriginal != null ? "Guardar cambios" : "Registrar venta")
                 </button>
             </div>
         }
@@ -399,9 +398,9 @@
     // DNI reservado del cliente "Consumidor final": no se ofrece como opción repetida
     private const string DniConsumidorFinal = "00000000";
 
-    // Llega desde el listado: /ventas/crear?corregir=15
-    [Parameter, SupplyParameterFromQuery(Name = "corregir")]
-    public int? IdVentaACorregir { get; set; }
+    // Llega desde el listado: /ventas/crear?editar=15
+    [Parameter, SupplyParameterFromQuery(Name = "editar")]
+    public int? IdVentaAEditar { get; set; }
 
     private VentaRespuestaViewModel? ventaOriginal;
     private string toastDetalle = "Ya podés cargar la siguiente.";
@@ -477,8 +476,8 @@
             clientes = todosClientes.Where(c => c.Dni != DniConsumidorFinal).ToList();
             productos = await TipoProductoService.ObtenerTodosAsync();
 
-            if (IdVentaACorregir.HasValue)
-                await CargarCorreccion(IdVentaACorregir.Value);
+            if (IdVentaAEditar.HasValue)
+                await CargarVentaAEditar(IdVentaAEditar.Value);
         }
         catch (Exception ex)
         {
@@ -490,14 +489,14 @@
         }
     }
 
-    // Carga la venta original: al registrar, se crea una nueva y la original queda anulada
-    private async Task CargarCorreccion(int idVenta)
+    // Carga la venta que se va a editar: al guardar se actualiza la misma venta (mismo número)
+    private async Task CargarVentaAEditar(int idVenta)
     {
         var original = await VentaService.ObtenerPorIdAsync(idVenta);
 
         if (original.EstaAnulada)
         {
-            errorMessage = $"La venta #{idVenta} ya está anulada: no se puede corregir.";
+            errorMessage = $"La venta #{idVenta} está anulada: no se puede editar.";
             return;
         }
 
@@ -516,7 +515,7 @@
         {
             IdUnidadVenta = d.IdUnidadVenta,
             NombreProducto = d.NombreProducto,
-            NombreUnidad = d.Unidad,
+            NombreUnidad = NombreUnidadCorto(d.Unidad),
             Cantidad = d.Cantidad,
             Precio = d.Precio
         }).ToList();
@@ -686,11 +685,36 @@
         guardando = true;
         try
         {
+            // Edición de una venta existente: se actualiza la misma venta, conserva su número
+            if (ventaOriginal != null)
+            {
+                var idEditada = ventaOriginal.IdVenta;
+
+                await VentaService.EditarAsync(new EditarVentaSolicitudDTO
+                {
+                    IdVenta = idEditada,
+                    IdUsuario = Sesion.IdUsuario,
+                    IdCliente = idClienteSel > 0 ? idClienteSel : (int?)null,
+                    MetodoPago = metodoPagoSel,
+                    TipoEntrega = tipoEntregaSel,
+                    Fecha = fechaVenta,
+                    Detalles = lineas.Select(l => new CrearDetalleVentaSolicitudDTO
+                    {
+                        IdUnidadVenta = l.IdUnidadVenta,
+                        Cantidad = l.Cantidad
+                    }).ToList()
+                });
+
+                // vuelve al listado, donde se avisa que la venta fue editada
+                permitirSalir = true;
+                NavManager.NavigateTo($"/ventas?editada={idEditada}");
+                return;
+            }
+
             var idVenta = await VentaService.CrearAsync(new CrearVentaSolicitudDTO
             {
                 IdCliente = idClienteSel > 0 ? idClienteSel : (int?)null,
                 IdUsuario = Sesion.IdUsuario,
-                CorrigeVentaId = ventaOriginal?.IdVenta,
                 MetodoPago = metodoPagoSel,
                 TipoEntrega = tipoEntregaSel,
                 Fecha = fechaVenta == fechaInicial ? null : fechaVenta,
@@ -701,17 +725,10 @@
                 }).ToList()
             });
 
-            var corregida = ventaOriginal?.IdVenta;
-            toastDetalle = corregida.HasValue
-                ? $"La venta #{corregida} quedó anulada y reemplazada por esta."
-                : "Ya podés cargar la siguiente.";
+            toastDetalle = "Ya podés cargar la siguiente.";
 
             // Se queda en el formulario, limpio, listo para la siguiente venta
             LimpiarFormulario();
-
-            // Saca el ?corregir=... de la dirección, para que recargar la página no reabra la corrección
-            if (corregida.HasValue)
-                NavManager.NavigateTo("/ventas/crear", replace: true);
 
             _ = MostrarToast(idVenta);
         }

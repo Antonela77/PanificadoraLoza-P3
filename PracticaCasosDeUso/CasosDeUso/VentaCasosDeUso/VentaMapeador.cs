@@ -38,7 +38,9 @@ namespace PracticaCasosDeUso.CasosDeUso.VentaCasosDeUso
                 TipoEntregaNombre = NombreEntrega(v.TipoEntrega.ToString()),
                 MotivoAnulacion = v.MotivoAnulacion,
                 Total = detalles.Sum(d => d.Subtotal),
-                Detalles = detalles
+                Detalles = detalles,
+                FechaEdicion = v.FechaEdicion,
+                NombreUsuarioEdicion = v.UsuarioEdicion?.NombreUsuario
             };
         }
 

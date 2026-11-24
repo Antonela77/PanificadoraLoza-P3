@@ -72,5 +72,21 @@ namespace PracticaProgramacion.WebApi.EndPoints
 
             return app;
         }
+
+        // Editar una venta: conserva su número y queda marcada como editada
+        public static WebApplication EditarVentaEndPoint(this WebApplication app)
+        {
+            app.MapPut("/venta/editar", async (EditarVentaSolicitudDTO request, IEditarVentaControlador controller) =>
+            {
+                var resultado = await controller.EditarVenta(request);
+
+                if (resultado.ErroresValidacion != null && resultado.ErroresValidacion.Any())
+                    return Results.BadRequest(resultado);
+                else
+                    return Results.Ok(resultado);
+            });
+
+            return app;
+        }
     }
 }
