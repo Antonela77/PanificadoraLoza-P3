@@ -73,6 +73,19 @@ namespace PracticaRepositorio.Repositorios.ClienteRepositorio
             }
 
         }
+        public async Task<List<Cliente>> ObtenerClientesBorrados()
+        {
+            try
+            {
+                return await _contexto.Clientes
+                    .Where(c => c.Borrado)   // solo los eliminados
+                    .ToListAsync();
+            }
+            catch (MySqlException ex)
+            {
+                throw new DBMySqlException(ex.Number, ex.Message);
+            }
+        }
         public async Task<Cliente> ObtenerClientePorId(int idCliente)
         {
             try
