@@ -1,5 +1,6 @@
 @page "/ventas/crear"
 @using Practica.Blazor.Auth
+@using Practica.Blazor.Components
 @using Practica.Blazor.Services.ClienteService
 @using Practica.Blazor.Services.TipoProductoService
 @using Practica.Blazor.Services.UnidadVentaService
@@ -7,6 +8,8 @@
 @using Practica.Blazor.ViewModels.ClienteViewModels
 @using Practica.Blazor.ViewModels.TipoProductoViewModels
 @using Practica.Blazor.ViewModels.UnidadVentaViewModels
+@using Practica.Blazor.ViewModels.VentaViewModels
+@using Practica.Entidades.Enums
 @using PracticaReglasDeNegocio.DTOs.VentaDTOs
 @inject IClienteService ClienteService
 @inject ITipoProductoService TipoProductoService
@@ -18,8 +21,67 @@
 <style>
     .venta-crear-container {
         max-width: 860px;
+        border: 1px solid var(--loza-borde);
+        box-shadow: 0 10px 30px rgba(92, 26, 26, 0.18), 0 2px 6px rgba(92, 26, 26, 0.10);
     }
 
+    .venta-cliente-datos {
+        background: var(--loza-crema);
+        border: 1px solid var(--loza-borde);
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-top: 12px;
+    }
+
+    .venta-correccion {
+        background: var(--badge-pend-bg);
+        border: 1px solid var(--badge-pend-brd);
+        color: var(--badge-pend-txt);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+    }
+
+    .venta-cliente-fecha {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+    }
+
+    .venta-pago-fila {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        max-width: 560px;
+    }
+
+    /* Tabla del detalle: columnas de ancho fijo y contenido centrado para que quede pareja */
+    .venta-tabla {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+        .venta-tabla th,
+        .venta-tabla td {
+            vertical-align: middle;
+        }
+
+        .venta-tabla .col-centro {
+            text-align: center;
+        }
+
+        .venta-tabla .col-derecha {
+            text-align: right;
+        }
+
+    .venta-opciones-fila {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 12px;
+    }
+
+    /* Fila para agregar productos: todas las cajas alineadas por abajo y con la misma altura */
     .venta-agregar-fila {
         display: grid;
         grid-template-columns: 2fr 2fr 110px auto;
@@ -27,12 +89,109 @@
         align-items: end;
     }
 
+        .venta-agregar-fila > div {
+            min-width: 0;
+        }
+
+        .venta-agregar-fila .btn-crear {
+            height: 42px;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+    /* Aviso flotante: aparece, se queda unos segundos y se va solo */
+    .venta-toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 2000;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #fff;
+        border: 1px solid var(--badge-entr-brd);
+        border-left: 5px solid #3B6D11;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+        padding: 14px 16px;
+        max-width: 420px;
+        animation: venta-toast-entra 0.25s ease-out;
+    }
+
+    .venta-toast-cerrar {
+        background: none;
+        border: none;
+        color: var(--loza-muted);
+        font-size: 1.3rem;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0 4px;
+    }
+
+        .venta-toast-cerrar:hover {
+            color: var(--loza-oscuro);
+        }
+
+    @@keyframes venta-toast-entra {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
     @@media (max-width: 700px) {
-        .venta-agregar-fila {
+        .venta-agregar-fila,
+        .venta-cliente-fecha,
+        .venta-pago-fila,
+        .venta-opciones-fila {
             grid-template-columns: 1fr;
         }
     }
 </style>
+
+@* Si hay una venta a medio cargar: avisa antes de salir de la pantalla *@
+<NavigationLock OnBeforeInternalNavigation="AlNavegar" ConfirmExternalNavigation="@TieneDatosSinGuardar" />
+
+@if (toastVisible)
+{
+    <div class="venta-toast" role="status">
+        <i class="bi bi-check-circle-fill" style="color:#3B6D11; font-size:1.5rem;"></i>
+        <div>
+            <div style="font-weight:700; color: var(--loza-oscuro);">Venta #@ultimaVentaId registrada</div>
+            <div style="font-size:0.85rem; color: var(--loza-muted);">@toastDetalle</div>
+        </div>
+        <button type="button" class="btn btn-ver btn-sm" @onclick='() => NavManager.NavigateTo("/ventas")'>Ver ventas</button>
+        <button type="button" class="venta-toast-cerrar" title="Cerrar" @onclick="CerrarToast"><i class="bi bi-x"></i></button>
+    </div>
+}
+
+@if (mostrarConfirmarSalida)
+{
+    <div class="modal-loza-overlay">
+        <div class="modal-loza" style="max-width:440px;">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Venta sin registrar</h5>
+                    <p class="modal-loza-subtitle">Tenés una venta a medio cargar</p>
+                </div>
+            </div>
+            <div class="modal-loza-body">
+                <p style="font-size:0.92rem; color: var(--loza-texto);">
+                    Si salís ahora vas a perder lo que cargaste. ¿Querés seguir completando la venta?
+                </p>
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="SalirSinGuardar">Salir sin guardar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="SeguirCargando">Seguir cargando</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 <div class="page-container">
     <h3>Nueva venta</h3>
@@ -47,63 +206,78 @@
         }
         else
         {
+            @if (ventaOriginal != null)
+            {
+                <div class="venta-correccion mb-3">
+                    <i class="bi bi-pencil-square me-1"></i>
+                    Estás corrigiendo la <strong>venta #@ventaOriginal.IdVenta</strong>. Al registrar esta venta, la #@ventaOriginal.IdVenta
+                    queda anulada y se reemplaza por esta. Los productos que ya estaban conservan su precio original.
+                </div>
+            }
+
             <div class="mb-3">
                 <label class="form-label">Vendedor</label>
                 <div style="font-weight:600; color: var(--loza-oscuro);">@Sesion.NombreUsuario</div>
             </div>
 
-            <div class="mb-3">
-                <label class="form-label">Cliente</label>
-                <select class="form-input" @onchange="OnClienteChange">
-                    <option value="0" selected="@(idClienteSel == 0)">Consumidor final</option>
-                    @foreach (var c in clientes)
-                    {
-                        <option value="@c.IdCliente" selected="@(idClienteSel == c.IdCliente)">@NombreCompleto(c)</option>
-                    }
-                </select>
-                <small style="color: var(--loza-muted);">Si no elegís un cliente, la venta se registra a nombre de Consumidor final.</small>
+            <div class="venta-cliente-fecha mb-3">
+                <div>
+                    <label class="form-label">Cliente</label>
+                    <SelectorBuscable TItem="ClienteRespuestaViewModel"
+                                      Items="clientes"
+                                      ValueSelector="c => c.IdCliente"
+                                      TextSelector="NombreCompleto"
+                                      DetailSelector="DetalleCliente"
+                                      @bind-Value="idClienteSel"
+                                      Placeholder="Consumidor final" />
+                </div>
+                <div>
+                    <label class="form-label">Fecha de la venta</label>
+                    <input type="datetime-local" class="form-input"
+                           max="@FechaMaxima"
+                           @bind="fechaVenta"
+                           @bind:format="yyyy-MM-ddTHH:mm" />
+                </div>
             </div>
+
+            @if (clienteSeleccionado != null)
+            {
+                <div class="venta-cliente-datos mb-3" style="margin-top:0;">
+                    <div class="detalle-cliente-campos">
+                        <div>
+                            <span class="detalle-campo-label">Documento</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Dni)</span>
+                        </div>
+                        <div>
+                            <span class="detalle-campo-label">Domicilio</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Direccion)</span>
+                        </div>
+                        <div>
+                            <span class="detalle-campo-label">Teléfono</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Telefono)</span>
+                        </div>
+                        <div>
+                            <span class="detalle-campo-label">Correo</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Correo)</span>
+                        </div>
+                    </div>
+                </div>
+            }
 
             <h5 style="margin-top:24px;">Productos</h5>
 
-            <div class="venta-agregar-fila mb-2">
-                <div>
-                    <label class="form-label">Producto</label>
-                    <select class="form-input" @onchange="OnProductoChange">
-                        <option value="0" selected="@(idTipoProductoSel == 0)">-- Seleccioná un producto --</option>
-                        @foreach (var p in productos)
-                        {
-                            <option value="@p.IdTipoProducto" selected="@(idTipoProductoSel == p.IdTipoProducto)">@p.TipoProducto</option>
-                        }
-                    </select>
-                </div>
-                <div>
-                    <label class="form-label">Unidad de venta</label>
-                    <select class="form-input" @onchange="OnUnidadChange" disabled="@(idTipoProductoSel == 0 || cargandoUnidades)">
-                        <option value="0" selected="@(idUnidadVentaSel == 0)">-- Seleccioná --</option>
-                        @foreach (var u in unidadesDisponibles)
-                        {
-                            <option value="@u.IdUnidadVenta" selected="@(idUnidadVentaSel == u.IdUnidadVenta)">@u.Descripcion</option>
-                        }
-                    </select>
-                </div>
-                <div>
-                    <label class="form-label">Cantidad</label>
-                    <input type="number" min="1" step="1" class="form-input" @bind="cantidad" />
-                </div>
-                <div>
-                    <button type="button" class="btn btn-crear" @onclick="AgregarLinea">
-                        <i class="bi bi-plus-lg me-1"></i> Agregar
-                    </button>
-                </div>
+            @* al elegir un producto se agrega solo al detalle (cantidad 1, primera unidad) *@
+            <div class="mb-2" style="max-width:420px;">
+                <label class="form-label">Producto</label>
+                <SelectorBuscable @key="selectorKey"
+                                  TItem="TipoProductoRespuestaViewModel"
+                                  Items="productos"
+                                  ValueSelector="p => p.IdTipoProducto"
+                                  TextSelector="p => p.TipoProducto"
+                                  Value="0"
+                                  ValueChanged="OnProductoSeleccionado"
+                                  Placeholder="Escribí para buscar un producto" />
             </div>
-
-            @if (idTipoProductoSel != 0 && !cargandoUnidades && unidadesDisponibles.Count == 0)
-            {
-                <p style="color: var(--loza-muted); font-style: italic; font-size:0.88rem;">
-                    Este producto todavía no tiene precios cargados. Cargalos desde la pantalla Productos.
-                </p>
-            }
 
             @if (!string.IsNullOrEmpty(errorLinea))
             {
@@ -116,14 +290,22 @@
             }
             else
             {
-                <table class="table table-detalles">
+                <table class="table table-detalles venta-tabla">
+                    <colgroup>
+                        <col style="width:26%;" />
+                        <col style="width:25%;" />
+                        <col style="width:15%;" />
+                        <col style="width:15%;" />
+                        <col style="width:19%;" />
+                        <col style="width:60px;" />
+                    </colgroup>
                     <thead>
                         <tr>
                             <th style="text-align:left;">Producto</th>
-                            <th style="text-align:left;">Unidad</th>
-                            <th style="text-align:right;">Cant.</th>
-                            <th style="text-align:right;">Precio</th>
-                            <th style="text-align:right;">Subtotal</th>
+                            <th class="col-centro">Unidad</th>
+                            <th class="col-centro">Cantidad</th>
+                            <th class="col-derecha">Precio</th>
+                            <th class="col-derecha">Subtotal</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -132,10 +314,30 @@
                         {
                             <tr>
                                 <td>@l.NombreProducto</td>
-                                <td>@l.NombreUnidad</td>
-                                <td style="text-align:right;">@l.Cantidad</td>
-                                <td style="text-align:right;">@Moneda(l.Precio)</td>
-                                <td style="text-align:right; font-weight:600;">@Moneda(l.Subtotal)</td>
+                                <td class="col-centro">
+                                    @if (unidadesPorProducto.TryGetValue(l.IdTipoProducto, out var unidadesFila) && unidadesFila.Count > 1)
+                                    {
+                                        <select class="form-input" style="width:100%; min-width:170px; max-width:200px; margin:0 auto;" @onchange="e => CambiarUnidad(l, e)">
+                                            @foreach (var u in unidadesFila)
+                                            {
+                                                <option value="@u.IdUnidadVenta" selected="@(u.IdUnidadVenta == l.IdUnidadVenta)">@NombreUnidadCorto(u.Descripcion)</option>
+                                            }
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        @l.NombreUnidad
+                                    }
+                                </td>
+                                <td class="col-centro">
+                                    <input type="number" class="form-input" style="text-align:center; width:90px; margin:0 auto;"
+                                           min="1" max="10000" step="1"
+                                           value="@l.Cantidad"
+                                           onkeydown="if(['-','+','e','E','.',','].includes(event.key)) return false;"
+                                           @onchange="e => CambiarCantidad(l, e)" />
+                                </td>
+                                <td class="col-derecha">@Moneda(l.Precio)</td>
+                                <td class="col-derecha" style="font-weight:600;">@Moneda(l.Subtotal)</td>
                                 <td style="width:60px; text-align:right;">
                                     <button type="button" class="btn btn-danger btn-sm" title="Quitar" @onclick="() => QuitarLinea(l)">
                                         <i class="bi bi-trash"></i>
@@ -151,12 +353,32 @@
                 </p>
             }
 
+            <div class="venta-pago-fila" style="margin-top:24px;">
+                <div>
+                    <label class="form-label">Método de pago</label>
+                    <select class="form-input" @bind="metodoPagoSel">
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Transferencia">Transferencia</option>
+                        <option value="TarjetaDebito">Tarjeta de débito</option>
+                        <option value="TarjetaCredito">Tarjeta de crédito</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">Entrega</label>
+                    <select class="form-input" @bind="tipoEntregaSel">
+                        <option value="EnElLocal">En el local</option>
+                        <option value="EnvioADomicilio">Envío a domicilio</option>
+                    </select>
+                </div>
+            </div>
+
             @if (!string.IsNullOrEmpty(errorMessage))
             {
                 <div class="alert-error-loza mt-3">@errorMessage</div>
             }
 
             <div class="d-flex justify-content-between mt-4">
+                <button type="button" class="btn btn-cancelar" @onclick="Cancelar" disabled="@guardando">Cancelar</button>
                 <button type="button" class="btn btn-guardar" @onclick="GuardarVenta" disabled="@guardando">
                     @if (guardando)
                     {
@@ -168,7 +390,6 @@
                     }
                     Registrar venta
                 </button>
-                <button type="button" class="btn btn-cancelar" @onclick="Cancelar" disabled="@guardando">Cancelar</button>
             </div>
         }
     </div>
@@ -178,8 +399,16 @@
     // DNI reservado del cliente "Consumidor final": no se ofrece como opción repetida
     private const string DniConsumidorFinal = "00000000";
 
+    // Llega desde el listado: /ventas/crear?corregir=15
+    [Parameter, SupplyParameterFromQuery(Name = "corregir")]
+    public int? IdVentaACorregir { get; set; }
+
+    private VentaRespuestaViewModel? ventaOriginal;
+    private string toastDetalle = "Ya podés cargar la siguiente.";
+
     private class LineaVenta
     {
+        public int IdTipoProducto { get; set; }
         public int IdUnidadVenta { get; set; }
         public string NombreProducto { get; set; } = "";
         public string NombreUnidad { get; set; } = "";
@@ -190,29 +419,66 @@
 
     private List<ClienteRespuestaViewModel> clientes = new();
     private List<TipoProductoRespuestaViewModel> productos = new();
-    private List<UnidadVentaRespuestaViewModel> unidadesDisponibles = new();
+    // unidades de venta ya consultadas por producto (para no repetir la consulta)
+    private Dictionary<int, List<UnidadVentaRespuestaViewModel>> unidadesPorProducto = new();
+
+    // cambia en cada alta para que el buscador de producto quede vacío
+    private int selectorKey = 0;
+    private bool agregandoProducto = false;
     private List<LineaVenta> lineas = new();
 
     private int idClienteSel = 0;
-    private int idTipoProductoSel = 0;
-    private int idUnidadVentaSel = 0;
-    private int cantidad = 1;
+
+    private MetodoPago metodoPagoSel = MetodoPago.Efectivo;
+    private TipoEntrega tipoEntregaSel = TipoEntrega.EnElLocal;
+
+    // La fecha viene con "ahora" por defecto. Si no se toca, se manda vacía y el servidor guarda la hora exacta del registro.
+    private DateTime fechaInicial;
+    private DateTime? fechaVenta;
+    private string FechaMaxima => DateTime.Now.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture);
 
     private bool isLoading = true;
-    private bool cargandoUnidades = false;
     private bool guardando = false;
     private string? errorMessage;
     private string? errorLinea;
 
+    // Aviso flotante de "venta registrada"
+    private bool toastVisible = false;
+    private int ultimaVentaId;
+    private int toastToken = 0;
+
+    // Aviso al intentar salir con una venta a medio cargar
+    private bool mostrarConfirmarSalida = false;
+    private bool permitirSalir = false;
+    private string? destinoPendiente;
+
     private decimal total => lineas.Sum(l => l.Subtotal);
+
+    // Hay datos cargados que se perderían al salir
+    private bool TieneDatosSinGuardar => lineas.Count > 0 || idClienteSel > 0;
+
+    private ClienteRespuestaViewModel? clienteSeleccionado =>
+        idClienteSel > 0 ? clientes.FirstOrDefault(c => c.IdCliente == idClienteSel) : null;
+
+    private static DateTime AhoraSinSegundos()
+    {
+        var ahora = DateTime.Now;
+        return new DateTime(ahora.Year, ahora.Month, ahora.Day, ahora.Hour, ahora.Minute, 0);
+    }
 
     protected override async Task OnInitializedAsync()
     {
+        fechaInicial = AhoraSinSegundos();
+        fechaVenta = fechaInicial;
+
         try
         {
             var todosClientes = await ClienteService.ObtenerTodosAsync();
             clientes = todosClientes.Where(c => c.Dni != DniConsumidorFinal).ToList();
             productos = await TipoProductoService.ObtenerTodosAsync();
+
+            if (IdVentaACorregir.HasValue)
+                await CargarCorreccion(IdVentaACorregir.Value);
         }
         catch (Exception ex)
         {
@@ -222,6 +488,38 @@
         {
             isLoading = false;
         }
+    }
+
+    // Carga la venta original: al registrar, se crea una nueva y la original queda anulada
+    private async Task CargarCorreccion(int idVenta)
+    {
+        var original = await VentaService.ObtenerPorIdAsync(idVenta);
+
+        if (original.EstaAnulada)
+        {
+            errorMessage = $"La venta #{idVenta} ya está anulada: no se puede corregir.";
+            return;
+        }
+
+        ventaOriginal = original;
+
+        // "Consumidor final" no está en la lista de clientes: queda sin elegir
+        idClienteSel = clientes.Any(c => c.IdCliente == original.IdCliente) ? original.IdCliente : 0;
+        metodoPagoSel = (MetodoPago)original.MetodoPago;
+        tipoEntregaSel = (TipoEntrega)original.TipoEntrega;
+
+        // Conserva la fecha original, porque es la misma venta
+        var f = original.Fecha;
+        fechaVenta = new DateTime(f.Year, f.Month, f.Day, f.Hour, f.Minute, 0);
+
+        lineas = original.Detalles.Select(d => new LineaVenta
+        {
+            IdUnidadVenta = d.IdUnidadVenta,
+            NombreProducto = d.NombreProducto,
+            NombreUnidad = d.Unidad,
+            Cantidad = d.Cantidad,
+            Precio = d.Precio
+        }).ToList();
     }
 
     private static string Moneda(decimal monto) => "$" + monto.ToString("N2");
@@ -235,90 +533,129 @@
         return $"{nombre} {apellido}";
     }
 
-    private void OnClienteChange(ChangeEventArgs e)
+    // Segunda línea de cada opción: permite distinguir clientes con el mismo nombre
+    private static string DetalleCliente(ClienteRespuestaViewModel c)
     {
-        int.TryParse(e.Value?.ToString(), out idClienteSel);
+        var partes = new List<string>();
+        if (!string.IsNullOrWhiteSpace(c.Dni))
+            partes.Add($"DNI {c.Dni.Trim()}");
+
+        var direccion = c.Direccion?.Trim();
+        if (!string.IsNullOrWhiteSpace(direccion) && direccion != "-")
+            partes.Add(direccion);
+
+        return string.Join(" · ", partes);
     }
 
-    private async Task OnProductoChange(ChangeEventArgs e)
+    // Muestra "—" cuando el dato está vacío o es "-"
+    private static string Dato(string? valor) =>
+        string.IsNullOrWhiteSpace(valor) || valor.Trim() == "-" ? "—" : valor.Trim();
+
+    // Nombre de la unidad sin el precio ("Media docena — $1.200" -> "Media docena"); el kilo se muestra como kg
+    private static string NombreUnidadCorto(string? descripcion)
     {
-        errorLinea = null;
-        idUnidadVentaSel = 0;
-        unidadesDisponibles = new();
+        var nombre = (descripcion ?? "").Split('—')[0].Trim();
+        return nombre.Equals("Kilo", StringComparison.OrdinalIgnoreCase) ? "kg" : nombre;
+    }
 
-        if (!int.TryParse(e.Value?.ToString(), out idTipoProductoSel) || idTipoProductoSel <= 0)
-        {
-            idTipoProductoSel = 0;
+    // Al elegir un producto: se agrega al detalle con cantidad 1 y la primera unidad.
+    // Si esa unidad ya estaba en la venta, suma 1 a la cantidad.
+    private async Task OnProductoSeleccionado(int idProducto)
+    {
+        if (idProducto <= 0 || agregandoProducto)
             return;
-        }
 
-        cargandoUnidades = true;
+        agregandoProducto = true;
+        errorLinea = null;
+
         try
         {
-            unidadesDisponibles = await UnidadVentaService.ObtenerPorTipoProductoAsync(idTipoProductoSel);
-        }
-        catch (Exception ex)
-        {
-            errorLinea = ex.Message;
+            if (!unidadesPorProducto.TryGetValue(idProducto, out var unidades))
+            {
+                try
+                {
+                    unidades = await UnidadVentaService.ObtenerPorTipoProductoAsync(idProducto);
+                }
+                catch (Exception ex)
+                {
+                    errorLinea = ex.Message;
+                    selectorKey++;
+                    return;
+                }
+                unidadesPorProducto[idProducto] = unidades;
+            }
+
+            if (unidades.Count == 0)
+            {
+                errorLinea = "Este producto todavía no tiene precios cargados. Cargalos desde la pantalla Productos.";
+                selectorKey++;
+                return;
+            }
+
+            var unidad = unidades[0];
+
+            var existente = lineas.FirstOrDefault(l => l.IdUnidadVenta == unidad.IdUnidadVenta);
+            if (existente != null)
+            {
+                existente.Cantidad++;
+            }
+            else
+            {
+                lineas.Add(new LineaVenta
+                {
+                    IdTipoProducto = idProducto,
+                    IdUnidadVenta = unidad.IdUnidadVenta,
+                    NombreProducto = unidad.NombreProducto,
+                    NombreUnidad = NombreUnidadCorto(unidad.Descripcion),
+                    Cantidad = 1,
+                    Precio = unidad.Precio
+                });
+            }
+
+            selectorKey++;
         }
         finally
         {
-            cargandoUnidades = false;
+            agregandoProducto = false;
         }
     }
 
-    private void OnUnidadChange(ChangeEventArgs e)
+    // La cantidad siempre es un entero entre 1 y 10000 (nunca 0 ni negativa)
+    private void CambiarCantidad(LineaVenta linea, ChangeEventArgs e)
     {
-        int.TryParse(e.Value?.ToString(), out idUnidadVentaSel);
+        if (!int.TryParse(e.Value?.ToString(), out var cantidad) || cantidad < 1)
+            cantidad = 1;
+        if (cantidad > 10000)
+            cantidad = 10000;
+
+        linea.Cantidad = cantidad;
     }
 
-    private void AgregarLinea()
+    // Cambia la unidad de una línea y actualiza su precio
+    private void CambiarUnidad(LineaVenta linea, ChangeEventArgs e)
     {
-        errorLinea = null;
+        if (!int.TryParse(e.Value?.ToString(), out var idUnidad))
+            return;
 
-        if (idTipoProductoSel == 0)
-        {
-            errorLinea = "Seleccioná un producto.";
+        if (!unidadesPorProducto.TryGetValue(linea.IdTipoProducto, out var unidades))
             return;
-        }
-        if (idUnidadVentaSel == 0)
-        {
-            errorLinea = "Seleccioná la unidad de venta.";
-            return;
-        }
-        if (cantidad <= 0)
-        {
-            errorLinea = "La cantidad debe ser mayor a cero.";
-            return;
-        }
 
-        var unidad = unidadesDisponibles.FirstOrDefault(u => u.IdUnidadVenta == idUnidadVentaSel);
+        var unidad = unidades.FirstOrDefault(u => u.IdUnidadVenta == idUnidad);
         if (unidad == null)
+            return;
+
+        // si ya hay otra línea con esa unidad, se juntan en una sola
+        var otra = lineas.FirstOrDefault(l => l != linea && l.IdUnidadVenta == unidad.IdUnidadVenta);
+        if (otra != null)
         {
-            errorLinea = "La unidad seleccionada no es válida.";
+            otra.Cantidad += linea.Cantidad;
+            lineas.Remove(linea);
             return;
         }
 
-        // Si ya está esa misma unidad en la venta, se suma la cantidad
-        var existente = lineas.FirstOrDefault(l => l.IdUnidadVenta == unidad.IdUnidadVenta);
-        if (existente != null)
-        {
-            existente.Cantidad += cantidad;
-        }
-        else
-        {
-            lineas.Add(new LineaVenta
-            {
-                IdUnidadVenta = unidad.IdUnidadVenta,
-                NombreProducto = unidad.NombreProducto,
-                NombreUnidad = unidad.Descripcion.Split(" — ")[0],
-                Cantidad = cantidad,
-                Precio = unidad.Precio
-            });
-        }
-
-        idUnidadVentaSel = 0;
-        cantidad = 1;
+        linea.IdUnidadVenta = unidad.IdUnidadVenta;
+        linea.NombreUnidad = NombreUnidadCorto(unidad.Descripcion);
+        linea.Precio = unidad.Precio;
     }
 
     private void QuitarLinea(LineaVenta linea)
@@ -340,14 +677,23 @@
             errorMessage = "No se pudo identificar al vendedor. Cerrá sesión y volvé a entrar.";
             return;
         }
+        if (tipoEntregaSel == TipoEntrega.EnvioADomicilio && idClienteSel <= 0)
+        {
+            errorMessage = "Para un envío a domicilio elegí un cliente: Consumidor final no tiene domicilio.";
+            return;
+        }
 
         guardando = true;
         try
         {
-            await VentaService.CrearAsync(new CrearVentaSolicitudDTO
+            var idVenta = await VentaService.CrearAsync(new CrearVentaSolicitudDTO
             {
                 IdCliente = idClienteSel > 0 ? idClienteSel : (int?)null,
                 IdUsuario = Sesion.IdUsuario,
+                CorrigeVentaId = ventaOriginal?.IdVenta,
+                MetodoPago = metodoPagoSel,
+                TipoEntrega = tipoEntregaSel,
+                Fecha = fechaVenta == fechaInicial ? null : fechaVenta,
                 Detalles = lineas.Select(l => new CrearDetalleVentaSolicitudDTO
                 {
                     IdUnidadVenta = l.IdUnidadVenta,
@@ -355,7 +701,19 @@
                 }).ToList()
             });
 
-            NavManager.NavigateTo("/ventas");
+            var corregida = ventaOriginal?.IdVenta;
+            toastDetalle = corregida.HasValue
+                ? $"La venta #{corregida} quedó anulada y reemplazada por esta."
+                : "Ya podés cargar la siguiente.";
+
+            // Se queda en el formulario, limpio, listo para la siguiente venta
+            LimpiarFormulario();
+
+            // Saca el ?corregir=... de la dirección, para que recargar la página no reabra la corrección
+            if (corregida.HasValue)
+                NavManager.NavigateTo("/ventas/crear", replace: true);
+
+            _ = MostrarToast(idVenta);
         }
         catch (Exception ex)
         {
@@ -365,6 +723,66 @@
         {
             guardando = false;
         }
+    }
+
+    private void LimpiarFormulario()
+    {
+        ventaOriginal = null;
+        lineas = new();
+        idClienteSel = 0;
+        metodoPagoSel = MetodoPago.Efectivo;
+        tipoEntregaSel = TipoEntrega.EnElLocal;
+        fechaInicial = AhoraSinSegundos();
+        fechaVenta = fechaInicial;
+        errorMessage = null;
+        errorLinea = null;
+    }
+
+    // ── Aviso flotante ──
+    private async Task MostrarToast(int idVenta)
+    {
+        ultimaVentaId = idVenta;
+        toastVisible = true;
+
+        // si se registra otra venta antes de que termine, solo el último aviso se oculta solo
+        var miToken = ++toastToken;
+        await Task.Delay(6000);
+
+        if (miToken == toastToken)
+        {
+            toastVisible = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void CerrarToast()
+    {
+        toastVisible = false;
+        toastToken++;
+    }
+
+    // ── Salir con una venta a medio cargar ──
+    private void AlNavegar(LocationChangingContext contexto)
+    {
+        if (permitirSalir || !TieneDatosSinGuardar)
+            return;
+
+        contexto.PreventNavigation();
+        destinoPendiente = contexto.TargetLocation;
+        mostrarConfirmarSalida = true;
+    }
+
+    private void SeguirCargando()
+    {
+        mostrarConfirmarSalida = false;
+        destinoPendiente = null;
+    }
+
+    private void SalirSinGuardar()
+    {
+        permitirSalir = true;
+        mostrarConfirmarSalida = false;
+        NavManager.NavigateTo(destinoPendiente ?? "/ventas");
     }
 
     private void Cancelar()

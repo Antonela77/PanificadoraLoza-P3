@@ -113,6 +113,8 @@ namespace PracticaRepositorio.Repositorios.PedidoRepositorio
 
                 .Include(p => p.Detalles)
                     .ThenInclude(d => d.Producto)
+                .Include(p => p.Detalles)
+                    .ThenInclude(d => d.UnidadVenta)
                 // Filtramos por ID
                 .FirstOrDefaultAsync(p => p.Id == idPedido);
             }

@@ -1,11 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Practica.Entidades.Entidades;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PracticaRepositorio.EFCore.Configuraciones
 {
@@ -40,6 +35,12 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                     .WithMany(p => p.Detalles)      // un pedido tiene muchos detalles
                     .HasForeignKey(d => d.IdPedido) // FK en DetallePedido
                     ;
+            builder.HasOne(d => d.UnidadVenta)
+                   .WithMany()
+                   .HasForeignKey(d => d.IdUnidadVenta)
+                   .OnDelete(DeleteBehavior.Restrict);
+            builder.Property(d => d.IdUnidadVenta).HasColumnName("IdUnidadVenta");
+
             // Configuración de las propiedades heredadas de EntidadComun
             builder.Property(c => c.CreadoPor).HasColumnName("CreadoPor");
             builder.Property(c => c.FechaCreado).HasColumnName("FechaCreado");

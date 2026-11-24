@@ -1,4 +1,5 @@
 ﻿using Practica.Entidades.Entidades;
+using Practica.Entidades.Enums;
 using Practica.Validaciones;
 using PracticaReglasDeNegocio.Agregado;
 using PracticaReglasDeNegocio.DTOs.PedidoDTOs;
@@ -16,6 +17,7 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
         private readonly ICrearPedidoPuertoDeSalida _pedidoPresentador;
         private readonly IClienteRepositorio _clienteRepositorio;
         private readonly ITipoProductoRepositorio _tipoProductoRepositorio;
+        private readonly IUnidadVentaRepositorio _unidadVentaRepositorio;
 
         // cantidad mínima de horas de anticipación requeridas para hacer un pedido
         // se define como constante para que sea fácil de modificar en el futuro
@@ -23,12 +25,14 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
         public CrearPedidoCasoDeUso(IPedidoRepositorio pedidoRepositorio,
                                      ICrearPedidoPuertoDeSalida pedidoPresentador,
                                      IClienteRepositorio clienteRepositorio,
-                                     ITipoProductoRepositorio tipoProductoRepositorio)
+                                     ITipoProductoRepositorio tipoProductoRepositorio,
+                                     IUnidadVentaRepositorio unidadVentaRepositorio)
         {
             _pedidoRepositorio = pedidoRepositorio;
             _pedidoPresentador = pedidoPresentador;
             _clienteRepositorio = clienteRepositorio;
             _tipoProductoRepositorio = tipoProductoRepositorio;
+            _unidadVentaRepositorio = unidadVentaRepositorio;
         }
 
         public async Task Manejar(CrearPedidoSolicitudDTO pedidoDTO)
@@ -45,16 +49,59 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                     ErrorMessage = "El cliente no existe."
                 });
 
-            // Validar tipo de producto
+            // Validar tipo de entrega
+            if (!Enum.IsDefined(typeof(TipoEntrega), pedidoDTO.TipoEntrega))
+                errores.Add(new ValidacionErrorDTO
+                {
+                    PropertyName = "TipoEntrega",
+                    ErrorMessage = "El tipo de entrega no es válido."
+                });
+
+            // Un envío a domicilio necesita que el cliente tenga domicilio cargado
+            if (cliente != null && pedidoDTO.TipoEntrega == TipoEntrega.EnvioADomicilio)
+            {
+                var domicilio = cliente.Direccion?.Trim();
+                if (string.IsNullOrWhiteSpace(domicilio) || domicilio == "-")
+                    errores.Add(new ValidacionErrorDTO
+                    {
+                        PropertyName = "TipoEntrega",
+                        ErrorMessage = "El cliente no tiene domicilio cargado: no se puede hacer un envío a domicilio."
+                    });
+            }
+
+            // Validar productos y unidades de venta.
+            // El precio se toma de la lista de precios, no de lo que manda la pantalla.
+            var precios = new Dictionary<(int IdProducto, int IdUnidadVenta), decimal>();
             foreach (var detalle in pedidoDTO.DetallesPedido)
             {
                 var tipo = await _tipoProductoRepositorio.ObtenerTipoProductoPorId(detalle.IdProducto);
                 if (tipo == null)
+                {
                     errores.Add(new ValidacionErrorDTO
                     {
                         PropertyName = "IdProducto",
                         ErrorMessage = $"El tipo de producto con ID {detalle.IdProducto} no existe."
                     });
+                    continue;
+                }
+
+                var unidades = await _unidadVentaRepositorio.ObtenerPorTipoProducto(detalle.IdProducto);
+                var unidad = unidades.FirstOrDefault(u => u.Id == detalle.IdUnidadVenta && !u.Borrado);
+
+                if (unidad == null)
+                    errores.Add(new ValidacionErrorDTO
+                    {
+                        PropertyName = "IdUnidadVenta",
+                        ErrorMessage = $"La unidad de venta elegida no es válida para el producto con ID {detalle.IdProducto}."
+                    });
+                else if (unidad.Precio <= 0)
+                    errores.Add(new ValidacionErrorDTO
+                    {
+                        PropertyName = "Precio",
+                        ErrorMessage = "El precio de los productos debe ser mayor a cero."
+                    });
+                else
+                    precios[(detalle.IdProducto, detalle.IdUnidadVenta)] = unidad.Precio;
             }
 
             // ---- anticipación mínima de 48 horas ----
@@ -93,10 +140,6 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                     Validador.Contra(detalle.Cantidad, "Cantidad")
                         .Min(1)
                         .Max(10000);
-
-                    // el precio debe ser positivo
-                    if (detalle.Precio <= 0)
-                        throw new Exception("El precio de los productos debe ser mayor a cero.");
                 }
             }
             catch (Exception ex)
@@ -116,7 +159,7 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
             await _pedidoRepositorio.CrearPedido(pedidoAgregado);
             await _pedidoRepositorio.GuardarCambios();
 
-            // crear los detalles con precio
+            // crear los detalles con su unidad de venta y el precio de la lista al momento del pedido
             foreach (var detalle in pedidoAgregado.DetallesPedido)
             {
                 var detallePedido = new DetallePedido
@@ -126,7 +169,8 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                     detalle.Cantidad
                 )
                 {
-                    Precio = (float)detalle.Precio, // guarda el precio al momento del pedido
+                    IdUnidadVenta = detalle.IdUnidadVenta,
+                    Precio = (float)precios[(detalle.IdProducto, detalle.IdUnidadVenta ?? 0)],
                     FechaCreado = DateTime.Now,
                     FechaActualizado = DateTime.Now
                 };

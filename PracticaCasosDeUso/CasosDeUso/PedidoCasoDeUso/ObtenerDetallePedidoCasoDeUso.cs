@@ -1,4 +1,3 @@
-﻿using Practica.Entidades.Entidades;
 using PracticaReglasDeNegocio.DTOs.PedidoDTOs;
 using PracticaReglasDeNegocio.DTOs.ValidacionDTO;
 using PracticaReglasDeNegocio.Envoltorios.PedidoEnvoltorio;
@@ -24,7 +23,7 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
             // 1. Inicializar el envoltorio de respuesta
             var detalleRespuesta = new ObtenerDetalleEnvoltorio();
 
-            // 2. Obtener datos completos del Repositorio (Carga Eager: Cliente, Detalles, Producto)
+            // 2. Obtener datos completos del Repositorio (Carga Eager: Cliente, Detalles, Producto, UnidadVenta)
             var pedido = await _pedidoRepositorio.ObtenerDetallePedido(idPedido);
 
             if (pedido == null)
@@ -39,15 +38,19 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 await _pedidoPresentador.Manejar(detalleRespuesta);
                 return;
             }
-            
+
 
             // Mapear detalles del pedido
             var detallesDTO = pedido.Detalles?.Select(d => new DetallePedidoDTO
             {
                 IdProducto = d.IdProducto,
                 Cantidad = d.Cantidad,
-                Tipo = d.Producto?.Tipo ?? "Producto no encontrado"
-            }).ToList()?? new List<DetallePedidoDTO>();
+                Tipo = d.Producto?.Tipo ?? "Producto no encontrado",
+                // Los pedidos anteriores al registro de unidades y precios tienen estos datos vacíos
+                IdUnidadVenta = d.IdUnidadVenta ?? 0,
+                NombreUnidad = d.UnidadVenta == null ? null : NombreDeUnidad(d.UnidadVenta.Unidad.ToString()),
+                Precio = Math.Round((decimal)d.Precio, 2)
+            }).ToList() ?? new List<DetallePedidoDTO>();
 
 
             // Mapear datos del pedido
@@ -59,7 +62,9 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 direccion: pedido.Cliente.Direccion,
                 telefono: pedido.Cliente.Telefono,
                 estado: pedido.Estado,
-                fechaPedido: pedido.FechaPedido
+                fechaPedido: pedido.FechaPedido,
+                tipoEntrega: pedido.TipoEntrega,
+                fechaEntrega: pedido.FechaEntrega
             );
 
             // 5. Asignar el DTO al envoltorio y enviarlo al Presentador
@@ -69,5 +74,12 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
 
             await _pedidoPresentador.Manejar(detalleRespuesta);
         }
+
+        private static string NombreDeUnidad(string valor) => valor switch
+        {
+            "MediaDocena" => "Media docena",
+            "Kilo" => "kg",
+            _ => valor
+        };
     }
 }

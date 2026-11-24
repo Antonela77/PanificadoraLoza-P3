@@ -1,3 +1,5 @@
+using Practica.Entidades.Enums;
+
 namespace PracticaReglasDeNegocio.DTOs.VentaDTOs
 {
     public class CrearVentaSolicitudDTO
@@ -7,7 +9,11 @@ namespace PracticaReglasDeNegocio.DTOs.VentaDTOs
 
         // Vendedor: usuario logueado
         public int IdUsuario { get; set; }
-
+        public MetodoPago MetodoPago { get; set; } = MetodoPago.Efectivo;
+        public TipoEntrega TipoEntrega { get; set; } = TipoEntrega.EnElLocal;
+        public DateTime? Fecha { get; set; }
+        // Si viene, esta venta reemplaza a otra: la original queda anulada
+        public int? CorrigeVentaId { get; set; }
         public List<CrearDetalleVentaSolicitudDTO> Detalles { get; set; } = new();
     }
 }

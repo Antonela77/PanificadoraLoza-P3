@@ -1,4 +1,4 @@
-﻿using Practica.Entidades.Enums;
+using Practica.Entidades.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -18,10 +18,13 @@ namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
         public string Telefono { get; }
         public DateTime FechaPedido { get; }
         public EstadoPedido Estado { get; } //EstadoPedido es de tipo enum
-        
+        public TipoEntrega TipoEntrega { get; }
+        public DateTime? FechaEntrega { get; }
 
-        // Constructor para garantizar la inmutabilidad
-        public ListadoPedidoDTO(int idPedido, int idCliente, string nombreCliente, string apellidoCliente, string direccion, string telefono, DateTime fechaPedido, EstadoPedido estado)
+
+        // Constructor para garantizar la inmutabilidad.
+        // tipoEntrega y fechaEntrega son opcionales, así los demás lugares que usan este DTO siguen funcionando igual.
+        public ListadoPedidoDTO(int idPedido, int idCliente, string nombreCliente, string apellidoCliente, string direccion, string telefono, DateTime fechaPedido, EstadoPedido estado, TipoEntrega tipoEntrega = TipoEntrega.EnElLocal, DateTime? fechaEntrega = null)
         {
             IdPedido = idPedido;
             IdCliente = idCliente;
@@ -31,6 +34,8 @@ namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
             Telefono = telefono;
             FechaPedido = fechaPedido;
             Estado = estado;
+            TipoEntrega = tipoEntrega;
+            FechaEntrega = fechaEntrega;
         }
     }
 }

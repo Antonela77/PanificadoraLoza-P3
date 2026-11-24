@@ -2,7 +2,6 @@
 using PracticaReglasDeNegocio.DTOs.PedidoDTOs;
 using PracticaReglasDeNegocio.Envoltorios.PedidoEnvoltorio;
 using System.Net.Http.Json;
-using System.Text.Json;
 
 namespace Practica.Blazor.Services.PedidoService
 {
@@ -42,10 +41,10 @@ namespace Practica.Blazor.Services.PedidoService
             {
                 IdPedido = dto.IdPedido,
                 IdCliente = dto.IdCliente,
-                NombreCliente = dto.NombreCliente,  
+                NombreCliente = dto.NombreCliente,
                 ApellidoCliente = dto.ApellidoCliente,
                 FechaPedido = dto.FechaPedido,
-                Estado= dto.Estado
+                Estado = dto.Estado
             }).ToList();// convierte la lista de DTOs a una lista de ViewModels
         }
 
@@ -65,10 +64,10 @@ namespace Practica.Blazor.Services.PedidoService
             {
                 IdPedido = dto.IdPedido,
                 IdCliente = dto.IdCliente,
-                NombreCliente = dto.NombreCliente,  
+                NombreCliente = dto.NombreCliente,
                 ApellidoCliente = dto.ApellidoCliente,
                 FechaPedido = dto.FechaPedido,
-                Estado=dto.Estado
+                Estado = dto.Estado
             };
         }
 
@@ -86,15 +85,21 @@ namespace Practica.Blazor.Services.PedidoService
                 NombreCliente = response.Pedido.NombreCliente,
                 Direccion = response.Pedido.Direccion,
                 Telefono = response.Pedido.Telefono,
-                Estado = response.Pedido.Estado, 
+                Estado = response.Pedido.Estado,
                 FechaPedido = response.Pedido.FechaPedido,
+                TipoEntrega = response.Pedido.TipoEntrega,
+                FechaEntrega = response.Pedido.FechaEntrega,
                 Detalles = response.Detalles
-                        .Select(d => new DetalleProductoViewModel
-                        {
-                            IdProducto = d.IdProducto,
-                            Tipo = d.Tipo,
-                            Cantidad = d.Cantidad
-                        }).ToList()
+
+                    .Select(d => new DetalleProductoViewModel
+                    {
+                        IdProducto = d.IdProducto,
+                        Tipo = d.Tipo,
+                        Cantidad = d.Cantidad,
+                        IdUnidadVenta = d.IdUnidadVenta,
+                        NombreUnidad = d.NombreUnidad,
+                        Precio = d.Precio
+                    }).ToList()
             };
         }
         // Actualizar pedido

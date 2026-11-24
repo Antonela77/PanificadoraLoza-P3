@@ -1,9 +1,4 @@
 ﻿using Practica.Entidades.Comun;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Practica.Entidades.Entidades
 {
@@ -14,7 +9,7 @@ namespace Practica.Entidades.Entidades
             IdPedido = idPedido;
             IdProducto = idProducto;
             Cantidad = cantidad;
-            
+
         }
 
         //public int Id { get; set; } 
@@ -22,9 +17,10 @@ namespace Practica.Entidades.Entidades
 
         public int IdProducto { get; set; }
         public int Cantidad { get; set; }
-
         public float Precio { get; set; }
         public Producto Producto { get; set; }
         public Pedido Pedido { get; set; }
+        public int? IdUnidadVenta { get; set; }
+        public UnidadVenta? UnidadVenta { get; set; }
     }
 }

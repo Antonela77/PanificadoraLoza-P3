@@ -9,6 +9,8 @@
 @using Practica.Blazor.ViewModels.TipoProductoViewModels
 @using Practica.Blazor.ViewModels.UnidadVentaViewModels
 @using PracticaReglasDeNegocio.DTOs.PedidoDTOs
+@using Practica.Blazor.Components
+@using Microsoft.AspNetCore.Components.Routing
 @inject IPedidoService pedidoService
 @inject IClienteService clienteService
 @inject ITipoProductoService tipoService
@@ -48,6 +50,24 @@
         margin-bottom: 12px;
     }
 
+    .req { color: #c0392b; font-weight: 700; margin-left: 2px; }
+    .leyenda-obligatorio { font-size: 0.78rem; color: var(--loza-muted); margin-top: 18px; }
+
+    .toast-loza {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 2000;
+        background: #fff;
+        border: 1px solid #b7dfc2;
+        border-left: 5px solid #2e9e57;
+        border-radius: 10px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+        padding: 14px 20px;
+        color: #1f6b3b;
+        font-weight: 600;
+    }
+
     .pedido-footer {
         display: flex;
         justify-content: space-between;
@@ -59,10 +79,14 @@
 </style>
 
 <div class="page-container">
-    <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
-        <button class="btn-volver" @onclick="Cancelar">
-            <i class="bi bi-arrow-left me-1"></i> Volver
-        </button>
+    <NavigationLock OnBeforeInternalNavigation="AlNavegar" ConfirmExternalNavigation="@HayCambios" />
+
+    @if (mostrarToast)
+    {
+        <div class="toast-loza"><i class="bi bi-check-circle-fill me-2"></i>@mensajeToast</div>
+    }
+
+    <div style="margin-bottom:20px;">
         <h1 style="margin:0;">Nuevo Pedido</h1>
     </div>
 
@@ -75,22 +99,19 @@
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                 @* cliente *@
                 <div class="mb-3">
-                    <label class="form-label">Cliente</label>
-                    <InputSelect class="form-input"
-                                 @bind-Value="pedidoModelo.IdCliente"
-                                 disabled="@pedidoModelo.DetallesPedido.Any()">
-                        <option value="0">-- Seleccioná un cliente --</option>
-                        @foreach (var cliente in clientes)
-                        {
-                            <option value="@cliente.IdCliente">@cliente.NombreCliente  @cliente.ApellidoCliente</option>
-                        }
-                    </InputSelect>
+                    <label class="form-label">Cliente<span class="req">*</span></label>
+                    <SelectorBuscable TItem="ClienteRespuestaViewModel"
+                                      Items="clientes"
+                                      ValueSelector="c => c.IdCliente"
+                                      TextSelector="NombreCompleto"
+                                      @bind-Value="pedidoModelo.IdCliente"
+                                      Placeholder="Escribí para buscar un cliente" />
                     <ValidationMessage For="@(() => pedidoModelo.IdCliente)" />
                 </div>
 
                 @* fecha de entrega *@
                 <div class="mb-3">
-                    <label class="form-label">Fecha de entrega</label>
+                    <label class="form-label">Fecha de entrega<span class="req">*</span></label>
                     <input type="date"
                            class="form-input"
                            min="@fechaMinima"
@@ -105,82 +126,18 @@
 
             <div class="pedido-seccion-titulo">Agregar productos</div>
 
-            <div class="selector-row">
-                @* producto *@
-                <div style="flex:2; min-width:160px;">
-                    <label class="form-label">Producto</label>
-                    <select class="form-input"
-                            value="@detallePedido.IdTipoProducto"
-                            @onchange="OnProductoChange">
-                        <option value="0">-- Seleccioná --</option>
-                        @foreach (var tipo in tipos)
-                        {
-                            <option value="@tipo.IdTipoProducto">@tipo.TipoProducto</option>
-                        }
-                    </select>
-                    @if (mostrarErrorDetalle)
-                    {
-                        <div class="text-danger" style="font-size:0.82rem;">Seleccioná un producto</div>
-                    }
-                </div>
-
-                @* unidad *@
-                <div style="flex:2; min-width:160px;">
-                    <label class="form-label">Unidad</label>
-                    @if (cargandoUnidades)
-                    {
-                        <div class="form-input" style="color:var(--loza-muted);">Cargando...</div>
-                    }
-                    else if (unidadesDisponibles.Count == 0)
-                    {
-                        <select class="form-input" disabled>
-                            <option>-- Seleccioná un producto --</option>
-                        </select>
-                    }
-                    else
-                    {
-                        <select class="form-input"
-                                value="@detallePedido.IdUnidadVenta"
-                                @onchange="OnUnidadChange">
-                            <option value="0">-- Seleccioná --</option>
-                            @foreach (var unidad in unidadesDisponibles)
-                            {
-                                <option value="@unidad.IdUnidadVenta">@unidad.Descripcion</option>
-                            }
-                        </select>
-                    }
-                    @if (mostrarErrorUnidad)
-                    {
-                        <div class="text-danger" style="font-size:0.82rem;">Seleccioná una unidad</div>
-                    }
-                </div>
-
-                @* cantidad *@
-                <div style="width:100px;">
-                    <label class="form-label">Cantidad</label>
-                    <InputNumber class="form-input" @bind-Value="detallePedido.Cantidad" />
-                    @if (errorMessage == "La cantidad debe estar entre 1 y 100")
-                    {
-                        <div class="text-danger" style="font-size:0.82rem;">@errorMessage</div>
-                    }
-                </div>
-
-                @* precio unitario *@
-                @if (detallePedido.PrecioUnitario > 0)
-                {
-                    <div style="min-width:90px;">
-                        <label class="form-label">Precio unit.</label>
-                        <div style="font-weight:600; color:var(--loza-oscuro); padding:9px 0;">
-                            $@detallePedido.PrecioUnitario.ToString("N0")
-                        </div>
-                    </div>
-                }
-
-                <div style="padding-bottom:2px;">
-                    <label class="form-label" style="visibility:hidden;">-</label>
-                    <button type="button" class="btn btn-crear d-block" @onclick="AgregarDetalle">
-                        <i class="bi bi-plus-lg me-1"></i> Agregar
-                    </button>
+            <div class="selector-row" style="max-width:420px;">
+                @* al elegir un producto se agrega solo al detalle (cantidad 1, primera unidad) *@
+                <div style="flex:1; min-width:200px;">
+                    <label class="form-label">Producto<span class="req">*</span></label>
+                    <SelectorBuscable @key="selectorKey"
+                                      TItem="TipoProductoRespuestaViewModel"
+                                      Items="tipos"
+                                      ValueSelector="t => t.IdTipoProducto"
+                                      TextSelector="t => t.TipoProducto"
+                                      Value="0"
+                                      ValueChanged="OnProductoElegido"
+                                      Placeholder="Escribí para buscar" />
                 </div>
             </div>
 
@@ -193,7 +150,7 @@
                         <tr>
                             <th>Producto</th>
                             <th>Unidad</th>
-                            <th style="text-align:center;">Cant.</th>
+                            <th style="text-align:center;">Cantidad<span class="req">*</span></th>
                             <th style="text-align:right;">Precio unit.</th>
                             <th style="text-align:right;">Subtotal</th>
                             <th></th>
@@ -204,8 +161,30 @@
                         {
                             <tr>
                                 <td>@detalle.NombreTipoProducto</td>
-                                <td>@detalle.NombreUnidad</td>
-                                <td style="text-align:center;">@detalle.Cantidad</td>
+                                <td style="min-width:170px;">
+                                    @if (unidadesPorProducto.TryGetValue(detalle.IdTipoProducto, out var unidadesFila) && unidadesFila.Count > 1)
+                                    {
+                                        <select class="form-input"
+                                                value="@detalle.IdUnidadVenta"
+                                                @onchange="e => CambiarUnidad(detalle, e)">
+                                            @foreach (var u in unidadesFila)
+                                            {
+                                                <option value="@u.IdUnidadVenta">@NombreUnidadCorto(u.Descripcion)</option>
+                                            }
+                                        </select>
+                                    }
+                                    else
+                                    {
+                                        @detalle.NombreUnidad
+                                    }
+                                </td>
+                                <td style="text-align:center; width:110px;">
+                                    <input type="number" class="form-input" style="text-align:center;"
+                                           min="1" max="10000" step="1"
+                                           value="@detalle.Cantidad"
+                                           onkeydown="if(['-','+','e','E','.',','].includes(event.key)) return false;"
+                                           @onchange="e => CambiarCantidad(detalle, e)" />
+                                </td>
                                 <td style="text-align:right;">$@detalle.PrecioUnitario.ToString("N0")</td>
                                 <td style="text-align:right; font-weight:600;">$@detalle.Subtotal.ToString("N0")</td>
                                 <td>
@@ -231,18 +210,23 @@
                 </table>
             }
 
+            <div class="pedido-seccion-titulo">Entrega</div>
+            <div style="max-width:320px;">
+                <label class="form-label">Tipo de entrega<span class="req">*</span></label>
+                <select class="form-input" @bind="pedidoModelo.TipoEntrega">
+                    <option value="EnElLocal">En el local</option>
+                    <option value="EnvioADomicilio">Envío a domicilio</option>
+                </select>
+            </div>
+
             @* mensajes *@
-            @if (successMessage != null)
-            {
-                <div class="alert-success-loza mb-2">@successMessage</div>
-            }
-            @if (errorMessage != null && errorMessage != "La cantidad debe estar entre 1 y 100")
+            @if (errorMessage != null && !errorMessage.StartsWith("La cantidad"))
             {
                 <div class="alert-error-loza mb-2">@errorMessage</div>
             }
 
             <div class="pedido-footer">
-                <button type="button" class="btn btn-cancelar" @onclick="Cancelar">Cancelar</button>
+                <button type="button" class="btn btn-cancelar" @onclick="PedirCancelar">Cancelar</button>
                 <button type="submit" class="btn btn-guardar">
                     <i class="bi bi-check-lg me-1"></i> Crear pedido
                 </button>
@@ -251,3 +235,26 @@
         </EditForm>
     </div>
 </div>
+
+@if (mostrarConfirmacion)
+{
+    <div class="modal-loza-overlay" @onclick="SeguirEditando">
+        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Cancelar pedido</h5>
+                </div>
+                <button type="button" class="modal-loza-close" @onclick="SeguirEditando">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-loza-body">
+                <p>¿Seguro que desea cancelar el pedido? Se van a perder los datos cargados.</p>
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="SeguirEditando">Seguir editando</button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarSalida">Sí, cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}

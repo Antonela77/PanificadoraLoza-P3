@@ -28,6 +28,13 @@
         </button>
     </div>
 
+    @if (mensajeExito != null)
+    {
+        <div class="alert-success-loza mb-3">
+            <i class="bi bi-check-circle me-1"></i> @mensajeExito
+        </div>
+    }
+
     <div class="filtros-estado">
         <button class="filtro-btn @(periodo == Periodo.Todos ? "activo" : "")" @onclick="() => periodo = Periodo.Todos">
             Todas <span class="filtro-count">@Contar(Periodo.Todos)</span>
@@ -40,6 +47,9 @@
         </button>
         <button class="filtro-btn @(periodo == Periodo.Mes ? "activo" : "")" @onclick="() => periodo = Periodo.Mes">
             Este mes <span class="filtro-count">@Contar(Periodo.Mes)</span>
+        </button>
+        <button class="filtro-btn @(periodo == Periodo.Anuladas ? "activo" : "")" @onclick="() => periodo = Periodo.Anuladas">
+            Anuladas <span class="filtro-count">@Contar(Periodo.Anuladas)</span>
         </button>
     </div>
 
@@ -71,6 +81,7 @@
                     <th>Cliente</th>
                     <th>Vendedor</th>
                     <th>Total</th>
+                    <th>Pago</th>
                     <th>Fecha</th>
                     <th>Estado</th>
                     <th></th>
@@ -81,11 +92,18 @@
                 {
                     <tr>
                         <td style="color: var(--loza-muted);">#@v.IdVenta</td>
-                        <td>@v.NombreCliente</td>
+                        <td>
+                            @v.NombreCliente
+                            @if (v.EsEnvio)
+                            {
+                                <i class="bi bi-truck" title="Envío a domicilio" style="margin-left:6px; color: var(--loza-naranja);"></i>
+                            }
+                        </td>
                         <td>@v.NombreVendedor</td>
                         <td style="font-weight:700; @(v.EstaAnulada ? "text-decoration:line-through; opacity:0.55;" : "")">
                             @Moneda(v.Total)
                         </td>
+                        <td>@v.MetodoPagoNombre</td>
                         <td>@v.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
                         <td>
                             @if (v.EstaAnulada)
@@ -103,6 +121,9 @@
                             </button>
                             @if (!v.EstaAnulada)
                             {
+                                <button class="btn btn-editar btn-sm" title="Corregir venta" @onclick="() => Corregir(v)">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
                                 <button class="btn btn-danger btn-sm" title="Anular venta" @onclick="() => AbrirAnular(v)">
                                     <i class="bi bi-x-circle"></i>
                                 </button>
@@ -119,7 +140,7 @@
 @if (ventaDetalle != null)
 {
     <div class="modal-loza-overlay" @onclick="CerrarDetalle">
-        <div class="modal-loza" style="max-width:640px;" @onclick:stopPropagation="true">
+        <div class="modal-loza" style="max-width:760px;" @onclick:stopPropagation="true">
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Venta #@ventaDetalle.IdVenta</h5>
@@ -128,7 +149,7 @@
                 <button class="modal-loza-close" @onclick="CerrarDetalle"><i class="bi bi-x-lg"></i></button>
             </div>
             <div class="modal-loza-body">
-                <div class="detalle-cliente-campos" style="margin-bottom:14px;">
+                <div class="detalle-cliente-campos" style="margin-bottom:18px; gap:28px;">
                     <div>
                         <span class="detalle-campo-label">Cliente</span>
                         <span class="detalle-campo-valor">@ventaDetalle.NombreCliente</span>
@@ -148,13 +169,39 @@
                             <span class="badge-estado badge-entregado">ACTIVA</span>
                         }
                     </div>
+                    <div>
+                        <span class="detalle-campo-label">Pago</span>
+                        <span class="detalle-campo-valor">@ventaDetalle.MetodoPagoNombre</span>
+                    </div>
+                    <div>
+                        <span class="detalle-campo-label">Entrega</span>
+                        <span class="detalle-campo-valor">@ventaDetalle.TipoEntregaNombre</span>
+                    </div>
+                    @if ((ventaDetalle.FechaRegistro - ventaDetalle.Fecha).TotalMinutes > 5)
+                    {
+                        <div>
+                            <span class="detalle-campo-label">Cargada el</span>
+                            <span class="detalle-campo-valor">@ventaDetalle.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                    }
                 </div>
 
                 @if (ventaDetalle.EstaAnulada)
                 {
                     <div class="alert-error-loza mb-3">
                         <strong>Motivo de anulación:</strong> @ventaDetalle.MotivoAnulacion
+                        @if (ReemplazadaPor(ventaDetalle) is int idNueva)
+                        {
+                            <div style="margin-top:4px;">Fue reemplazada por la <strong>venta #@idNueva</strong>.</div>
+                        }
                     </div>
+                }
+
+                @if (ventaDetalle.IdVentaCorregida.HasValue)
+                {
+                    <p style="font-size:0.88rem; color: var(--loza-muted); margin-bottom:12px;">
+                        <i class="bi bi-pencil-square me-1"></i> Esta venta corrige la <strong>venta #@ventaDetalle.IdVentaCorregida</strong>.
+                    </p>
                 }
 
                 <table class="table-detalles">
@@ -233,7 +280,13 @@
 }
 
 @code {
-    private enum Periodo { Todos, Hoy, Semana, Mes }
+    private enum Periodo { Todos, Hoy, Semana, Mes, Anuladas }
+
+    // Llega desde Nueva venta: /ventas?registrada=15
+    [Parameter, SupplyParameterFromQuery(Name = "registrada")]
+    public int? IdVentaRegistrada { get; set; }
+
+    private string? mensajeExito;
 
     private List<VentaRespuestaViewModel> ventasBackup = new();
     private Periodo periodo = Periodo.Todos;
@@ -257,11 +310,27 @@
             .Where(v => string.IsNullOrWhiteSpace(busquedaTexto)
                         || v.NombreCliente.Contains(busquedaTexto, StringComparison.OrdinalIgnoreCase)
                         || v.NombreVendedor.Contains(busquedaTexto, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(v => v.EstaAnulada)
+            .ThenByDescending(v => v.IdVenta)
             .ToList();
 
     protected override async Task OnInitializedAsync()
     {
         await CargarVentas();
+
+        if (IdVentaRegistrada.HasValue)
+        {
+            mensajeExito = $"Venta #{IdVentaRegistrada} registrada correctamente.";
+            _ = OcultarMensaje();
+        }
+    }
+
+    // El aviso verde se va solo a los 5 segundos
+    private async Task OcultarMensaje()
+    {
+        await Task.Delay(5000);
+        mensajeExito = null;
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task CargarVentas()
@@ -295,6 +364,8 @@
                 return v.Fecha.Date >= inicioSemana && v.Fecha.Date <= hoy;
             case Periodo.Mes:
                 return v.Fecha.Year == hoy.Year && v.Fecha.Month == hoy.Month;
+            case Periodo.Anuladas:
+                return v.EstaAnulada;
             default:
                 return true;
         }
@@ -366,4 +437,10 @@
             anulando = false;
         }
     }
+    private void Corregir(VentaRespuestaViewModel venta) =>
+    NavManager.NavigateTo($"/ventas/crear?corregir={venta.IdVenta}");
+
+    // Venta nueva que reemplazó a esta, si fue corregida
+    private int? ReemplazadaPor(VentaRespuestaViewModel venta) =>
+        ventasBackup.FirstOrDefault(x => x.IdVentaCorregida == venta.IdVenta)?.IdVenta;
 }

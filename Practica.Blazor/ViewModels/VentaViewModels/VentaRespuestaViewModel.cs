@@ -27,5 +27,14 @@ namespace Practica.Blazor.ViewModels.VentaViewModels
 
         // 0 = Activa, 1 = Anulada
         public bool EstaAnulada => Estado == 1;
+        public int MetodoPago { get; set; }
+        public string MetodoPagoNombre { get; set; } = "";
+        public int TipoEntrega { get; set; }
+        public string TipoEntregaNombre { get; set; } = "";
+
+        // 2 = Envío a domicilio
+        public bool EsEnvio => TipoEntrega == 2;
+        public DateTime FechaRegistro { get; set; }
+        public int? IdVentaCorregida { get; set; }
     }
 }

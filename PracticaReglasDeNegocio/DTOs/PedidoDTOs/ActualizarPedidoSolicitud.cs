@@ -10,11 +10,15 @@ namespace PracticaReglasDeNegocio.DTOs.PedidoDTOs
         // nullable porque solo se completa cuando el estado es Entregado
         public MetodoPago? MetodoPago { get; set; }
 
-        public ActualizarPedidoSolicitud(int idPedido, EstadoPedido estado, MetodoPago? metodoPago = null)
+        // usuario que registra el cambio: al entregar un pedido, es el vendedor de la venta que se genera
+        public int IdUsuario { get; set; }
+
+        public ActualizarPedidoSolicitud(int idPedido, EstadoPedido estado, MetodoPago? metodoPago = null, int idUsuario = 0)
         {
             IdPedido = idPedido;
             Estado = estado;
             MetodoPago = metodoPago;
+            IdUsuario = idUsuario;
         }
     }
 }

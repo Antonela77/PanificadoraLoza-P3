@@ -10,17 +10,17 @@ namespace PracticaReglasDeNegocio.Agregado
         public IReadOnlyCollection<DetallePedido> DetallesPedido => _detallePedido; //propiedad solo lectura expone la lista de detalles de pedido
 
 
-        public void AgregarDetalle(int idPedido, int productId, int quantity) //método para agregar un detalle al pedido que recibe idPedido, idProducto y cantidad
+        // Un pedido no tiene dos líneas del mismo producto en la misma unidad de venta:
+        // si se repite, se suman las cantidades. El mismo producto en otra unidad es otra línea.
+        public void AgregarDetalle(int idPedido, int productId, int quantity, int idUnidadVenta = 0)
         {
-
-
-            DetallePedido pedidoExistente = null; //verifica si ya existe un detalle para con ese producto
+            DetallePedido pedidoExistente = null; //verifica si ya existe un detalle con ese producto y esa unidad
 
             foreach (var d in _detallePedido) //recorre la lista de detalles de pedido
             {
-                if (d.IdProducto == productId) //si hay un detalle con el mismo id de producto
+                if (d.IdProducto == productId && (d.IdUnidadVenta ?? 0) == idUnidadVenta)
                 {
-                    pedidoExistente = d; //asigna ese detalle a la variable pedidoExistente
+                    pedidoExistente = d;
                 }
             }
 
@@ -30,9 +30,12 @@ namespace PracticaReglasDeNegocio.Agregado
                 _detallePedido.Remove(pedidoExistente);//elimina el detalle anterior de la lista
             }
 
-            _detallePedido.Add(new DetallePedido(idPedido, productId, quantity)); //agrega un detalle con la cantidad actualizada a la lista
+            _detallePedido.Add(new DetallePedido(idPedido, productId, quantity)
+            {
+                IdUnidadVenta = idUnidadVenta > 0 ? idUnidadVenta : null
+            }); //agrega un detalle con la cantidad actualizada a la lista
         }
-        //Un pedido no tiene dos líneas del mismo producto
+
         public static PedidoAgregado From(CrearPedidoSolicitudDTO orderDto) //método estático que mapea un DTO de pedido a un PedidoAgregado
         {
             //Mapeamos el DTO en el PedidoAgregado
@@ -41,17 +44,15 @@ namespace PracticaReglasDeNegocio.Agregado
                 IdCliente = orderDto.IdCliente,
                 FechaPedido = orderDto.FechaPedido,
                 FechaEntrega = orderDto.FechaEntrega,
-
-
+                TipoEntrega = orderDto.TipoEntrega,
             };
-
 
             foreach (var item in orderDto.DetallesPedido) //recorre cada detalle en el DTO de pedido
             {
                 order.AgregarDetalle(0,
                     item.IdProducto,
-
-                    item.Cantidad);
+                    item.Cantidad,
+                    item.IdUnidadVenta);
             }
             return order;
         }

@@ -47,6 +47,10 @@ namespace PracticaRepositorio.EFCore.Configuraciones
                    .HasConversion<int?>()  // nullable int en la base
                    .IsRequired(false);     // puede ser null
 
+            builder.Property(p => p.TipoEntrega)
+                   .HasColumnName("tipoEntrega")
+                   .HasConversion<int>()
+                   .IsRequired();
 
             // Configuración de las propiedades heredadas de EntidadComun
             builder.Property(c => c.CreadoPor).HasColumnName("CreadoPor");
@@ -54,6 +58,9 @@ namespace PracticaRepositorio.EFCore.Configuraciones
             builder.Property(c => c.ActualizadoPor).HasColumnName("ActualizadoPor");
             builder.Property(c => c.FechaActualizado).HasColumnName("FechaActualizado");
             builder.Property(c => c.Borrado).HasColumnName("Borrado");
+
+
+
         }
     }
 }

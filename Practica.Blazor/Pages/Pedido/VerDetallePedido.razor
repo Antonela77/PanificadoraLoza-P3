@@ -7,6 +7,9 @@
 @using Practica.Blazor.ViewModels.PedidoViewModels
 @using PracticaReglasDeNegocio.DTOs.PedidoDTOs
 @using Practica.Entidades.Enums
+@using Practica.Blazor.Auth
+@inject SesionUsuario Sesion
+
 
 <div class="page-container">
 
@@ -69,6 +72,27 @@
                         <span class="detalle-campo-label">Dirección</span>
                         <span class="detalle-campo-valor">@detallePedido.Direccion</span>
                     </div>
+                    <div>
+                        <span class="detalle-campo-label">Entrega</span>
+                        <span class="detalle-campo-valor">
+                            @if (detallePedido.TipoEntrega == TipoEntrega.EnvioADomicilio)
+                            {
+                                <i class="bi bi-truck me-1" style="color: var(--loza-naranja);"></i>
+                                <span>Envío a domicilio</span>
+                            }
+                            else
+                            {
+                                <span>En el local</span>
+                            }
+                        </span>
+                    </div>
+                    @if (detallePedido.FechaEntrega.HasValue)
+                    {
+                        <div>
+                            <span class="detalle-campo-label">Fecha de entrega</span>
+                            <span class="detalle-campo-valor">@detallePedido.FechaEntrega.Value.ToString("dd/MM/yyyy")</span>
+                        </div>
+                    }
                 </div>
             </div>
 
@@ -83,13 +107,13 @@
                     </span>
                 </div>
                 @* botón cambiar estado — solo si no está entregado *@
-                @if (detallePedido.Estado != Practica.Entidades.Enums.EstadoPedido.Entregado)
+                @if (detallePedido.Estado == EstadoPedido.Pendiente)
                 {
                     <button class="btn btn-editar btn-sm mt-3" @onclick="AbrirModalEstado">
                         <i class="bi bi-arrow-repeat me-1"></i> Cambiar estado
                     </button>
                 }
-                else
+                else if (detallePedido.Estado == EstadoPedido.Entregado)
                 {
                     <p class="detalle-estado-final">El pedido fue entregado.</p>
                 }
@@ -103,7 +127,7 @@
                 <i class="bi bi-bag-check me-2"></i> PRODUCTOS DEL PEDIDO
             </p>
 
-            @if (detallesAgrupados == null || detallesAgrupados.Count == 0)
+            @if (detallePedido.Detalles == null || detallePedido.Detalles.Count == 0)
             {
                 <p style="color: var(--loza-muted); padding:16px;">No hay productos en este pedido.</p>
             }
@@ -113,21 +137,43 @@
                     <thead>
                         <tr>
                             <th>PRODUCTO</th>
+                            <th>UNIDAD</th>
                             <th style="text-align:center;">CANTIDAD</th>
+                            <th style="text-align:right;">PRECIO</th>
+                            <th style="text-align:right;">SUBTOTAL</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var detalle in detallesAgrupados)
+                        @foreach (var detalle in detallePedido.Detalles)
                         {
                             <tr>
                                 <td style="font-weight:500;">@detalle.Tipo</td>
+                                <td>@(string.IsNullOrEmpty(detalle.NombreUnidad) ? "—" : detalle.NombreUnidad)</td>
                                 <td style="text-align:center;">
                                     <span class="badge-estado badge-enproceso">@detalle.Cantidad</span>
                                 </td>
+                                <td style="text-align:right;">@(detalle.Precio > 0 ? Moneda(detalle.Precio) : "—")</td>
+                                <td style="text-align:right; font-weight:600;">@(detalle.Precio > 0 ? Moneda(detalle.Subtotal) : "—")</td>
                             </tr>
                         }
                     </tbody>
+                    @if (tieneImportes)
+                    {
+                        <tfoot>
+                            <tr>
+                                <td colspan="4" style="text-align:right; font-weight:700; color: var(--loza-oscuro); padding:12px 16px;">TOTAL</td>
+                                <td style="text-align:right; font-weight:700; font-size:1.1rem; color: var(--loza-oscuro); padding:12px 16px;">@Moneda(totalPedido)</td>
+                            </tr>
+                        </tfoot>
+                    }
                 </table>
+
+                @if (!tieneImportes)
+                {
+                    <p style="color: var(--loza-muted); font-size:0.85rem; font-style:italic; padding:12px 16px; margin:0;">
+                        Este pedido es anterior al registro de unidades y precios, por eso no tiene importes.
+                    </p>
+                }
             }
         </div>
 
@@ -196,7 +242,6 @@
     public int IdPedido { get; set; }
 
     private DetallePedidoViewModel? detallePedido;
-    private List<DetalleProductoViewModel> detallesAgrupados = new();
     private bool isLoading = true;
     private string? errorMessage;
     // método de pago seleccionado en el modal — nullable porque solo aplica al entregar
@@ -206,6 +251,12 @@
     // Modal
     private bool mostrarModalEstado = false;
     private Practica.Entidades.Enums.EstadoPedido estadoSeleccionado;
+
+    // Los pedidos anteriores al registro de precios tienen precio 0 en todas sus líneas
+    private bool tieneImportes => detallePedido?.Detalles.Any(d => d.Precio > 0) == true;
+    private decimal totalPedido => detallePedido?.Detalles.Sum(d => d.Subtotal) ?? 0;
+
+    private static string Moneda(decimal monto) => "$" + monto.ToString("N2");
 
     // devuelve la clase CSS del badge según el estado
     private string ObtenerClaseBadge(Practica.Entidades.Enums.EstadoPedido estado)
@@ -223,19 +274,6 @@
         try
         {
             detallePedido = await PedidoService.ObtenerDetalleCompletoAsync(IdPedido);
-
-            if (detallePedido != null && detallePedido.Detalles != null)
-            {
-                // agrupa los detalles por producto sumando cantidades
-                detallesAgrupados = detallePedido.Detalles
-                    .GroupBy(d => d.IdProducto)
-                    .Select(g => new DetalleProductoViewModel
-                    {
-                        IdProducto = g.Key,
-                        Tipo       = g.First().Tipo,
-                        Cantidad   = g.Sum(x => x.Cantidad)
-                    }).ToList();
-            }
         }
         catch (Exception ex)
         {
@@ -299,7 +337,8 @@
             var solicitud = new ActualizarPedidoSolicitud(
                 detallePedido.IdPedido,
                 estadoSeleccionado,
-                metodoPagoSeleccionado  // puede ser null si el estado es Cancelado
+                metodoPagoSeleccionado,
+                Sesion.IdUsuario
             );
 
             await PedidoService.ActualizarAsync(detallePedido.IdPedido, solicitud);
