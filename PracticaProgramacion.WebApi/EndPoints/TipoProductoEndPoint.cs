@@ -1,6 +1,4 @@
-﻿using PracticaReglasDeNegocio.DTOs.ClienteDTOs;
-using PracticaReglasDeNegocio.DTOs.TipoProductoDTOs;
-using PracticaReglasDeNegocio.Interfaces.Controladores.ClienteControladores;
+﻿using PracticaReglasDeNegocio.DTOs.TipoProductoDTOs;
 using PracticaReglasDeNegocio.Interfaces.Controladores.TipoProductoControladores;
 
 namespace PracticaProgramacion.WebApi.EndPoints
@@ -40,7 +38,7 @@ namespace PracticaProgramacion.WebApi.EndPoints
                 {
                     return Results.StatusCode(StatusCodes.Status500InternalServerError);
                 }
-                else if (tiposProductos.Errores != null && !string.IsNullOrEmpty(tiposProductos .Mensaje))
+                else if (tiposProductos.Errores != null && !string.IsNullOrEmpty(tiposProductos.Mensaje))
                 {
                     return Results.BadRequest(tiposProductos);
                 }
@@ -121,6 +119,17 @@ namespace PracticaProgramacion.WebApi.EndPoints
                 }
             });
             return app;
+
+
+        }
+
+        public static void GuardarProductoEndPoint(this WebApplication app)
+        {
+            app.MapPost("/producto/guardar", async (GuardarProductoSolicitudDTO request, IGuardarProductoControlador controller) =>
+            {
+                var r = await controller.GuardarProducto(request);
+                return r.ErroresValidacion.Any() ? Results.BadRequest(r) : Results.Ok(r);
+            });
         }
     }
 }

@@ -33,6 +33,7 @@ namespace PracticaCasosDeUso
             services.AddScoped<IEliminarTipoProductoPuertoDeEntrada, EliminarTipoProductoCasoDeUso>();
             services.AddScoped<IObtenerTipoProductoPorIdPuertoDeEntrada, ObtenerTipoProductoPorIdCasoDeUso>();
             services.AddScoped<IObtenerTodosTipoProductoPuertoDeEntrada, ObtenerTodosTipoProductoCasoDeUso>();
+            services.AddScoped<IGuardarProductoPuertoDeEntrada, GuardarProductoCasoDeUso>();
 
             services.AddScoped<ICrearPedidoPuertoDeEntrada, CrearPedidoCasoDeUso>();
             services.AddScoped<IObtenerPedidoPorIdPuertoDeEntrada, ObtenerPedidoPorIdCasoDeUso>();
@@ -66,11 +67,11 @@ namespace PracticaCasosDeUso
             services.AddScoped<IEliminarIngredientePuertoDeEntrada, EliminarIngredienteCasoDeUso>();
 
             // Venta
-            // Venta
             services.AddScoped<IObtenerTodasVentasPuertoDeEntrada, ObtenerTodasVentasCasoDeUso>();
             services.AddScoped<IObtenerVentaPorIdPuertoDeEntrada, ObtenerVentaPorIdCasoDeUso>();
             services.AddScoped<ICrearVentaPuertoDeEntrada, CrearVentaCasoDeUso>();
             services.AddScoped<IEliminarVentaPuertoDeEntrada, EliminarVentaCasoDeUso>();
+            services.AddScoped<IEditarVentaPuertoDeEntrada, EditarVentaCasoDeUso>();
 
             return services;
         }

@@ -1,4 +1,4 @@
-﻿using Practica.Validaciones;
+using Practica.Validaciones;
 using PracticaReglasDeNegocio.DTOs.TipoProductoDTOs;
 using PracticaReglasDeNegocio.DTOs.ValidacionDTO;
 using PracticaReglasDeNegocio.Envoltorios.TipoProductoEnvoltorio;
@@ -102,6 +102,15 @@ namespace PracticaCasosDeUso.CasosDeUso.TipoProductoCasosDeUso
                 await _tipoProductoPresentador.Manejar(respuesta);
                 return;
             }
+
+            // descripción: null = no se toca; vacía = se borra
+            if (tipoProductoDTO.Descripcion != null)
+            {
+                var descripcion = tipoProductoDTO.Descripcion.Trim();
+                tipoProductoExistente.Descripcion = string.IsNullOrEmpty(descripcion) ? null : descripcion;
+            }
+
+            tipoProductoExistente.FechaActualizado = DateTime.Now;
 
             await _tipoProductoRepositorio.GuardarCambios();
 

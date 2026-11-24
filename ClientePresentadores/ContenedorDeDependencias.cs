@@ -33,6 +33,8 @@ namespace ClientePresentadores
             services.AddScoped<IObtenerTipoProductoPorIdPuertoDeSalida, ObtenerTipoProductoPorIdPresentador>();
             services.AddScoped<IObtenerTodosTipoProductoPuertoDeSalida, ObtenerTodosTipoProductoPresentador>();
             services.AddScoped<ICrearTipoProductoPuertoDeSalida, CrearTipoProductoPresentador>();
+            services.AddScoped<GuardarProductoPresentador>();
+            services.AddScoped<IGuardarProductoPuertoDeSalida>(sp => sp.GetRequiredService<GuardarProductoPresentador>());
 
             services.AddScoped<ICrearPedidoPuertoDeSalida, CrearPedidoPresentador>();
             services.AddScoped<IObtenerPedidoPorIdPuertoDeSalida, ObtenerPedidoPorIdPresentador>();
@@ -82,6 +84,9 @@ namespace ClientePresentadores
             services.AddScoped<IObtenerVentaPorIdPuertoDeSalida, ObtenerVentaPorIdPresentador>();
             services.AddScoped<ICrearVentaPuertoDeSalida, CrearVentaPresentador>();
             services.AddScoped<IEliminarVentaPuertoDeSalida, EliminarVentaPresentador>();
+            services.AddScoped<EditarVentaPresentador>();
+            services.AddScoped<IEditarVentaPuertoDeSalida>(sp =>
+                sp.GetRequiredService<EditarVentaPresentador>());
 
             return services;
         }

@@ -1,0 +1,430 @@
+@page "/tipoproducto/formulario/{IdProducto:int?}"
+@attribute [Authorize]
+@using Microsoft.AspNetCore.Components.Routing
+@using Practica.Blazor.Services.TipoProductoService
+@using Practica.Blazor.Services.UnidadVentaService
+@using PracticaReglasDeNegocio.DTOs.TipoProductoDTOs
+@using PracticaReglasDeNegocio.DTOs.UnidadVentaDTOs
+@using Practica.Entidades.Enums
+@inject ITipoProductoService TipoProductoService
+@inject IUnidadVentaService UnidadVentaService
+@inject NavigationManager NavManager
+
+<style>
+    .producto-form-card {
+        background: #fff;
+        border-radius: 14px;
+        border: 1px solid var(--loza-borde);
+        box-shadow: 0 2px 12px rgba(92,26,26,0.06);
+        padding: 28px 32px;
+    }
+
+    .producto-centro { width: 100%; max-width: 640px; margin: 0 auto; }
+
+    .unidad-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .unidad-chip {
+        border: 1.5px solid var(--loza-naranja);
+        background: #fff;
+        color: var(--loza-naranja);
+        border-radius: 999px;
+        padding: 6px 16px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .unidad-chip:hover:not(:disabled) { background: var(--loza-naranja); color: #fff; }
+    .unidad-chip:disabled { opacity: 0.4; cursor: default; }
+
+    .producto-seccion-titulo {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--loza-naranja);
+        text-transform: uppercase;
+        border-left: 3px solid var(--loza-naranja);
+        padding-left: 10px;
+        margin-bottom: 16px;
+        margin-top: 24px;
+    }
+
+    .req { color: #c0392b; font-weight: 700; margin-left: 2px; }
+
+    .unidad-fila {
+        display: grid;
+        grid-template-columns: 150px 1fr 44px;
+        gap: 12px;
+        align-items: start;
+        margin-bottom: 12px;
+    }
+    .unidad-nombre { height: 42px; display: flex; align-items: center; font-weight: 700; color: var(--loza-vino, #5c1a1a); }
+
+    .producto-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid var(--loza-borde);
+    }
+
+    .toast-loza {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 2000;
+        background: #fff;
+        border: 1px solid #b7dfc2;
+        border-left: 5px solid #2e9e57;
+        border-radius: 10px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+        padding: 14px 20px;
+        color: #1f6b3b;
+        font-weight: 600;
+    }
+</style>
+
+<NavigationLock OnBeforeInternalNavigation="AlNavegar" ConfirmExternalNavigation="@HayCambios" />
+
+@if (mostrarToast)
+{
+    <div class="toast-loza"><i class="bi bi-check-circle-fill me-2"></i>@mensajeToast</div>
+}
+
+<div class="page-container">
+  <div class="producto-centro">
+    <h1 style="margin:0 0 20px; text-align:center;">@(EsEdicion ? "Editar producto" : "Nuevo producto")</h1>
+
+    @if (cargando)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border" style="color: var(--loza-naranja);" role="status"></div>
+            <p class="mt-2">Cargando producto...</p>
+        </div>
+    }
+    else
+    {
+        <div class="producto-form-card">
+            <form @onsubmit="Guardar" @onsubmit:preventDefault>
+
+                <div class="producto-seccion-titulo" style="margin-top:0;">Datos del producto</div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre<span class="req">*</span></label>
+                    <input class="form-input" maxlength="100" value="@nombre"
+                           @oninput="e => nombre = e.Value?.ToString()?.TrimStart() ?? string.Empty" />
+                    @if (intentoGuardar && string.IsNullOrWhiteSpace(nombre))
+                    {
+                        <div class="text-danger" style="font-size:0.82rem;">El nombre es obligatorio.</div>
+                    }
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción <span style="color:var(--loza-muted); font-weight:400;">(opcional)</span></label>
+                    <input class="form-input" placeholder="Ej: Elaborado con harina 000" @bind="descripcion" />
+                </div>
+
+                <div class="producto-seccion-titulo">Unidades de venta</div>
+
+                <div class="unidad-chips">
+                    @foreach (var u in Enum.GetValues<UnidadVentaTipo>())
+                    {
+                        var tipo = u;
+                        <button type="button" class="unidad-chip" disabled="@filas.Any(f => f.Unidad == tipo)"
+                                @onclick="() => AgregarUnidad(tipo)">
+                            <i class="bi bi-plus-lg me-1"></i>@NombreUnidad(tipo)
+                        </button>
+                    }
+                </div>
+
+                @foreach (var fila in filas)
+                {
+                    <div class="unidad-fila" @key="fila">
+                        <div class="unidad-nombre">@NombreUnidad(fila.Unidad)</div>
+                        <div>
+                            <input type="number" class="form-input" min="1" step="1" placeholder="Precio $"
+                                   @ref="fila.Ref"
+                                   onkeydown="if(['-','+','e','E'].includes(event.key)) return false;"
+                                   @bind="fila.Precio" @bind:event="oninput" />
+                            @if (intentoGuardar && (fila.Precio ?? 0) <= 0)
+                            {
+                                <div class="text-danger" style="font-size:0.82rem;">El precio debe ser mayor a cero.</div>
+                            }
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-danger btn-sm" title="Quitar unidad"
+                                    style="height:42px; width:44px;" @onclick="() => QuitarFila(fila)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                @if (filas.Count == 0)
+                {
+                    <p style="color: var(--loza-muted); font-style: italic;">Tocá una unidad para agregarla y poné su precio.</p>
+                    @if (intentoGuardar)
+                    {
+                        <div class="text-danger" style="font-size:0.82rem;">Agregá al menos una unidad de venta.</div>
+                    }
+                }
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert-error-loza mt-3">@errorMessage</div>
+                }
+
+                <div class="producto-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="PedirCancelar" disabled="@guardando">Cancelar</button>
+                    <button type="submit" class="btn btn-guardar" disabled="@guardando">
+                        @if (guardando)
+                        {
+                            <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                        }
+                        else
+                        {
+                            <i class="bi bi-check-lg me-1"></i>
+                        }
+                        @(EsEdicion ? "Guardar cambios" : "Guardar producto")
+                    </button>
+                </div>
+            </form>
+        </div>
+    }
+  </div>
+</div>
+
+@if (mostrarConfirmacion)
+{
+    <div class="modal-loza-overlay" @onclick="SeguirEditando">
+        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">@(EsEdicion ? "Cancelar edición" : "Cancelar producto")</h5>
+                </div>
+                <button type="button" class="modal-loza-close" @onclick="SeguirEditando">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="modal-loza-body">
+                <p>¿Seguro que desea cancelar? Se van a perder los cambios.</p>
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="SeguirEditando">Seguir editando</button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarSalida">Sí, cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int? IdProducto { get; set; }
+
+    private class FilaUnidad
+    {
+        public int IdUnidadVenta { get; set; }          // 0 = unidad nueva
+        public UnidadVentaTipo Unidad { get; set; }
+        public decimal? Precio { get; set; }
+        public ElementReference Ref { get; set; }
+    }
+
+    private bool EsEdicion => IdProducto.HasValue;
+
+    private string nombre = "";
+    private string? descripcion;
+    private List<FilaUnidad> filas = new();
+
+    private bool cargando = true;
+    private bool guardando = false;
+    private bool intentoGuardar = false;
+    private string? errorMessage;
+
+    // cartel de "producto guardado"
+    private bool mostrarToast = false;
+    private string mensajeToast = "";
+
+    // confirmación al cancelar o salir
+    private bool mostrarConfirmacion = false;
+    private bool permitirSalir = false;
+    private string urlDestino = "/tipoproducto";
+    private string firmaInicial = "";
+
+    private bool HayCambios => !permitirSalir && Firma() != firmaInicial;
+
+    private string Firma() =>
+        $"{nombre}|{descripcion}|" + string.Join(";", filas.Select(f => $"{f.IdUnidadVenta}:{(int)f.Unidad}:{f.Precio}"));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (EsEdicion)
+            {
+                var producto = await TipoProductoService.ObtenerPorIdAsync(IdProducto!.Value);
+                nombre = producto.TipoProducto;
+                descripcion = producto.Descripcion;
+
+                var unidades = await UnidadVentaService.ObtenerPorTipoProductoAsync(IdProducto.Value);
+                filas = unidades.Select(u => new FilaUnidad
+                {
+                    IdUnidadVenta = u.IdUnidadVenta,
+                    Unidad = u.Unidad,
+                    Precio = u.Precio
+                }).ToList();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            firmaInicial = Firma();
+            cargando = false;
+        }
+    }
+
+    // ── Unidades ──
+    private static string NombreUnidad(UnidadVentaTipo unidad) => unidad switch
+    {
+        UnidadVentaTipo.Unidad => "Unidad",
+        UnidadVentaTipo.MediaDocena => "Media docena",
+        UnidadVentaTipo.Docena => "Docena",
+        UnidadVentaTipo.Kilo => "Kilo",
+        _ => unidad.ToString()
+    };
+
+    private FilaUnidad? filaParaEnfocar;
+
+    // se toca la unidad y se agrega al instante; solo falta poner el precio
+    private void AgregarUnidad(UnidadVentaTipo tipo)
+    {
+        if (filas.Any(f => f.Unidad == tipo)) return;
+        var fila = new FilaUnidad { Unidad = tipo };
+        filas.Add(fila);
+        filas = filas.OrderBy(f => (int)f.Unidad).ToList();
+        filaParaEnfocar = fila;
+    }
+
+    private void QuitarFila(FilaUnidad fila) => filas.Remove(fila);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (filaParaEnfocar != null)
+        {
+            var f = filaParaEnfocar;
+            filaParaEnfocar = null;
+            try { await f.Ref.FocusAsync(); } catch { }
+        }
+    }
+
+    // ── Guardar ──
+    private async Task Guardar()
+    {
+        intentoGuardar = true;
+        errorMessage = null;
+
+        if (string.IsNullOrWhiteSpace(nombre))
+            return;
+
+        if (filas.Count == 0)
+            return;
+
+        if (filas.Any(f => (f.Precio ?? 0) <= 0))
+            return;
+
+        guardando = true;
+        try
+        {
+            var nombreFinal = nombre.Trim().ToUpperInvariant();
+
+            if (EsEdicion)
+                await GuardarEdicion(nombreFinal);
+            else
+                await GuardarNuevo(nombreFinal);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    private GuardarProductoSolicitudDTO ArmarSolicitud(int? idProducto, string nombreFinal) => new()
+    {
+        IdTipoProducto = idProducto,
+        Nombre = nombreFinal,
+        Descripcion = descripcion?.Trim() ?? "",
+        Unidades = filas.Select(f => new GuardarUnidadProductoDTO
+        {
+            IdUnidadVenta = f.IdUnidadVenta,
+            Unidad = f.Unidad,
+            Precio = f.Precio!.Value
+        }).ToList()
+    };
+
+    private async Task GuardarNuevo(string nombreFinal)
+    {
+        // producto y unidades se guardan juntos: o se guarda todo o no se guarda nada
+        await TipoProductoService.GuardarProductoCompletoAsync(ArmarSolicitud(null, nombreFinal));
+
+        // se queda en el formulario, limpio, para cargar el siguiente producto
+        nombre = "";
+        descripcion = null;
+        filas = new();
+        intentoGuardar = false;
+        firmaInicial = Firma();
+
+        _ = MostrarToast("Producto guardado correctamente");
+    }
+
+    private async Task GuardarEdicion(string nombreFinal)
+    {
+        await TipoProductoService.GuardarProductoCompletoAsync(ArmarSolicitud(IdProducto, nombreFinal));
+
+        permitirSalir = true;
+        NavManager.NavigateTo("/tipoproducto?guardado=1");
+    }
+
+    private async Task MostrarToast(string mensaje)
+    {
+        mensajeToast = mensaje;
+        mostrarToast = true;
+        StateHasChanged();
+        await Task.Delay(4000);
+        mostrarToast = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    // ── Cancelar / salir ──
+    private void PedirCancelar()
+    {
+        urlDestino = "/tipoproducto";
+        if (HayCambios)
+            mostrarConfirmacion = true;
+        else
+            NavManager.NavigateTo("/tipoproducto");
+    }
+
+    private async Task AlNavegar(LocationChangingContext contexto)
+    {
+        if (!HayCambios)
+            return;
+
+        contexto.PreventNavigation();
+        urlDestino = contexto.TargetLocation;
+        mostrarConfirmacion = true;
+        await Task.CompletedTask;
+    }
+
+    private void SeguirEditando() => mostrarConfirmacion = false;
+
+    private void ConfirmarSalida()
+    {
+        permitirSalir = true;
+        mostrarConfirmacion = false;
+        NavManager.NavigateTo(urlDestino);
+    }
+}

@@ -83,5 +83,15 @@ namespace Practica.Blazor.Services.TipoProductoService
             if (!httpResponse.IsSuccessStatusCode)
                 throw new Exception($"Error al eliminar el tipo de producto {id}");
         }
+        public async Task<int> GuardarProductoCompletoAsync(GuardarProductoSolicitudDTO solicitud)
+        {
+            var resp = await _http.PostAsJsonAsync("/producto/guardar", solicitud);
+            var env = await resp.Content.ReadFromJsonAsync<GuardarProductoEnvoltorio>();
+            if (env?.ErroresValidacion?.Any() == true)
+                throw new Exception(env.ErroresValidacion.First().ErrorMessage);
+            if (!resp.IsSuccessStatusCode || env == null)
+                throw new Exception("Error del servidor al guardar el producto.");
+            return env.IdTipoProducto;
+        }
     }
 }

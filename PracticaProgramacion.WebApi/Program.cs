@@ -80,6 +80,7 @@ app.ObtenerTodosTiposProductoEndPoint();
 app.ObtenerTipoProductoPorIdEndPoint();
 app.ActualizarTipoProductoEndPoint();
 app.EliminarTipoProductoEndPoint();
+app.GuardarProductoEndPoint();
 
 app.CrearPedidoEndPoint();
 app.ObtenerTodosPedidosEndPoint();
@@ -117,5 +118,6 @@ app.ObtenerTodasVentasEndPoint();
 app.ObtenerVentaPorIdEndPoint();
 app.CrearVentaEndPoint();
 app.EliminarVentaEndPoint();
+app.EditarVentaEndPoint();
 
 app.Run();

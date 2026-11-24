@@ -35,6 +35,7 @@ namespace PracticaControladores
             services.AddScoped<IActualizarTipoProductoControlador, ActualizarTipoProductoControlador>();
             services.AddScoped<IObtenerTipoProductoPorIdControlador, ObtenerTipoProductoPorIdControlador>();
             services.AddScoped<IObtenerTodosTipoProductoControlador, ObtenerTodosTipoProductoControlador>();
+            services.AddScoped<IGuardarProductoControlador, GuardarProductoControlador>();
 
             services.AddScoped<ICrearPedidoControlador, CrearPedidoControlador>();
             services.AddScoped<IObtenerPedidoPorIdControlador, ObtenerPorIdPedidoControlador>();
@@ -73,6 +74,7 @@ namespace PracticaControladores
             services.AddScoped<IObtenerVentaPorIdControlador, ObtenerVentaPorIdControlador>();
             services.AddScoped<ICrearVentaControlador, CrearVentaControlador>();
             services.AddScoped<IEliminarVentaControlador, EliminarVentaControlador>();
+            services.AddScoped<IEditarVentaControlador, EditarVentaControlador>();
 
 
             return services;
