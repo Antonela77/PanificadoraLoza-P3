@@ -8,9 +8,7 @@ namespace PracticaReglasDeNegocio.Interfaces.Gateways.PuertosDeEntrada.ClientePu
 {
     public interface IObtenerTodosClientesPuertoDeEntrada
     {
-        Task Manejar(); // Este método se encargará de manejar la creación de un cliente,
-                            // y no recibe parámetros porque los datos del cliente se obtendrán de otra manera (por ejemplo, desde un DTO o una solicitud HTTP).
-
+        // Si soloEliminados es true trae los clientes borrados; si no, los activos
+        Task Manejar(bool soloEliminados = false);
     }
 }
-//cualquier clase que use esta interfaz debe tener un método llamado Handle

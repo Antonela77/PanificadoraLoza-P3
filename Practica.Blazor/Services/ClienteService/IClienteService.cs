@@ -24,5 +24,7 @@ public interface IClienteService
     
     Task EliminarAsync(int id);
     // recibe un id como parametro para eliminar el cliente
+
+    Task<List<ClienteRespuestaViewModel>> ObtenerEliminadosAsync();
 }
 

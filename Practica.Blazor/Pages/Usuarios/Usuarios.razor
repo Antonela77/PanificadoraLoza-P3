@@ -23,6 +23,13 @@
         </button>
     </div>
 
+    @if (!string.IsNullOrEmpty(mensajeExito))
+    {
+        <div class="alert-success-loza mb-3">
+            <i class="bi bi-check-circle me-1"></i> <strong>@mensajeExito</strong>
+        </div>
+    }
+
     <div class="search-box mb-4">
         <i class="bi bi-search"></i>
 
@@ -99,11 +106,15 @@
                                         <i class="bi bi-pencil"></i>
                                     </button>
 
-                                    <button class="btn btn-danger ms-2"
-                                            title="Eliminar usuario"
-                                            @onclick="() => ConfirmarEliminar(usuario.IdUsuario)">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                    @* El administrador no se puede eliminar *@
+                                    @if (usuario.IdRol != 1)
+                                    {
+                                        <button class="btn btn-danger ms-2"
+                                                title="Eliminar usuario"
+                                                @onclick="() => ConfirmarEliminar(usuario.IdUsuario)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    }
 
                                 </td>
 
@@ -126,6 +137,11 @@
     }
 
 </div>
+
+
+@* ================================ *@
+@*   MODAL NUEVO USUARIO            *@
+@* ================================ *@
 @if (mostrarModalCrear)
 {
     <div class="modal-loza-overlay">
@@ -134,16 +150,16 @@
 
             <div class="modal-loza-header">
                 <div>
-                    <h3>Nuevo Usuario</h3>
-                    <p>Completá los datos del nuevo usuario.</p>
+                    <h5 class="modal-loza-title">Nuevo Usuario</h5>
+                    <p class="modal-loza-subtitle">Completá los datos del nuevo usuario</p>
                 </div>
 
                 <button type="button"
-                        class="btn-close"
+                        class="modal-loza-close"
                         @onclick="CerrarCrear">
+                    <i class="bi bi-x-lg"></i>
                 </button>
             </div>
-
 
             <div class="modal-loza-body">
 
@@ -161,7 +177,6 @@
                         <ValidationMessage For="@(() => nuevoUsuario.NombreUsuario)" />
                     </div>
 
-
                     <div class="mb-3">
                         <label class="form-label">Correo electrónico</label>
 
@@ -170,7 +185,6 @@
 
                         <ValidationMessage For="@(() => nuevoUsuario.Correo)" />
                     </div>
-
 
                     <div class="mb-3">
                         <label class="form-label">Contraseña</label>
@@ -182,27 +196,15 @@
                         <ValidationMessage For="@(() => nuevoUsuario.Contraseña)" />
                     </div>
 
-
                     <div class="mb-3">
-                        <label class="form-label">Rol</label>
+                        <label class="form-label">Repetir contraseña</label>
 
-                        <InputSelect class="form-input"
-                                     @bind-Value="nuevoUsuario.IdRol">
+                        <InputText class="form-input"
+                                   type="password"
+                                   @bind-Value="nuevoUsuario.RepetirContraseña" />
 
-                            <option value="0">Seleccionar rol...</option>
-
-                            @if (!ExisteAdministrador)
-                            {
-                                <option value="1">Administrador</option>
-                            }
-
-                            <option value="2">Empleado</option>
-
-                        </InputSelect>
-
-                        <ValidationMessage For="@(() => nuevoUsuario.IdRol)" />
+                        <ValidationMessage For="@(() => nuevoUsuario.RepetirContraseña)" />
                     </div>
-
 
                     @if (!string.IsNullOrEmpty(mensajeErrorCrear))
                     {
@@ -210,7 +212,6 @@
                             @mensajeErrorCrear
                         </div>
                     }
-
 
                     <div class="modal-loza-footer">
 
@@ -248,13 +249,199 @@
         </div>
 
     </div>
-
 }
+
+
+@* ================================ *@
+@*   MODAL EDITAR USUARIO           *@
+@* ================================ *@
+@if (mostrarModalEditar)
+{
+    <div class="modal-loza-overlay">
+
+        <div class="modal-loza">
+
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Editar Usuario</h5>
+                    <p class="modal-loza-subtitle">Modificá los datos del usuario</p>
+                </div>
+
+                <button type="button"
+                        class="modal-loza-close"
+                        @onclick="CerrarEditar">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-loza-body">
+
+                @if (cargandoEditar)
+                {
+                    <div class="text-center py-3">
+                        <div class="spinner-border" style="color: var(--loza-naranja);" role="status"></div>
+                    </div>
+                }
+                else
+                {
+                    <EditForm Model="modeloEditar" OnValidSubmit="PedirConfirmacionEditar">
+
+                        <DataAnnotationsValidator />
+
+                        <div class="mb-3">
+                            <label class="form-label">Nombre de usuario</label>
+                            <input class="form-input"
+                                   @bind="modeloEditar.NombreUsuario"
+                                   @bind:event="oninput" />
+                            <ValidationMessage For="@(() => modeloEditar.NombreUsuario)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Correo electrónico</label>
+                            <input class="form-input"
+                                   value="@modeloEditar.Correo"
+                                   @oninput="e => modeloEditar.Correo = LimpiarCorreo(e.Value?.ToString())" />
+                            <ValidationMessage For="@(() => modeloEditar.Correo)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Nueva contraseña</label>
+                            <input class="form-input"
+                                   type="password"
+                                   value="@modeloEditar.Contraseña"
+                                   @oninput="e => modeloEditar.Contraseña = string.IsNullOrEmpty(e.Value?.ToString()) ? null : e.Value!.ToString()" />
+
+                            <small class="text-muted">
+                                Dejá este campo vacío si querés conservar la contraseña actual.
+                            </small>
+
+                            <ValidationMessage For="@(() => modeloEditar.Contraseña)" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Repetir contraseña</label>
+                            <input class="form-input"
+                                   type="password"
+                                   @bind="repetirContraseñaEditar"
+                                   @bind:event="oninput" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(errorEditar))
+                        {
+                            <div class="alert-error-loza mt-3">
+                                @errorEditar
+                            </div>
+                        }
+
+                        <div class="modal-loza-footer">
+
+                            <button type="button"
+                                    class="btn btn-cancelar"
+                                    @onclick="CerrarEditar">
+                                Cancelar
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-guardar"
+                                    disabled="@(!HayCambiosEditar)">
+                                <i class="bi bi-check-lg"></i>
+                                Guardar cambios
+                            </button>
+
+                        </div>
+
+                    </EditForm>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+
+@* ======================================== *@
+@*   MODAL CONTRASEÑA DE ADMINISTRADOR      *@
+@* ======================================== *@
+@if (mostrarModalAdmin)
+{
+    <div class="modal-loza-overlay" style="z-index: 2000;">
+
+        <div class="modal-loza" style="max-width:420px;">
+
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Confirmar cambios</h5>
+                    <p class="modal-loza-subtitle">Ingresá tu contraseña de administrador para continuar</p>
+                </div>
+
+                <button type="button"
+                        class="modal-loza-close"
+                        @onclick="CerrarModalAdmin">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-loza-body">
+
+                <div class="mb-3">
+                    <label class="form-label">Tu contraseña de administrador</label>
+
+                    <input class="form-input"
+                           type="password"
+                           @bind="modeloEditar.ContraseñaAdmin"
+                           @bind:event="oninput" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorAdmin))
+                {
+                    <div class="alert-error-loza mt-3">
+                        @errorAdmin
+                    </div>
+                }
+
+                <div class="modal-loza-footer">
+
+                    <button type="button"
+                            class="btn btn-cancelar"
+                            @onclick="CerrarModalAdmin">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-guardar"
+                            disabled="@guardandoEdicion"
+                            @onclick="GuardarEdicion">
+
+                        @if (guardandoEdicion)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            <span>Guardando...</span>
+                        }
+                        else
+                        {
+                            <span>
+                                <i class="bi bi-check-lg"></i>
+                                Confirmar
+                            </span>
+                        }
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+}
+
+
 @* ================================ *@
 @*   MODAL CONFIRMAR ELIMINACIÓN    *@
 @* ================================ *@
-
-@* Modal confirmación eliminar *@
 @if (MostrarConfirmacion)
 {
     <div class="modal d-block"
@@ -275,8 +462,11 @@
 
                 <div class="modal-body">
                     <p>
-                        ¿Estás seguro que deseas eliminar el usuario?
+                        Está a punto de eliminar al usuario
+                        <strong>@NombreUsuarioAEliminar</strong>.
+                        Esta acción no se puede deshacer.
                     </p>
+                    <p class="mb-0">¿Está seguro de continuar?</p>
                 </div>
 
                 <div class="modal-footer">
@@ -301,19 +491,18 @@
 
     </div>
 }
+
+
 @code {
 
+    // ---------- LISTA ----------
     private List<UsuarioRespuestaViewModel> usuarios = new();
-    private List<UsuarioRespuestaViewModel> usuariosOriginales = new();
 
     private string textoBusqueda = string.Empty;
 
     private bool cargando = true;
-    private bool ExisteAdministrador =>
-    usuarios.Any(u => u.IdRol == 1);
-
     private string? errorMessage;
-
+    private string? mensajeExito;
 
     private IEnumerable<UsuarioRespuestaViewModel> UsuariosFiltrados =>
         usuarios.Where(u =>
@@ -322,12 +511,10 @@
             || u.Correo.Contains(textoBusqueda, StringComparison.OrdinalIgnoreCase)
         );
 
-
     protected override async Task OnInitializedAsync()
     {
         await CargarUsuarios();
     }
-
 
     private async Task CargarUsuarios()
     {
@@ -337,19 +524,7 @@
             errorMessage = null;
 
             var lista = await UsuarioService.ObtenerTodosAsync();
-
             usuarios = lista.ToList();
-
-            usuariosOriginales = lista
-                .Select(u => new UsuarioRespuestaViewModel
-                {
-                    IdUsuario = u.IdUsuario,
-                    NombreUsuario = u.NombreUsuario,
-                    Correo = u.Correo,
-                    IdRol = u.IdRol,
-                    NombreRol = u.NombreRol
-                })
-                .ToList();
         }
         catch (Exception ex)
         {
@@ -361,9 +536,44 @@
         }
     }
 
+    private async Task MostrarExito(string mensaje)
+    {
+        mensajeExito = mensaje;
+        StateHasChanged();
+        await Task.Delay(3000);
+        mensajeExito = null;
+        StateHasChanged();
+    }
+
+    private string LimpiarCorreo(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return string.Empty;
+
+        return valor
+            .Replace(" ", "")
+            .ToLowerInvariant();
+    }
+
+
+    // ---------- CREAR ----------
+    private CrearUsuarioViewModel nuevoUsuario = new();
+    private bool mostrarModalCrear = false;
     private bool guardandoUsuario = false;
     private string? mensajeErrorCrear;
 
+    private void AbrirCrear()
+    {
+        nuevoUsuario = new CrearUsuarioViewModel();
+        mensajeErrorCrear = null;
+        mostrarModalCrear = true;
+    }
+
+    private void CerrarCrear()
+    {
+        mostrarModalCrear = false;
+        mensajeErrorCrear = null;
+    }
 
     private async Task CrearUsuario()
     {
@@ -372,18 +582,15 @@
             guardandoUsuario = true;
             mensajeErrorCrear = null;
 
-            nuevoUsuario.NombreUsuario =
-                nuevoUsuario.NombreUsuario.Trim();
-
-            nuevoUsuario.Correo =
-                nuevoUsuario.Correo.Trim().ToLower();
+            nuevoUsuario.NombreUsuario = nuevoUsuario.NombreUsuario.Trim();
+            nuevoUsuario.Correo = nuevoUsuario.Correo.Trim().ToLower();
 
             var solicitud = new CrearUsuarioSolicitudDTO
             {
                 NombreUsuario = nuevoUsuario.NombreUsuario,
                 Correo = nuevoUsuario.Correo,
                 Contraseña = nuevoUsuario.Contraseña,
-                IdRol = nuevoUsuario.IdRol
+                IdRol = 2
             };
 
             await UsuarioService.CrearAsync(solicitud);
@@ -391,6 +598,7 @@
             mostrarModalCrear = false;
 
             await CargarUsuarios();
+            await MostrarExito("Usuario creado exitosamente");
         }
         catch (Exception ex)
         {
@@ -401,40 +609,158 @@
             guardandoUsuario = false;
         }
     }
-    private CrearUsuarioViewModel nuevoUsuario = new();
-
-    private bool mostrarModalCrear = false;
-
-    private string? mensajeExito;
 
 
-    private void AbrirCrear()
+    // ---------- EDITAR ----------
+    private bool mostrarModalEditar = false;
+    private bool cargandoEditar = false;
+    private ActualizarUsuarioViewModel modeloEditar = new();
+
+    private string repetirContraseñaEditar = string.Empty;
+    private string? errorEditar;
+
+    // Valores originales para saber si se modificó algo
+    private string nombreOriginal = string.Empty;
+    private string correoOriginal = string.Empty;
+
+    // El botón Guardar se habilita solo si hay cambios
+    private bool HayCambiosEditar =>
+        (modeloEditar.NombreUsuario ?? "").Trim() != nombreOriginal.Trim()
+        || (modeloEditar.Correo ?? "").Trim().ToLowerInvariant() != correoOriginal.Trim().ToLowerInvariant()
+        || !string.IsNullOrEmpty(modeloEditar.Contraseña);
+
+    private async Task AbrirEditar(int idUsuario)
     {
-        nuevoUsuario = new CrearUsuarioViewModel();
-        mensajeExito = null;
-        mostrarModalCrear = true;
+        modeloEditar = new ActualizarUsuarioViewModel();
+        repetirContraseñaEditar = string.Empty;
+        errorEditar = null;
+        cargandoEditar = true;
+        mostrarModalEditar = true;
+
+        try
+        {
+            var usuario = await UsuarioService.ObtenerPorIdAsync(idUsuario);
+
+            modeloEditar.IdUsuario = usuario.IdUsuario;
+            modeloEditar.NombreUsuario = usuario.NombreUsuario;
+            modeloEditar.Correo = usuario.Correo;
+            modeloEditar.IdRol = usuario.IdRol;
+            modeloEditar.Contraseña = null;
+            modeloEditar.ContraseñaAdmin = string.Empty;
+
+            nombreOriginal = usuario.NombreUsuario ?? string.Empty;
+            correoOriginal = usuario.Correo ?? string.Empty;
+        }
+        catch (Exception ex)
+        {
+            errorEditar = ex.Message;
+        }
+        finally
+        {
+            cargandoEditar = false;
+        }
+    }
+
+    private void CerrarEditar()
+    {
+        mostrarModalEditar = false;
+        errorEditar = null;
+        repetirContraseñaEditar = string.Empty;
     }
 
 
-    private void CerrarCrear()
+    // ---------- CONFIRMAR CON CONTRASEÑA DE ADMIN ----------
+    private bool mostrarModalAdmin = false;
+    private bool guardandoEdicion = false;
+    private string? errorAdmin;
+
+    // Se ejecuta al tocar "Guardar cambios" (formulario válido)
+    private void PedirConfirmacionEditar()
     {
-        mostrarModalCrear = false;
-        mensajeExito = null;
+        errorEditar = null;
+
+        var nueva = modeloEditar.Contraseña ?? string.Empty;
+
+        if (nueva != repetirContraseñaEditar)
+        {
+            errorEditar = "Las contraseñas no coinciden.";
+            return;
+        }
+
+        modeloEditar.ContraseñaAdmin = string.Empty;
+        errorAdmin = null;
+        mostrarModalAdmin = true;
+    }
+
+    private void CerrarModalAdmin()
+    {
+        mostrarModalAdmin = false;
+        modeloEditar.ContraseñaAdmin = string.Empty;
+        errorAdmin = null;
+    }
+
+    // Se ejecuta al tocar "Confirmar" en el modal de admin
+    private async Task GuardarEdicion()
+    {
+        if (string.IsNullOrWhiteSpace(modeloEditar.ContraseñaAdmin))
+        {
+            errorAdmin = "Ingresá tu contraseña de administrador.";
+            return;
+        }
+
+        try
+        {
+            guardandoEdicion = true;
+            errorAdmin = null;
+
+            modeloEditar.NombreUsuario = modeloEditar.NombreUsuario?.Trim();
+            modeloEditar.Correo = modeloEditar.Correo?.Trim().ToLowerInvariant();
+
+            var dto = new ActualizarUsuarioSolicitudDTO(
+                modeloEditar.IdUsuario,
+                modeloEditar.NombreUsuario,
+                modeloEditar.Correo,
+                string.IsNullOrWhiteSpace(modeloEditar.Contraseña) ? null : modeloEditar.Contraseña,
+                modeloEditar.IdRol,
+                Sesion.IdUsuario,
+                modeloEditar.ContraseñaAdmin
+            );
+
+            await UsuarioService.ActualizarAsync(dto);
+
+            mostrarModalAdmin = false;
+            mostrarModalEditar = false;
+
+            await CargarUsuarios();
+            await MostrarExito("Usuario actualizado exitosamente");
+        }
+        catch (Exception ex)
+        {
+            // Si la contraseña del admin es incorrecta, se ve dentro del modal
+            errorAdmin = ex.Message;
+        }
+        finally
+        {
+            guardandoEdicion = false;
+        }
     }
 
 
-    private void AbrirEditar(int idUsuario)
-    {
-        NavManager.NavigateTo($"/usuarios/editar/{idUsuario}");
-    }
-
-
+    // ---------- ELIMINAR ----------
     private int UsuarioIdAEliminar;
+    private string NombreUsuarioAEliminar = string.Empty;
     private bool MostrarConfirmacion = false;
 
     private void ConfirmarEliminar(int idUsuario)
     {
+        var usuario = usuarios.FirstOrDefault(u => u.IdUsuario == idUsuario);
+
+        // Nunca se elimina al administrador
+        if (usuario is null || usuario.IdRol == 1)
+            return;
+
         UsuarioIdAEliminar = idUsuario;
+        NombreUsuarioAEliminar = usuario.NombreUsuario;
         MostrarConfirmacion = true;
     }
 
@@ -447,8 +773,10 @@
             await UsuarioService.EliminarAsync(UsuarioIdAEliminar);
 
             UsuarioIdAEliminar = 0;
+            NombreUsuarioAEliminar = string.Empty;
 
             await CargarUsuarios();
+            await MostrarExito("Usuario eliminado exitosamente");
         }
         catch (Exception ex)
         {
@@ -460,6 +788,7 @@
     {
         MostrarConfirmacion = false;
         UsuarioIdAEliminar = 0;
+        NombreUsuarioAEliminar = string.Empty;
     }
 
 }

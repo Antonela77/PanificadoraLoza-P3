@@ -1,12 +1,14 @@
-﻿
-@page "/usuarios/editar/{id:int}"
+﻿@page "/usuarios/editar/{id:int}"
 @attribute [Authorize]
+@using Practica.Blazor.Auth
 @using Practica.Blazor.Services.UsuarioService
 @using Practica.Blazor.ViewModels.UsuarioViewModels
 @using PracticaReglasDeNegocio.DTOs.UsuarioDTO
 
 @inject IUsuarioService UsuarioService
 @inject NavigationManager NavManager
+@inject SesionUsuario Sesion
+
 
 <div class="page-container">
 
@@ -15,62 +17,43 @@
     @if (cargando)
     {
         <div class="text-center">
-            <div class="spinner-border"
-                 style="color: var(--loza-naranja);"
-                 role="status">
+            <div class="spinner-border" style="color: var(--loza-naranja);" role="status">
                 <span class="visually-hidden">Cargando...</span>
             </div>
-
-            <p class="mt-2">Cargando...</p>
+            <p class="mt-2">Cargando ...</p>
         </div>
     }
     else if (error != null)
     {
-        <div class="alert-error-loza">
-            @error
-        </div>
+        <div class="alert-error-loza">@error</div>
     }
     else
     {
         <div class="form-container">
 
-            <EditForm Model="modelo" OnValidSubmit="Guardar">
-
+            <EditForm Model="modelo" OnValidSubmit="PedirConfirmacion">
                 <DataAnnotationsValidator />
 
                 <div class="mb-3">
-                    <label class="form-label">
-                        Nombre de usuario
-                    </label>
-
-                    <input class="form-input"
-                           @bind="modelo.NombreUsuario" />
-
+                    <label class="form-label">Nombre de usuario</label>
+                    <input class="form-input" @bind="modelo.NombreUsuario" />
                     <ValidationMessage For="@(() => modelo.NombreUsuario)" />
                 </div>
 
-
                 <div class="mb-3">
-                    <label class="form-label">
-                        Correo electrónico
-                    </label>
-
+                    <label class="form-label">Correo electrónico</label>
                     <input class="form-input"
                            value="@modelo.Correo"
                            @oninput="e => modelo.Correo = LimpiarCorreo(e.Value?.ToString())" />
-
                     <ValidationMessage For="@(() => modelo.Correo)" />
                 </div>
 
-
                 <div class="mb-3">
-                    <label class="form-label">
-                        Nueva contraseña
-                    </label>
-
+                    <label class="form-label">Nueva contraseña</label>
                     <input class="form-input"
                            type="password"
-                           @bind="modelo.Contraseña" />
+                           @bind="modelo.Contraseña"
+                           @bind:event="oninput" />
 
                     <small class="text-muted">
                         Dejá este campo vacío si querés conservar la contraseña actual.
@@ -79,42 +62,29 @@
                     <ValidationMessage For="@(() => modelo.Contraseña)" />
                 </div>
 
-
                 <div class="mb-3">
-                    <label class="form-label">
-                        Rol
-                    </label>
-
-                   
-                    <InputSelect class="form-input" @bind-Value="modelo.IdRol">
-                        <option value="">Seleccionar rol...</option>
-
-                        @if (!existeOtroAdministrador)
-                        {
-                            <option value="1">Administrador</option>
-                        }
-
-                        <option value="2">Empleado</option>
-                    </InputSelect>
-
-                    <ValidationMessage For="@(() => modelo.IdRol)" />
+                    <label class="form-label">Repetir contraseña</label>
+                    <input class="form-input"
+                           type="password"
+                           @bind="repetirContraseña"
+                           @bind:event="oninput" />
                 </div>
 
+                @if (!string.IsNullOrEmpty(errorFormulario))
+                {
+                    <div class="alert-error-loza mt-3">
+                        @errorFormulario
+                    </div>
+                }
 
                 <div class="d-flex justify-content-between mt-4">
-
-                    <button type="submit"
-                            class="btn btn-guardar">
-                        <i class="bi bi-check-lg me-1"></i>
+                    <button type="submit" class="btn btn-guardar">
                         Guardar cambios
                     </button>
 
-                    <button type="button"
-                            class="btn btn-cancelar"
-                            @onclick="Cancelar">
+                    <button type="button" class="btn btn-cancelar" @onclick="Cancelar">
                         Cancelar
                     </button>
-
                 </div>
 
             </EditForm>
@@ -123,6 +93,84 @@
     }
 
 </div>
+
+
+@* ================================== *@
+@*  MODAL CONTRASEÑA DE ADMINISTRADOR  *@
+@* ================================== *@
+@if (mostrarModalAdmin)
+{
+    <div class="modal-loza-overlay">
+
+        <div class="modal-loza">
+
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Confirmar cambios</h5>
+                    <p class="modal-loza-subtitle">Ingresá tu contraseña de administrador para continuar</p>
+                </div>
+
+                <button type="button"
+                        class="modal-loza-close"
+                        @onclick="CerrarModalAdmin">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-loza-body">
+
+                <div class="mb-3">
+                    <label class="form-label">Tu contraseña de administrador</label>
+
+                    <input class="form-input"
+                           type="password"
+                           @bind="modelo.ContraseñaAdmin"
+                           @bind:event="oninput" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorModal))
+                {
+                    <div class="alert-error-loza mt-3">
+                        @errorModal
+                    </div>
+                }
+
+                <div class="modal-loza-footer">
+
+                    <button type="button"
+                            class="btn btn-cancelar"
+                            @onclick="CerrarModalAdmin">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-guardar"
+                            disabled="@guardando"
+                            @onclick="Guardar">
+
+                        @if (guardando)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            <span>Guardando...</span>
+                        }
+                        else
+                        {
+                            <span>
+                                <i class="bi bi-check-lg"></i>
+                                Confirmar
+                            </span>
+                        }
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+}
 
 
 @code {
@@ -137,6 +185,16 @@
 
     private string? error;
     private bool existeOtroAdministrador = false;
+
+    // Formulario
+    private string repetirContraseña = string.Empty;
+    private string? errorFormulario;
+
+    // Modal admin
+    private bool mostrarModalAdmin = false;
+    private bool guardando = false;
+    private string? errorModal;
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -154,12 +212,13 @@
             // Queda vacía para conservar la actual
             // si el usuario no escribe una nueva.
             modelo.Contraseña = null;
+            modelo.ContraseñaAdmin = string.Empty;
+
             // reviso la lista completa de usuarios
             var todos = await UsuarioService.ObtenerTodosAsync();
             existeOtroAdministrador = todos.Any(u =>
                 u.IdRol == 1 && u.IdUsuario != id);
         }
-
         catch (Exception ex)
         {
             error = ex.Message;
@@ -182,36 +241,73 @@
     }
 
 
+    // Se ejecuta al tocar "Guardar cambios" (formulario válido):
+    // valida que las contraseñas coincidan y abre el modal.
+    private void PedirConfirmacion()
+    {
+        errorFormulario = null;
+
+        var nueva = modelo.Contraseña ?? string.Empty;
+
+        if (nueva != repetirContraseña)
+        {
+            errorFormulario = "Las contraseñas no coinciden.";
+            return;
+        }
+
+        modelo.ContraseñaAdmin = string.Empty;
+        errorModal = null;
+        mostrarModalAdmin = true;
+    }
+
+
+    private void CerrarModalAdmin()
+    {
+        mostrarModalAdmin = false;
+        modelo.ContraseñaAdmin = string.Empty;
+        errorModal = null;
+    }
+
+
+    // Se ejecuta al tocar "Confirmar" dentro del modal.
     private async Task Guardar()
     {
+        if (string.IsNullOrWhiteSpace(modelo.ContraseñaAdmin))
+        {
+            errorModal = "Ingresá tu contraseña de administrador.";
+            return;
+        }
+
         try
         {
-            error = null;
+            guardando = true;
+            errorModal = null;
 
-            modelo.NombreUsuario =
-                modelo.NombreUsuario?.Trim();
-
-            modelo.Correo =
-                modelo.Correo?.Trim().ToLowerInvariant();
-
+            modelo.NombreUsuario = modelo.NombreUsuario?.Trim();
+            modelo.Correo = modelo.Correo?.Trim().ToLowerInvariant();
 
             var dto = new ActualizarUsuarioSolicitudDTO(
                 modelo.IdUsuario,
                 modelo.NombreUsuario,
                 modelo.Correo,
-                modelo.Contraseña,
-                modelo.IdRol
+                string.IsNullOrWhiteSpace(modelo.Contraseña) ? null : modelo.Contraseña,
+                modelo.IdRol,
+                Sesion.IdUsuario,
+                modelo.ContraseñaAdmin
             );
 
-
             await UsuarioService.ActualizarAsync(dto);
-
 
             NavManager.NavigateTo("/usuarios");
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            // Si la contraseña del admin es incorrecta, el error se ve dentro del modal
+            errorModal = ex.Message;
+        }
+        finally
+        {
+            guardando = false;
         }
     }
 
@@ -221,4 +317,3 @@
         NavManager.NavigateTo("/usuarios");
     }
 }
-

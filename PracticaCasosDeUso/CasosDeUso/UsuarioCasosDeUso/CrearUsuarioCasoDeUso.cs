@@ -41,7 +41,7 @@ namespace PracticaCasosDeUso.CasosDeUso.UsuarioCasosDeUso
                 NombreUsuario = solicitud.NombreUsuario,
                 Correo = solicitud.Correo,
                 Contraseña = BCrypt.Net.BCrypt.HashPassword(solicitud.Contraseña),
-                IdRol = solicitud.IdRol,
+                IdRol = 2,
                 FechaCreado = DateTime.UtcNow,
                 FechaActualizado = DateTime.UtcNow,
                 Borrado = false

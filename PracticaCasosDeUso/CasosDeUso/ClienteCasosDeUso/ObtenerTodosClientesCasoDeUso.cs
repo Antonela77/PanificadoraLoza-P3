@@ -6,11 +6,8 @@ using PracticaReglasDeNegocio.Interfaces.Repositorios;
 
 namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
 {
-    // caso de uso que sirve para obtener todos los clientes desde la base de datos
-    // implementa la interfaz que define lo que debe hacer este caso de uso
     public class ObtenerTodosClientesCasoDeUso : IObtenerTodosClientesPuertoDeEntrada
     {
-        // declaro el repositorio que se va a usar para acceder a los clientes
         readonly IClienteRepositorio _obtenertodosclientesrepositorio;
         readonly IObtenerTodosClientesPuertoDeSalida _presentador;
 
@@ -20,26 +17,25 @@ namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
             _presentador = presentador;
         }
 
-        public async Task Manejar()
+        // CAMBIO 1: ahora recibe el parámetro soloEliminados
+        public async Task Manejar(bool soloEliminados = false)
         {
-
             var respuesta = new ObtenerTodosClientesEnvoltorio();
 
             var clientesDTO = new List<ClienteRespuestaDTO>();
 
-            // traigo todos los clientes desde el repositorio
-            var clientes = await _obtenertodosclientesrepositorio.ObtenerTodosClientes();
+            // CAMBIO 2: según el parámetro trae los eliminados o los activos
+            var clientes = soloEliminados
+                ? await _obtenertodosclientesrepositorio.ObtenerClientesBorrados()
+                : await _obtenertodosclientesrepositorio.ObtenerTodosClientes();
 
-            // verifico si no hay clientes y devuelve una lista vacía
             if (clientes == null || clientes.Count == 0)
             {
-
                 respuesta.Clientes = clientesDTO;
                 await _presentador.Manejar(respuesta);
                 return;
             }
 
-            
             foreach (var cliente in clientes)
             {
                 var clienteRespuesta = new ClienteRespuestaDTO(
@@ -55,7 +51,6 @@ namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
                 clientesDTO.Add(clienteRespuesta);
             }
 
-            // asigno la lista final de clientes transformados al envoltorio de respuesta
             respuesta.Clientes = clientesDTO;
 
             await _presentador.Manejar(respuesta);

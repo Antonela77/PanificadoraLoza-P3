@@ -24,11 +24,12 @@ namespace PracticaControladores.ClienteControladores
             _presentador= presentador;
         }
 
-        public async Task<ObtenerTodosClientesEnvoltorio>ObtenerTodosClientes()
-        { await _obtenertodosclientespuertodeentrada.Manejar();
+        public async Task<ObtenerTodosClientesEnvoltorio> ObtenerTodosClientes(bool soloEliminados = false)
+        {
+            await _obtenertodosclientespuertodeentrada.Manejar(soloEliminados);
             return _presentador.ClientesObtenidos;
         }
-       
+
 
     }
 }
