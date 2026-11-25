@@ -8,6 +8,8 @@
 @using Practica.Blazor.ViewModels.ClienteViewModels
 @using PracticaReglasDeNegocio.DTOs.ClienteDTOs
 @using System.ComponentModel.DataAnnotations
+@using Practica.Blazor.Auth
+@inject SesionUsuario Sesion
 
 <div class="page-container">
 
@@ -130,11 +132,14 @@
                                             @onclick="() => AbrirModalEditar(cliente.IdCliente)" type="button">
                                         <i class="bi bi-pencil-square"></i>
                                     </button>
-                                    <button class="btn btn-danger btn-sm"
-                                            title="Eliminar"
-                                            @onclick="() => ConfirmarEliminar(cliente.IdCliente)" type="button">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                    @if (Sesion.IdRol == 1)
+                                    {
+                                        <button class="btn btn-danger btn-sm"
+                                                title="Eliminar"
+                                                @onclick="() => ConfirmarEliminar(cliente.IdCliente)" type="button">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    }
                                 }
                             </div>
                         </td>
@@ -210,7 +215,7 @@
 @* ================================ *@
 @if (mostrarModalCrear)
 {
-    <div class="modal-loza-overlay" @onclick="CerrarModalCrear">
+    <div class="modal-loza-overlay" @onclick="SolicitarCerrarCrear">
         <div class="modal-loza" @onclick:stopPropagation="true">
 
             <div class="modal-loza-header">
@@ -218,7 +223,7 @@
                     <h5 class="modal-loza-title">Nuevo Cliente</h5>
                     <p class="modal-loza-subtitle">Completá los datos del nuevo cliente</p>
                 </div>
-                <button class="modal-loza-close" @onclick="CerrarModalCrear">
+                <button class="modal-loza-close" @onclick="SolicitarCerrarCrear">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -247,7 +252,7 @@
                             <label class="form-label label-obligatorio">DNI</label>
                             <input class="form-input"
                                    value="@nuevoCliente.Dni"
-                                   @oninput="e => nuevoCliente.Dni = LimpiarNumeros(e.Value?.ToString())" />
+                                   @oninput="OnDniCrearInput" />
                             <ValidationMessage For="@(() => nuevoCliente.Dni)" />
                         </div>
                     </div>
@@ -283,7 +288,7 @@
                     }
 
                     <div class="modal-loza-footer">
-                        <button type="button" class="btn btn-cancelar" @onclick="CerrarModalCrear">Cancelar</button>
+                        <button type="button" class="btn btn-cancelar" @onclick="SolicitarCerrarCrear">Cancelar</button>
                         <button type="submit" class="btn btn-guardar">
                             <i class="bi bi-check-lg me-1"></i> Registrar cliente
                         </button>
@@ -326,37 +331,52 @@
         </div>
     </div>
 }
-
+@* ================================ *@
+@*   CONFIRMAR CANCELACIÓN DE REGISTRO DE CLIENTE  *@
+@* ================================ *@
+@if (mostrarConfirmarCancelarCrear)
+{
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Descartar cliente</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="ConfirmarDescartarCrear">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="() => mostrarConfirmarCancelarCrear = false">Seguir editando</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 @* ================================ *@
 @*   MODAL RESTAURAR (al crear)     *@
 @*   DNI de un cliente eliminado    *@
 @* ================================ *@
 @if (mostrarModalRestaurar)
 {
-    <div class="modal-loza-overlay" style="z-index: 2000;">
-        <div class="modal-loza" @onclick:stopPropagation="true">
-
-            <div class="modal-loza-header">
-                <div>
-                    <h5 class="modal-loza-title">Cliente eliminado</h5>
-                    <p class="modal-loza-subtitle">Este DNI pertenece a un cliente eliminado anteriormente</p>
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cliente eliminado</h5>
                 </div>
-            </div>
+                <div class="modal-body">
+                    <p>El DNI ingresado corresponde al cliente eliminado <strong>@textoRestaurarCrear</strong>.</p>
+                    <p>¿Deseas <strong>restaurarlo</strong> con sus datos originales?</p>
 
-            <div class="modal-loza-body">
-                <p>El DNI ingresado corresponde a un cliente que fue eliminado del sistema.</p>
-                <p>¿Deseas <strong>restaurarlo</strong> con sus datos originales?</p>
-
-                @if (!string.IsNullOrEmpty(errorModalRestaurar))
-                {
-                    <div class="alert-error-loza mb-2">@errorModalRestaurar</div>
-                }
-
-                <div class="modal-loza-footer">
+                    @if (!string.IsNullOrEmpty(errorModalRestaurar))
+                    {
+                        <div class="alert-error-loza mb-2">@errorModalRestaurar</div>
+                    }
+                </div>
+                <div class="modal-footer">
                     <button type="button" class="btn btn-cancelar" @onclick="CancelarRestaurar">Cancelar</button>
-                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarRestaurar">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar cliente
-                    </button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarRestaurar">Restaurar cliente</button>
                 </div>
             </div>
         </div>
@@ -369,34 +389,29 @@
 @* ================================ *@
 @if (mostrarConfirmarRestaurarLista)
 {
-    <div class="modal-loza-overlay">
-        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
-
-            <div class="modal-loza-header">
-                <div>
-                    <h5 class="modal-loza-title">Restaurar cliente</h5>
-                    <p class="modal-loza-subtitle">El cliente volverá a la lista de activos</p>
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Restauración</h5>
                 </div>
-            </div>
+                <div class="modal-body">
+                    <p>¿Desea restaurar al cliente <strong>@textoRestaurarLista</strong>?</p>
 
-            <div class="modal-loza-body">
-                <p>¿Desea restaurar al cliente <strong>@textoRestaurarLista</strong>?</p>
-
-                @if (!string.IsNullOrEmpty(errorRestaurarLista))
-                {
-                    <div class="alert-error-loza mb-2">@errorRestaurarLista</div>
-                }
-
-                <div class="modal-loza-footer">
+                    @if (!string.IsNullOrEmpty(errorRestaurarLista))
+                    {
+                        <div class="alert-error-loza mb-2">@errorRestaurarLista</div>
+                    }
+                </div>
+                <div class="modal-footer">
                     <button type="button" class="btn btn-cancelar" @onclick="CancelarRestaurarDesdeLista">Cancelar</button>
-                    <button type="button" class="btn btn-guardar" @onclick="RestaurarDesdeLista">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Restaurar
-                    </button>
+                    <button type="button" class="btn btn-guardar" @onclick="RestaurarDesdeLista">Restaurar</button>
                 </div>
             </div>
         </div>
     </div>
 }
+
 
 @* ================================ *@
 @*   MODAL EDITAR CLIENTE           *@
@@ -425,7 +440,7 @@
                 }
                 else
                 {
-                    <EditForm Model="modeloEditar" OnValidSubmit="GuardarEdicion">
+                    <EditForm Model="modeloEditar" OnValidSubmit="PedirConfirmacionEdicion">
                         <DataAnnotationsValidator />
 
                         <p class="nota-obligatorios"><span>*</span> Campo obligatorio</p>
@@ -493,6 +508,37 @@
         </div>
     </div>
 }
+@* ================================ *@
+@*   CONFIRMAR EDICIÓN DE CLIENTE   *@
+@* ================================ *@
+@if (mostrarConfirmarEdicion)
+{
+    <div class="modal-loza-overlay" style="z-index: 2000;">
+        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
+
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Confirmar cambios</h5>
+                    <p class="modal-loza-subtitle">Revisá los datos antes de continuar</p>
+                </div>
+            </div>
+
+            <div class="modal-loza-body">
+                <p>
+                    ¿Está seguro que desea guardar los cambios del cliente
+                    <strong>@($"{modeloEditar.NombreCliente?.Trim()} {modeloEditar.ApellidoCliente?.Trim()}".ToUpperInvariant())</strong>?
+                </p>
+
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="CancelarEdicion">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarEdicion">
+                        <i class="bi bi-check-lg me-1"></i> Sí, guardar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
 
@@ -545,11 +591,34 @@
     private int idClienteEditar;
     private ActualizarClienteViewModel modeloEditar = new();
     private string? errorModalEditar;
+    private bool mostrarConfirmarEdicion = false;
 
     // ---- PAGINACIÓN ----
     private int PaginaActual = 1;
     private int ClientesPorPagina = 10;
     private int TotalPaginas => (int)Math.Ceiling((clientes?.Count ?? 0) / (double)ClientesPorPagina);
+    // ----PIDE CONFIRMACIÓN PARA CANCELAR LA CREACION DE UN CLIENTE
+    private bool mostrarConfirmarCancelarCrear = false;
+
+    private bool TieneDatosCrear =>
+        !string.IsNullOrWhiteSpace(nuevoCliente.NombreCliente) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.ApellidoCliente) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Dni) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Telefono) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Correo) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Direccion);
+
+    private void SolicitarCerrarCrear()
+    {
+        if (TieneDatosCrear) mostrarConfirmarCancelarCrear = true;
+        else CerrarModalCrear();
+    }
+
+    private void ConfirmarDescartarCrear()
+    {
+        mostrarConfirmarCancelarCrear = false;
+        CerrarModalCrear();
+    }
 
     private List<ClienteRespuestaViewModel> ClientesPaginados =>
         clientes?
@@ -575,11 +644,14 @@
         {
             errorMessage = null;
 
-            var activos = await ClienteService.ObtenerTodosAsync();
-            var eliminados = await ClienteService.ObtenerEliminadosAsync();
+            var activos = (await ClienteService.ObtenerTodosAsync())
+                .OrderByDescending(c => c.IdCliente).ToList();
+            var eliminados = (await ClienteService.ObtenerEliminadosAsync())
+                            .OrderByDescending(c => c.IdCliente).ToList();
 
             totalActivos = activos.Count;
             totalEliminados = eliminados.Count;
+            eliminadosLista = eliminados;
 
             clientes = verEliminados ? eliminados : activos;
             clientesBackup = clientes.ToList();
@@ -684,6 +756,25 @@
         mostrarModalCrear = false;
         errorModalCrear = null;
     }
+    //valida mientras escribo el dni si fue eliminado y da la opción de restaurarlo
+    private void OnDniCrearInput(ChangeEventArgs e)
+    {
+        nuevoCliente.Dni = LimpiarNumeros(e.Value?.ToString());
+
+        if (string.IsNullOrEmpty(nuevoCliente.Dni)) return;
+
+        var eliminado = eliminadosLista.FirstOrDefault(c => c.Dni == nuevoCliente.Dni);
+        if (eliminado != null)
+        {
+            idClienteARestaurar = eliminado.IdCliente;
+            textoRestaurarCrear =
+                $"{eliminado.NombreCliente} {eliminado.ApellidoCliente}".Trim().ToUpperInvariant()
+                + $" (DNI {eliminado.Dni})";
+            errorModalRestaurar = null;
+            mostrarModalCrear = false;
+            mostrarModalRestaurar = true;
+        }
+    }
 
     // Se ejecuta al tocar "Registrar cliente" (formulario válido)
     private void PedirConfirmacionRegistro()
@@ -736,10 +827,11 @@
                 return;
             }
 
-            var resumen = $"{ResumenNuevoCliente} (DNI {nuevoCliente.Dni})";
+            var resumen = textoRestaurarCrear;
 
             CerrarModalCrear();
             await CargarClientes();
+            PaginaActual = 1;
             await MostrarExito($"Cliente {resumen} creado exitosamente");
         }
         catch (Exception ex)
@@ -759,12 +851,13 @@
         {
             errorModalRestaurar = null;
 
-            var resumen = $"{ResumenNuevoCliente} (DNI {nuevoCliente.Dni})";
+            var resumen = textoRestaurarCrear;
 
             await ClienteService.RestaurarAsync(idClienteARestaurar);
             mostrarModalRestaurar = false;
 
             await CargarClientes();
+            PaginaActual = 1;
             await MostrarExito($"Cliente {resumen} restaurado exitosamente");
         }
         catch (Exception ex)
@@ -819,6 +912,8 @@
             errorRestaurarLista = ex.Message;
         }
     }
+    private List<ClienteRespuestaViewModel> eliminadosLista = new();
+    private string textoRestaurarCrear = "";
 
     // ========================
     //   MODAL EDITAR
@@ -859,7 +954,21 @@
         mostrarModalEditar = false;
         errorModalEditar = null;
     }
+    private void PedirConfirmacionEdicion()
+    {
+        mostrarConfirmarEdicion = true;
+    }
 
+    private void CancelarEdicion()
+    {
+        mostrarConfirmarEdicion = false;
+    }
+
+    private async Task ConfirmarEdicion()
+    {
+        mostrarConfirmarEdicion = false;
+        await GuardarEdicion();
+    }
     private async Task GuardarEdicion()
     {
         try

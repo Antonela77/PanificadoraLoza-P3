@@ -2,6 +2,9 @@
 @inject SesionUsuario Sesion
 @inject ProveedorAutenticacion Proveedor
 @inject NavigationManager NavManager
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthProvider
+@implements IDisposable
 
 <div class="nav-scrollable sidebar">
     <div class="sidebar-header">
@@ -126,6 +129,18 @@
             await Proveedor.Logout();
             NavManager.NavigateTo("/");
         }
+        protected override async Task OnInitializedAsync()
+        {
+            // fuerza la restauración de la sesión desde localStorage antes de decidir qué mostrar
+            await AuthProvider.GetAuthenticationStateAsync();
+            AuthProvider.AuthenticationStateChanged += AlCambiarAutenticacion;
+        }
+
+        private void AlCambiarAutenticacion(Task<AuthenticationState> tarea)
+        => InvokeAsync(StateHasChanged);
+
+        public void Dispose()
+        => AuthProvider.AuthenticationStateChanged -= AlCambiarAutenticacion;
     }
 
 </div>

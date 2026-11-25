@@ -1736,3 +1736,12 @@ main {
     justify-content: flex-end;
     gap: 6px;
 }
+/* Sacar barra scroll */
+.modal-loza {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Edge/IE antiguo */
+}
+
+    .modal-loza::-webkit-scrollbar {
+        display: none; /* Chrome, Edge, Safari */
+    }
