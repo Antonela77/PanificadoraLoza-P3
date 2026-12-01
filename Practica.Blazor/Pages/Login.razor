@@ -30,7 +30,7 @@
                     <input class="login-input"
                            placeholder="tucorreo@gmail.com"
                            value="@modelo.Correo"
-                           @oninput="e => modelo.Correo = e.Value?.ToString()" />
+                           @oninput="e => modelo.Correo = LimpiarCorreo(e.Value?.ToString())" />
                     <ValidationMessage For="@(() => modelo.Correo)" />
                 </div>
 
@@ -75,7 +75,13 @@
     {
         editContext = new EditContext(modelo);
     }
+    private string LimpiarCorreo(string? valor)
+    {
+        if (string.IsNullOrWhiteSpace(valor))
+            return string.Empty;
 
+        return valor.Replace(" ", "").ToLowerInvariant();
+    }
     private async Task HandleLogin()
     {
         try

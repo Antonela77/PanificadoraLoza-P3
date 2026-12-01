@@ -164,7 +164,7 @@
             <div class="modal-loza-body">
 
                 <EditForm Model="@nuevoUsuario"
-                          OnValidSubmit="CrearUsuario">
+                          OnValidSubmit="PedirConfirmacionCrear">
 
                     <DataAnnotationsValidator />
 
@@ -180,8 +180,9 @@
                     <div class="mb-3">
                         <label class="form-label">Correo electrónico</label>
 
-                        <InputText class="form-input"
-                                   @bind-Value="nuevoUsuario.Correo" />
+                        <input class="form-input"
+                               value="@nuevoUsuario.Correo"
+                               @oninput="e => nuevoUsuario.Correo = LimpiarCorreo(e.Value?.ToString())" />
 
                         <ValidationMessage For="@(() => nuevoUsuario.Correo)" />
                     </div>
@@ -437,7 +438,45 @@
 
     </div>
 }
+@if (mostrarModalAdminCrear)
+{
+    <div class="modal-loza-overlay" style="z-index: 2000;">
+        <div class="modal-loza" style="max-width:420px;">
 
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Confirmar creación</h5>
+                    <p class="modal-loza-subtitle">Ingresá tu contraseña de administrador para continuar</p>
+                </div>
+                <button type="button" class="modal-loza-close" @onclick="CerrarModalAdminCrear">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-loza-body">
+                <div class="mb-3">
+                    <label class="form-label">Tu contraseña de administrador</label>
+                    <input class="form-input"
+                           type="password"
+                           @bind="contraseñaAdminCrear"
+                           @bind:event="oninput" />
+                </div>
+
+                @if (!string.IsNullOrEmpty(errorAdminCrear))
+                {
+                    <div class="alert-error-loza mt-3">@errorAdminCrear</div>
+                }
+
+                <div class="modal-loza-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="CerrarModalAdminCrear">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarCrearConAdmin">
+                        <i class="bi bi-check-lg"></i> Confirmar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 @* ================================ *@
 @*   MODAL CONFIRMAR ELIMINACIÓN    *@
@@ -609,7 +648,51 @@
             guardandoUsuario = false;
         }
     }
+    private bool mostrarModalAdminCrear = false;
+    private string contraseñaAdminCrear = string.Empty;
+    private string? errorAdminCrear;
 
+    private void PedirConfirmacionCrear()
+    {
+        contraseñaAdminCrear = string.Empty;
+        errorAdminCrear = null;
+        mostrarModalAdminCrear = true;
+    }
+
+    private void CerrarModalAdminCrear()
+    {
+        mostrarModalAdminCrear = false;
+        contraseñaAdminCrear = string.Empty;
+        errorAdminCrear = null;
+    }
+
+    private async Task ConfirmarCrearConAdmin()
+    {
+        if (string.IsNullOrWhiteSpace(contraseñaAdminCrear))
+        {
+            errorAdminCrear = "Ingresá tu contraseña de administrador.";
+            return;
+        }
+
+        try
+        {
+            // Comprueba la contraseña usando el login que ya existe
+            await UsuarioService.LoginAsync(new LoginSolicitudDTO
+            {
+                Correo = Sesion.Correo,
+                Contraseña = contraseñaAdminCrear
+            });
+        }
+        catch
+        {
+            errorAdminCrear = "La contraseña de administrador es incorrecta.";
+            return;
+        }
+
+        mostrarModalAdminCrear = false;
+        contraseñaAdminCrear = string.Empty;
+        await CrearUsuario();
+    }
 
     // ---------- EDITAR ----------
     private bool mostrarModalEditar = false;
