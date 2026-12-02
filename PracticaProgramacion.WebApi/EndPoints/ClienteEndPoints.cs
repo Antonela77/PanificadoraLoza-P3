@@ -60,9 +60,32 @@ namespace PracticaProgramacion.WebApi.EndPoints
 
                 return app;
             }
+        // Obtener clientes eliminados
+        public static WebApplication ObtenerClientesEliminadosEndPoint(this WebApplication app)
+        {
+            app.MapGet("/clientes/eliminados", async (IObtenerTodosClientesControlador controller) =>
+            {
+                var clientes = await controller.ObtenerTodosClientes(true);
 
-            // Obtener cliente por ID
-            public static WebApplication ObtenerClientePorIdEndPoint(this WebApplication app)
+                if (clientes == null)
+                {
+                    return Results.StatusCode(StatusCodes.Status500InternalServerError);
+                }
+                else if (clientes.Errores != null && !string.IsNullOrEmpty(clientes.Mensaje))
+                {
+                    return Results.BadRequest(clientes);
+                }
+                else
+                {
+                    return Results.Ok(clientes);
+                }
+            });
+
+            return app;
+        }
+
+        // Obtener cliente por ID
+        public static WebApplication ObtenerClientePorIdEndPoint(this WebApplication app)
             {
                 app.MapGet("/cliente/{id}", async (IObtenerClientePorIdControlador controller, int id) => 
                 {

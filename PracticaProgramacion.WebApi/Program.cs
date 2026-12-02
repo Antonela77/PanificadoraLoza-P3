@@ -74,6 +74,7 @@ app.ObtenerClientePorIdEndPoint();
 app.EliminarClienteEndPoint();
 app.ActualizarClienteEndPoint();
 app.RestaurarClienteEndPoint();
+app.ObtenerClientesEliminadosEndPoint();
 
 app.CrearTipoProductoEndPoint();
 app.ObtenerTodosTiposProductoEndPoint();

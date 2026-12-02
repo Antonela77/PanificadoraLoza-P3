@@ -14,6 +14,7 @@ namespace PracticaReglasDeNegocio.Interfaces.Repositorios
         Task<Cliente?> ObtenerClienteBorradoPorDni(string dni);
         Task<Cliente?> ObtenerClienteBorradoPorId(int idCliente);
         Task RestaurarCliente(int idCliente);
+        Task<List<Cliente>> ObtenerClientesBorrados();
 
     }
 }

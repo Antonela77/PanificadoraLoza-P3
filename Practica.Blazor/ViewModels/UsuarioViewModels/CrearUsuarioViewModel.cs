@@ -10,9 +10,9 @@ namespace Practica.Blazor.ViewModels.UsuarioViewModels
         public string NombreUsuario { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El correo es obligatorio.")]
-        [EmailAddress(ErrorMessage = "El correo no es válido.")]
-        [StringLength(100,
-            ErrorMessage = "El correo no puede tener más de 100 caracteres.")]
+        [RegularExpression(@"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*\.[a-zA-Z]{2,}$",
+    ErrorMessage = "El correo debe tener un formato válido")]
+        [MaxLength(100, ErrorMessage = "El correo no puede tener más de 100 caracteres.")]
         public string Correo { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La contraseña es obligatoria.")]

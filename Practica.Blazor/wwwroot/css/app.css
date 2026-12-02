@@ -1,6 +1,7 @@
 :root {
     --loza-oscuro: #5C1A1A;
     --loza-medio: #8B2A2A;
+    --loza-vino: #5C1A1A;
     --loza-naranja: #E8920A;
     --loza-naranja-h: #C97A08;
     --loza-crema: #FDF6EC;
@@ -819,7 +820,67 @@ main {
     padding-top: 16px;
     border-top: 1px solid var(--loza-borde);
 }
+.loza-pagination-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
 
+.loza-pagination-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pag-numbers-group {
+    display: flex;
+    gap: 6px;
+}
+
+.pag-nav-item,
+.pag-number-item {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--loza-borde);
+    border-radius: 10px;
+    background: #fff;
+    color: #5e1a1a;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+    .pag-nav-item:hover:not(:disabled),
+    .pag-number-item:hover {
+        background: #fdf3e7;
+    }
+
+    .pag-number-item.active {
+        background: #5e1a1a;
+        border-color: #5e1a1a;
+        color: #fff;
+    }
+
+    .pag-nav-item:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+.pag-status-text {
+    font-size: 0.85rem;
+    color: var(--loza-muted);
+}
+
+.dot-separator {
+    margin: 0 6px;
+}
+/*filtros de estado*/
 /* ============================= */
 /*  MODAL BOOTSTRAP (eliminar)   */
 /* ============================= */
@@ -1648,4 +1709,40 @@ main {
         background: #fdecee;
         color: #8f1f2b;
         border-color: #b02a37;
+    }
+/* Marcar como obligatorios los campos necesarios*/
+.label-obligatorio::after {
+    content: " *";
+    color: #dc3545;
+    font-weight: 700;
+}
+
+.nota-obligatorios {
+    font-size: 0.8rem;
+    color: var(--loza-muted);
+    margin-bottom: 12px;
+}
+
+    .nota-obligatorios span {
+        color: #dc3545;
+        font-weight: 700;
+    }
+.sin-mayusculas {
+    text-transform: none !important;
+}
+.acciones-col {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+/* Sacar barra scroll */
+.modal-loza {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* Edge/IE antiguo */
+}
+
+    .modal-loza::-webkit-scrollbar {
+        display: none; /* Chrome, Edge, Safari */
     }

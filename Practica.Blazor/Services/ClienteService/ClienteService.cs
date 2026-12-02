@@ -54,34 +54,36 @@ namespace Practica.Blazor.Services.ClienteService
 
 
         // Obtener todos los clientes
-        public async Task<List<ClienteRespuestaViewModel>> ObtenerTodosAsync()// método ObtenerTodosAsync que devuelve una lista de objetos ClienteRespuestaViewModel
+        public async Task<List<ClienteRespuestaViewModel>> ObtenerTodosAsync()
         {
             var response = await _http.GetFromJsonAsync<ObtenerTodosClientesEnvoltorio>("clientes");
-            //envía un GET a la URL "clientes" y espera recibir una respuesta JSON 
-            // convierte el json en un objeto ObtenerTodosClientesEnvoltorio
-            //await espera la respuesta asincronamente y la asigna a la variable response
+            return MapearClientes(response);
+        }
 
+        public async Task<List<ClienteRespuestaViewModel>> ObtenerEliminadosAsync()
+        {
+            var response = await _http.GetFromJsonAsync<ObtenerTodosClientesEnvoltorio>("clientes/eliminados");
+            return MapearClientes(response);
+        }
+
+        private static List<ClienteRespuestaViewModel> MapearClientes(ObtenerTodosClientesEnvoltorio? response)
+        {
             if (response != null && response.Errores.Any())
-            {
-
                 throw new Exception($"Error de la API: {response.Errores.First().ErrorMessage}");
-            }
-            if (response?.Clientes == null) //verifica si la propiedad Clientes del objeto response es nula
-            {
-                return new List<ClienteRespuestaViewModel>(); //si la api no devolvio nada retorna una lista vacia
-            }
 
-            return response?.Clientes.Select(dto => new ClienteRespuestaViewModel // mapea dto a viewmodel
+            if (response?.Clientes == null)
+                return new List<ClienteRespuestaViewModel>();
+
+            return response.Clientes.Select(dto => new ClienteRespuestaViewModel
             {
                 IdCliente = dto.IdCliente,
                 NombreCliente = dto.NombreCliente,
-                ApellidoCliente= dto.ApellidoCliente,
+                ApellidoCliente = dto.ApellidoCliente,
                 Dni = dto.Dni,
                 Direccion = dto.Direccion,
                 Telefono = dto.Telefono,
                 Correo = dto.Correo
-
-            }).ToList(); 
+            }).ToList();
         }
 
         //ObtenerPorId
