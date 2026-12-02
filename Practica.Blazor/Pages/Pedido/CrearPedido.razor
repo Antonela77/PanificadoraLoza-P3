@@ -11,10 +11,12 @@
 @using PracticaReglasDeNegocio.DTOs.PedidoDTOs
 @using Practica.Blazor.Components
 @using Microsoft.AspNetCore.Components.Routing
+@using PracticaReglasDeNegocio.DTOs.ClienteDTOs
 @inject IPedidoService pedidoService
 @inject IClienteService clienteService
 @inject ITipoProductoService tipoService
 @inject NavigationManager NavManager
+@inject IJSRuntime JS
 
 <style>
     .pedido-card {
@@ -69,13 +71,61 @@
     }
 
     .pedido-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-top: 28px;
-        padding-top: 20px;
+        gap: 16px;
+        margin: 28px -32px -28px;
+        padding: 16px 32px;
+        background: #fff;
         border-top: 1px solid var(--loza-borde);
+        border-radius: 0 0 14px 14px;
+        box-shadow: 0 -4px 12px rgba(92,26,26,0.08);
     }
+
+    .pedido-footer-total {
+        font-weight: 700;
+        color: var(--loza-oscuro);
+        font-size: 1.1rem;
+    }
+
+        .pedido-footer-total span {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: var(--loza-muted);
+            margin-right: 6px;
+        }
+
+    /* 1 · pasos numerados */
+    .paso-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--loza-naranja);
+        color: #fff;
+        font-size: 0.75rem;
+        letter-spacing: 0;
+        margin-right: 8px;
+    }
+
+    /* 3 · campos con más contraste: se nota dónde se escribe */
+    .pedido-card .form-input {
+        border: 1.5px solid #c9a77a;
+        background: #fff;
+    }
+
+        .pedido-card .form-input:focus {
+            border-color: var(--loza-naranja);
+            box-shadow: 0 0 0 3px rgba(233, 150, 12, 0.22);
+            outline: none;
+        }
+
 </style>
 
 <div class="page-container">
@@ -91,23 +141,35 @@
     </div>
 
     <div class="pedido-card">
-        <EditForm Model="@pedidoModelo" OnValidSubmit="ManejarEnvioValido">
+        <EditForm Model="@pedidoModelo" OnValidSubmit="PedirConfirmacion">
             <DataAnnotationsValidator />
 
-            <div class="pedido-seccion-titulo" style="margin-top:0;">Datos del pedido</div>
+            <div class="pedido-seccion-titulo" style="margin-top:0;"><span class="paso-num">1</span>Datos del pedido</div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
                 @* cliente *@
                 <div class="mb-3">
                     <label class="form-label">Cliente<span class="req">*</span></label>
-                    <SelectorBuscable TItem="ClienteRespuestaViewModel"
-                                      Items="clientes"
-                                      ValueSelector="c => c.IdCliente"
-                                      TextSelector="NombreCompleto"
-                                      @bind-Value="pedidoModelo.IdCliente"
-                                      Placeholder="Escribí para buscar un cliente" />
+                    <div style="display:flex; gap:8px; align-items:flex-start;">
+                        <div id="sel-cliente" style="flex:1; min-width:0;">
+                            <SelectorBuscable @key="clienteSelectorKey"
+                                              TItem="ClienteRespuestaViewModel"
+                                              Items="clientes"
+                                              ValueSelector="c => c.IdCliente"
+                                              TextSelector="NombreCompleto"
+                                              @bind-Value="pedidoModelo.IdCliente"
+                                              Placeholder="Buscar cliente" />
+                        </div>
+                        <button type="button" class="btn btn-crear" style="height:42px; width:46px; padding:0;"
+                                title="Registrar un cliente nuevo" aria-label="Registrar un cliente nuevo"
+                                @onclick="AbrirNuevoCliente">
+                            <i class="bi bi-person-plus-fill" style="font-size:1.15rem;"></i>
+                        </button>
+                    </div>
                     <ValidationMessage For="@(() => pedidoModelo.IdCliente)" />
                 </div>
+
+                @* fecha de entrega: sigue igual que antes *@
 
                 @* fecha de entrega *@
                 <div class="mb-3">
@@ -124,11 +186,12 @@
                 </div>
             </div>
 
-            <div class="pedido-seccion-titulo">Agregar productos</div>
+            <div class="pedido-seccion-titulo"><span class="paso-num">2</span>Agregar productos</div>
 
-            <div class="selector-row" style="max-width:420px;">
+            <div style="max-width:520px; margin-bottom:12px;">
                 @* al elegir un producto se agrega solo al detalle (cantidad 1, primera unidad) *@
-                <div style="flex:1; min-width:200px;">
+                <div id="sel-producto" style="flex:1; min-width:200px;">
+                    @* <- se agregó id="sel-producto" *@
                     <label class="form-label">Producto<span class="req">*</span></label>
                     <SelectorBuscable @key="selectorKey"
                                       TItem="TipoProductoRespuestaViewModel"
@@ -137,80 +200,87 @@
                                       TextSelector="t => t.TipoProducto"
                                       Value="0"
                                       ValueChanged="OnProductoElegido"
-                                      Placeholder="Escribí para buscar" />
+                                      Placeholder="Buscar" />
                 </div>
             </div>
 
-            @* tabla de detalles *@
-            @if (pedidoModelo.DetallesPedido.Any())
-            {
-                <div class="pedido-seccion-titulo">Detalle del pedido</div>
-                <table class="table-detalles" style="margin-bottom:8px;">
-                    <thead>
+            @* tabla de detalles: el encabezado se ve siempre, aunque todavía no haya productos *@
+            <div class="pedido-seccion-titulo"><span class="paso-num">3</span>Detalle del pedido</div>
+            <table class="table-detalles" style="margin-bottom:8px;">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Unidad</th>
+                        <th style="text-align:center;">Cantidad<span class="req">*</span></th>
+                        <th style="text-align:right;">Precio unit.</th>
+                        <th style="text-align:right;">Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!pedidoModelo.DetallesPedido.Any())
+                    {
                         <tr>
-                            <th>Producto</th>
-                            <th>Unidad</th>
-                            <th style="text-align:center;">Cantidad<span class="req">*</span></th>
-                            <th style="text-align:right;">Precio unit.</th>
-                            <th style="text-align:right;">Subtotal</th>
-                            <th></th>
+                            <td colspan="6" style="text-align:center; color:var(--loza-muted); padding:28px 12px;">
+                                <i class="bi bi-arrow-up-circle me-1"></i>
+                                Todavía no agregaste productos
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var detalle in pedidoModelo.DetallesPedido)
-                        {
-                            <tr>
-                                <td>@detalle.NombreTipoProducto</td>
-                                <td style="min-width:170px;">
-                                    @if (unidadesPorProducto.TryGetValue(detalle.IdTipoProducto, out var unidadesFila) && unidadesFila.Count > 1)
-                                    {
-                                        <select class="form-input"
-                                                value="@detalle.IdUnidadVenta"
-                                                @onchange="e => CambiarUnidad(detalle, e)">
-                                            @foreach (var u in unidadesFila)
-                                            {
-                                                <option value="@u.IdUnidadVenta">@NombreUnidadCorto(u.Descripcion)</option>
-                                            }
-                                        </select>
-                                    }
-                                    else
-                                    {
-                                        @detalle.NombreUnidad
-                                    }
-                                </td>
-                                <td style="text-align:center; width:110px;">
-                                    <input type="number" class="form-input" style="text-align:center;"
-                                           min="1" max="10000" step="1"
-                                           value="@detalle.Cantidad"
-                                           onkeydown="if(['-','+','e','E','.',','].includes(event.key)) return false;"
-                                           @onchange="e => CambiarCantidad(detalle, e)" />
-                                </td>
-                                <td style="text-align:right;">$@detalle.PrecioUnitario.ToString("N0")</td>
-                                <td style="text-align:right; font-weight:600;">$@detalle.Subtotal.ToString("N0")</td>
-                                <td>
-                                    <button type="button" class="btn btn-danger btn-sm"
-                                            @onclick="() => EliminarDetalle(detalle)">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
+                    }
+                    @foreach (var detalle in pedidoModelo.DetallesPedido)
+                    {
+                        <tr>
+                            <td>@detalle.NombreTipoProducto</td>
+                            <td style="min-width:170px;">
+                                @if (unidadesPorProducto.TryGetValue(detalle.IdTipoProducto, out var unidadesFila) && unidadesFila.Count > 1)
+                                {
+                                    <select class="form-input"
+                                            value="@detalle.IdUnidadVenta"
+                                            @onchange="e => CambiarUnidad(detalle, e)">
+                                        @foreach (var u in unidadesFila)
+                                        {
+                                            <option value="@u.IdUnidadVenta">@NombreUnidadCorto(u.Descripcion)</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    @detalle.NombreUnidad
+                                }
+                            </td>
+                            <td style="text-align:center; width:110px;">
+                                <input type="number" class="form-input" style="text-align:center;"
+                                       min="1" max="10000" step="1"
+                                       value="@detalle.Cantidad"
+                                       onkeydown="if(['-','+','e','E','.',','].includes(event.key)) return false;"
+                                       @onchange="e => CambiarCantidad(detalle, e)" />
+                            </td>
+                            <td style="text-align:right;">$@detalle.PrecioUnitario.ToString("N0")</td>
+                            <td style="text-align:right; font-weight:600;">$@detalle.Subtotal.ToString("N0")</td>
+                            <td>
+                                <button type="button" class="btn btn-danger btn-sm"
+                                        @onclick="() => EliminarDetalle(detalle)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                @if (pedidoModelo.DetallesPedido.Any())
+                {
                     <tfoot>
                         <tr>
-                            <td colspan="4" style="text-align:right; font-weight:700; padding-top:10px; color:var(--loza-oscuro);">
-                                TOTAL
-                            </td>
+                            <td colspan="4" style="text-align:right; font-weight:700; padding-top:10px; color:var(--loza-oscuro);">TOTAL</td>
                             <td style="text-align:right; font-weight:700; font-size:1.1rem; color:var(--loza-oscuro); padding-top:10px;">
                                 $@pedidoModelo.DetallesPedido.Sum(d => d.Subtotal).ToString("N0")
                             </td>
                             <td></td>
                         </tr>
                     </tfoot>
-                </table>
-            }
+                }
+            </table>
 
-            <div class="pedido-seccion-titulo">Entrega</div>
+            <div class="pedido-seccion-titulo"><span class="paso-num">4</span>Entrega</div>
             <div style="max-width:320px;">
                 <label class="form-label">Tipo de entrega<span class="req">*</span></label>
                 <select class="form-input" @bind="pedidoModelo.TipoEntrega">
@@ -227,6 +297,15 @@
 
             <div class="pedido-footer">
                 <button type="button" class="btn btn-cancelar" @onclick="PedirCancelar">Cancelar</button>
+
+                <div class="pedido-footer-total">
+                    @if (pedidoModelo.DetallesPedido.Any())
+                    {
+                        <span>Total</span>
+                        @("$" + pedidoModelo.DetallesPedido.Sum(d => d.Subtotal).ToString("N0"))
+                    }
+                </div>
+
                 <button type="submit" class="btn btn-guardar">
                     <i class="bi bi-check-lg me-1"></i> Crear pedido
                 </button>
@@ -236,23 +315,165 @@
     </div>
 </div>
 
+@* aviso al salir del pedido con datos cargados *@
 @if (mostrarConfirmacion)
 {
-    <div class="modal-loza-overlay" @onclick="SeguirEditando">
-        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
+    <div class="modal-loza-overlay" style="align-items:flex-start; padding-top:12vh;" @onclick="SeguirEditando">
+        <div class="modal-loza" style="max-width:400px; text-align:center; padding:28px 28px 24px;"
+             @onclick:stopPropagation="true">
+
+            <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%;
+                            background:#fdecea; color:#c0392b; display:flex; align-items:center;
+                            justify-content:center; font-size:1.9rem;">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+
+            <h5 style="margin:0 0 8px; font-weight:700; color:var(--loza-oscuro);">¿Salir del pedido?</h5>
+            <p style="margin:0 0 22px; color:var(--loza-muted);">
+                Si salís, se van a perder los datos cargados.
+            </p>
+
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+                <button type="button" class="btn btn-cancelar" @onclick="SeguirEditando">Volver</button>
+                <button type="button" class="btn btn-danger" @onclick="ConfirmarSalida">Salir</button>
+            </div>
+        </div>
+    </div>
+}
+
+@* confirmación antes de crear el pedido, con un resumen para revisar *@
+@if (mostrarConfirmarCrear)
+{
+    <div class="modal-loza-overlay" style="align-items:flex-start; padding-top:12vh;" @onclick="VolverAlFormulario">
+        <div class="modal-loza" style="max-width:400px; text-align:center; padding:28px 28px 24px;"
+             @onclick:stopPropagation="true">
+
+            <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%;
+                            background:#fff3e0; color:var(--loza-naranja); display:flex; align-items:center;
+                            justify-content:center; font-size:1.9rem;">
+                <i class="bi bi-question-circle-fill"></i>
+            </div>
+
+            <h5 style="margin:0 0 22px; font-weight:700; color:var(--loza-oscuro);">¿Confirmar este pedido?</h5>
+            <p style="margin:0 0 4px; color:var(--loza-muted);"></p>
+
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+                <button type="button" class="btn btn-cancelar" @onclick="VolverAlFormulario">Volver</button>
+                <button type="button" class="btn btn-guardar" @onclick="ConfirmarCrear">
+                    <i class="bi bi-check-lg me-1"></i> Crear pedido
+                </button>
+            </div>
+        </div>
+    </div>
+}
+@* ===== cliente nuevo desde el pedido ===== *@
+@if (mostrarNuevoCliente)
+{
+    <div class="modal-loza-overlay">
+        <div class="modal-loza" @onclick:stopPropagation="true">
             <div class="modal-loza-header">
                 <div>
-                    <h5 class="modal-loza-title">Cancelar pedido</h5>
+                    <h5 class="modal-loza-title">Nuevo cliente</h5>
+                    <p class="modal-loza-subtitle">Al registrarlo queda seleccionado en el pedido</p>
                 </div>
-                <button type="button" class="modal-loza-close" @onclick="SeguirEditando">
+                <button type="button" class="modal-loza-close" @onclick="PedirCerrarNuevoCliente">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
+
             <div class="modal-loza-body">
-                <p>¿Seguro que desea cancelar el pedido? Se van a perder los datos cargados.</p>
+                @if (idClienteEliminado > 0)
+                {
+                    <p>El DNI ingresado corresponde al cliente eliminado <strong>@textoClienteEliminado</strong>.</p>
+                    <p>¿Querés <strong>restaurarlo</strong> y usarlo en este pedido?</p>
+
+                    @if (!string.IsNullOrEmpty(errorNuevoCliente))
+                    {
+                        <div class="alert-error-loza mb-2">@errorNuevoCliente</div>
+                    }
+
+                    <div class="modal-loza-footer">
+                        <button type="button" class="btn btn-cancelar" @onclick="CorregirDniCliente">Corregir DNI</button>
+                        <button type="button" class="btn btn-guardar" @onclick="RestaurarYUsarCliente" disabled="@guardandoCliente">
+                            Restaurar y usar
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <EditForm Model="nuevoCliente" OnValidSubmit="GuardarNuevoCliente">
+                        <DataAnnotationsValidator />
+
+                        <div class="modal-loza-grid">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre<span class="req">*</span></label>
+                                <InputText class="form-input" @bind-Value="nuevoCliente.NombreCliente" />
+                                <ValidationMessage For="@(() => nuevoCliente.NombreCliente)" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Apellido<span class="req">*</span></label>
+                                <InputText class="form-input" @bind-Value="nuevoCliente.ApellidoCliente" />
+                                <ValidationMessage For="@(() => nuevoCliente.ApellidoCliente)" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">DNI<span class="req">*</span></label>
+                                <input class="form-input" value="@nuevoCliente.Dni"
+                                       @oninput="e => nuevoCliente.Dni = SoloNumeros(e.Value?.ToString())" />
+                                <ValidationMessage For="@(() => nuevoCliente.Dni)" />
+                            </div>
+                        </div>
+
+                        <div class="modal-loza-grid">
+                            <div class="mb-3">
+                                <label class="form-label">Teléfono<span class="req">*</span></label>
+                                <input class="form-input" value="@nuevoCliente.Telefono"
+                                       @oninput="e => nuevoCliente.Telefono = SoloNumeros(e.Value?.ToString())" />
+                                <ValidationMessage For="@(() => nuevoCliente.Telefono)" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Correo electrónico</label>
+                                <input class="form-input" value="@nuevoCliente.Correo"
+                                       @oninput="e => nuevoCliente.Correo = LimpiarCorreo(e.Value?.ToString())" />
+                                <ValidationMessage For="@(() => nuevoCliente.Correo)" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Dirección<span class="req">*</span></label>
+                            <InputText class="form-input" @bind-Value="nuevoCliente.Direccion" />
+                            <ValidationMessage For="@(() => nuevoCliente.Direccion)" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(errorNuevoCliente))
+                        {
+                            <div class="alert-error-loza mb-2">@errorNuevoCliente</div>
+                        }
+
+                        <div class="modal-loza-footer">
+                            <button type="button" class="btn btn-cancelar" @onclick="PedirCerrarNuevoCliente">Cancelar</button>
+                            <button type="submit" class="btn btn-guardar" disabled="@guardandoCliente">
+                                <i class="bi bi-check-lg me-1"></i> Registrar cliente
+                            </button>
+                        </div>
+                    </EditForm>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@if (mostrarDescartarCliente)
+{
+    <div class="modal-loza-overlay" style="z-index:2000;">
+        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <h5 class="modal-loza-title">Descartar cliente</h5>
+            </div>
+            <div class="modal-loza-body">
+                <p>Si cancelás, se pierden los datos cargados del cliente. ¿Seguro?</p>
                 <div class="modal-loza-footer">
-                    <button type="button" class="btn btn-cancelar" @onclick="SeguirEditando">Seguir editando</button>
-                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarSalida">Sí, cancelar</button>
+                    <button type="button" class="btn btn-cancelar" @onclick="() => mostrarDescartarCliente = false">Seguir editando</button>
+                    <button type="button" class="btn btn-guardar" @onclick="DescartarNuevoCliente">Sí, descartar</button>
                 </div>
             </div>
         </div>

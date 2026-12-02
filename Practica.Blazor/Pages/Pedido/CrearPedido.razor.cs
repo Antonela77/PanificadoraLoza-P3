@@ -1,13 +1,14 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
+using Microsoft.JSInterop;
 using Practica.Blazor.Services.UnidadVentaService;
 using Practica.Blazor.ViewModels.ClienteViewModels;
 using Practica.Blazor.ViewModels.PedidoViewModels;
 using Practica.Blazor.ViewModels.TipoProductoViewModels;
 using Practica.Blazor.ViewModels.UnidadVentaViewModels;
 using Practica.Entidades.Enums;
+using PracticaReglasDeNegocio.DTOs.ClienteDTOs;
 using PracticaReglasDeNegocio.DTOs.PedidoDTOs;
-using Practica.Entidades.Enums;
 
 namespace Practica.Blazor.Pages.Pedido
 {
@@ -25,6 +26,7 @@ namespace Practica.Blazor.Pages.Pedido
         private bool mostrarConfirmacion = false;
         private bool permitirSalir = false;
         private string urlDestino = "/pedido";
+        private bool salidaPorMenu = false;
 
         // hay algo cargado que se perdería al salir
         private bool HayCambios => !permitirSalir
@@ -162,6 +164,7 @@ namespace Practica.Blazor.Pages.Pedido
         // botón Cancelar: pregunta solo si hay datos cargados
         private void PedirCancelar()
         {
+            salidaPorMenu = false;
             urlDestino = "/pedido";
             if (HayCambios)
                 mostrarConfirmacion = true;
@@ -177,6 +180,7 @@ namespace Practica.Blazor.Pages.Pedido
 
             contexto.PreventNavigation();
             urlDestino = contexto.TargetLocation;
+            salidaPorMenu = true;
             mostrarConfirmacion = true;
             await Task.CompletedTask;
         }
@@ -274,5 +278,203 @@ namespace Practica.Blazor.Pages.Pedido
         }
 
         // Reusa la lógica que ya existía para cargar las unidades; si hay una sola, la elige sola
+
+
+        private bool mostrarConfirmarCrear = false;
+
+        private async Task PedirConfirmacion()
+        {
+            // sin productos no hay nada que confirmar: se deja que el método de siempre muestre su error
+            if (!pedidoModelo.DetallesPedido.Any())
+            {
+                await ManejarEnvioValido();
+                return;
+            }
+            mostrarConfirmarCrear = true;
+        }
+
+        private void VolverAlFormulario() => mostrarConfirmarCrear = false;
+
+        private async Task ConfirmarCrear()
+        {
+            mostrarConfirmarCrear = false;
+            await ManejarEnvioValido();
+        }
+
+        // ---- cliente nuevo desde el pedido ----
+        private bool mostrarNuevoCliente;
+        private bool mostrarDescartarCliente;
+        private CrearClienteViewModel nuevoCliente = new();
+        private string? errorNuevoCliente;
+        private bool guardandoCliente;
+        private int idClienteEliminado;
+        private string textoClienteEliminado = "";
+        private int clienteSelectorKey;
+
+        private static string SoloNumeros(string? valor) =>
+            string.IsNullOrWhiteSpace(valor) ? string.Empty : new string(valor.Where(char.IsDigit).ToArray());
+        private static string LimpiarCorreo(string? valor) =>
+            string.IsNullOrWhiteSpace(valor) ? string.Empty : valor.Replace(" ", "").ToLowerInvariant();
+
+        private bool TieneDatosNuevoCliente =>
+            !string.IsNullOrWhiteSpace(nuevoCliente.NombreCliente) ||
+            !string.IsNullOrWhiteSpace(nuevoCliente.ApellidoCliente) ||
+            !string.IsNullOrWhiteSpace(nuevoCliente.Dni) ||
+            !string.IsNullOrWhiteSpace(nuevoCliente.Telefono) ||
+            !string.IsNullOrWhiteSpace(nuevoCliente.Correo) ||
+            !string.IsNullOrWhiteSpace(nuevoCliente.Direccion);
+
+        private void AbrirNuevoCliente()
+        {
+            nuevoCliente = new CrearClienteViewModel();
+            errorNuevoCliente = null;
+            idClienteEliminado = 0;
+            mostrarNuevoCliente = true;
+        }
+
+        private void PedirCerrarNuevoCliente()
+        {
+            if (TieneDatosNuevoCliente) mostrarDescartarCliente = true;
+            else mostrarNuevoCliente = false;
+        }
+
+        private void DescartarNuevoCliente()
+        {
+            mostrarDescartarCliente = false;
+            mostrarNuevoCliente = false;
+        }
+
+        private void CorregirDniCliente()
+        {
+            idClienteEliminado = 0;
+            errorNuevoCliente = null;
+        }
+
+        private async Task GuardarNuevoCliente()
+        {
+            errorNuevoCliente = null;
+            guardandoCliente = true;
+            try
+            {
+                var dto = new CrearClienteSolicitudDTO
+                {
+                    NombreCliente = nuevoCliente.NombreCliente.Trim().ToUpperInvariant(),
+                    ApellidoCliente = nuevoCliente.ApellidoCliente.Trim().ToUpperInvariant(),
+                    Dni = nuevoCliente.Dni,
+                    Direccion = nuevoCliente.Direccion.Trim().ToUpperInvariant(),
+                    Telefono = nuevoCliente.Telefono,
+                    Correo = nuevoCliente.Correo?.Trim().ToLowerInvariant()
+                };
+
+                var idEliminado = await clienteService.CrearAsync(dto);
+
+                if (idEliminado.HasValue)
+                {
+                    // el DNI es de un cliente eliminado: se ofrece restaurarlo
+                    var eliminados = await clienteService.ObtenerEliminadosAsync();
+                    var e = eliminados.FirstOrDefault(c => c.IdCliente == idEliminado.Value);
+                    idClienteEliminado = idEliminado.Value;
+                    textoClienteEliminado = e == null
+                        ? $"DNI {nuevoCliente.Dni}"
+                        : $"{e.NombreCliente} {e.ApellidoCliente}".Trim().ToUpperInvariant();
+                    return;
+                }
+
+                await SeleccionarClientePorDni(nuevoCliente.Dni, "Cliente registrado y seleccionado");
+            }
+            catch (Exception ex)
+            {
+                errorNuevoCliente = ex.Message;
+            }
+            finally
+            {
+                guardandoCliente = false;
+            }
+        }
+
+        private async Task RestaurarYUsarCliente()
+        {
+            errorNuevoCliente = null;
+            guardandoCliente = true;
+            try
+            {
+                await clienteService.RestaurarAsync(idClienteEliminado);
+                await SeleccionarClientePorDni(nuevoCliente.Dni, "Cliente restaurado y seleccionado");
+            }
+            catch (Exception ex)
+            {
+                errorNuevoCliente = ex.Message;
+            }
+            finally
+            {
+                guardandoCliente = false;
+            }
+        }
+
+        // recarga la lista y deja seleccionado al cliente (se busca por DNI porque no se repite)
+        private async Task SeleccionarClientePorDni(string dni, string mensaje)
+        {
+            clientes = await clienteService.ObtenerTodosAsync();
+            var cliente = clientes.FirstOrDefault(c => c.Dni == dni);
+            if (cliente != null)
+            {
+                pedidoModelo.IdCliente = cliente.IdCliente;
+                clienteSelectorKey++;   // fuerza al buscador a mostrar el cliente elegido
+            }
+            mostrarNuevoCliente = false;
+            idClienteEliminado = 0;
+
+            mensajeToast = mensaje;
+            mostrarToast = true;
+            StateHasChanged();
+            await Task.Delay(3000);
+            mostrarToast = false;
+        }
+
+        private int ultimoClienteEnfocado;
+        private int ultimoSelectorKey;
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (firstRender)
+            {
+                ultimoSelectorKey = selectorKey;
+                await Enfocar("sel-cliente");
+                return;
+            }
+
+            if (pedidoModelo.IdCliente == 0)
+            {
+                // se limpió el formulario (pedido creado): se vuelve al cliente
+                if (ultimoClienteEnfocado != 0)
+                {
+                    ultimoClienteEnfocado = 0;
+                    await Enfocar("sel-cliente");
+                }
+            }
+            else if (pedidoModelo.IdCliente != ultimoClienteEnfocado)
+            {
+                // se eligió un cliente: se pasa al producto
+                ultimoClienteEnfocado = pedidoModelo.IdCliente;
+                await Enfocar("sel-producto");
+            }
+            else if (selectorKey != ultimoSelectorKey)
+            {
+                // se agregó un producto: se vuelve al buscador para el siguiente
+                ultimoSelectorKey = selectorKey;
+                await Enfocar("sel-producto");
+            }
+        }
+
+        private async Task Enfocar(string id)
+        {
+            try
+            {
+                await JS.InvokeVoidAsync("eval",
+                    $"setTimeout(() => document.querySelector('#{id} input')?.focus(), 50)");
+            }
+            catch { }
+        }
+
     }
 }

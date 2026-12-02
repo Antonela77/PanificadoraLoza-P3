@@ -1,3 +1,4 @@
+using Practica.Entidades.Enums;
 using PracticaReglasDeNegocio.DTOs.PedidoDTOs;
 using PracticaReglasDeNegocio.DTOs.ValidacionDTO;
 using PracticaReglasDeNegocio.Envoltorios.PedidoEnvoltorio;
@@ -64,7 +65,8 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                 estado: pedido.Estado,
                 fechaPedido: pedido.FechaPedido,
                 tipoEntrega: pedido.TipoEntrega,
-                fechaEntrega: pedido.FechaEntrega
+                fechaEntrega: pedido.FechaEntrega,
+                fechaCambioEstado: pedido.Estado == EstadoPedido.Pendiente ? null : pedido.FechaActualizado
             );
 
             // 5. Asignar el DTO al envoltorio y enviarlo al Presentador

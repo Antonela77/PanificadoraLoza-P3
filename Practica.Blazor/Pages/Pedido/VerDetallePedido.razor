@@ -86,13 +86,11 @@
                             }
                         </span>
                     </div>
-                    @if (detallePedido.FechaEntrega.HasValue)
-                    {
+                   
                         <div>
-                            <span class="detalle-campo-label">Fecha de entrega</span>
-                            <span class="detalle-campo-valor">@detallePedido.FechaEntrega.Value.ToString("dd/MM/yyyy")</span>
+                            <span class="detalle-campo-label">Fecha del pedido</span>
+                            <span class="detalle-campo-valor">@detallePedido.FechaPedido.ToString("dd/MM/yyyy")</span>
                         </div>
-                    }
                 </div>
             </div>
 
@@ -113,9 +111,12 @@
                         <i class="bi bi-arrow-repeat me-1"></i> Cambiar estado
                     </button>
                 }
-                else if (detallePedido.Estado == EstadoPedido.Entregado)
+                else if (detallePedido.FechaCambioEstado.HasValue)
                 {
-                    <p class="detalle-estado-final">El pedido fue entregado.</p>
+                    <p class="detalle-estado-final">
+                        @(detallePedido.Estado == EstadoPedido.Entregado ? "Entregado" : "Cancelado")
+                        el @detallePedido.FechaCambioEstado.Value.ToString("dd/MM/yyyy")
+                    </p>
                 }
             </div>
 
@@ -235,6 +236,37 @@
             </div>
         </div>
     </div>
+
+    @* confirmación antes de cancelar: cancelar no se puede deshacer *@
+    @* aviso de confirmación antes de cancelar: cancelar no se puede deshacer *@
+    @if (mostrarConfirmacionCancelar)
+    {
+        <div class="modal-loza-overlay" style="align-items:flex-start; padding-top:12vh;" @onclick="NoCancelar">
+            <div class="modal-loza" style="max-width:400px; text-align:center; padding:28px 28px 24px;"
+                 @onclick:stopPropagation="true">
+
+                <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%;
+                                background:#fdecea; color:#c0392b; display:flex; align-items:center;
+                                justify-content:center; font-size:1.9rem;">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+
+                <h5 style="margin:0 0 8px; font-weight:700; color:var(--loza-oscuro);">
+                    ¿Cancelar el pedido #@detallePedido?.IdPedido?
+                </h5>
+                <p style="margin:0 0 22px; color:var(--loza-muted);">
+                    Esta acción no se puede deshacer
+                </p>
+
+                <div style="display:flex; justify-content:space-between; gap:12px;">
+                    <button type="button" class="btn btn-cancelar" @onclick="NoCancelar">Volver</button>
+                    <button type="button" class="btn btn-danger" @onclick="ConfirmarCancelacion">
+                        Cancelar pedido
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
 }
 
 @code {
@@ -250,6 +282,7 @@
 
     // Modal
     private bool mostrarModalEstado = false;
+    private bool mostrarConfirmacionCancelar = false;
     private Practica.Entidades.Enums.EstadoPedido estadoSeleccionado;
 
     // Los pedidos anteriores al registro de precios tienen precio 0 en todas sus líneas
@@ -294,6 +327,7 @@
         errorMetodoPago = null;
         errorMessage = null;
         mostrarModalEstado = true;
+        mostrarConfirmacionCancelar = false;
     }
 
     private void CerrarModalEstado() => mostrarModalEstado = false;
@@ -332,6 +366,26 @@
             return;
         }
 
+        // cancelar es definitivo: primero se pide confirmación
+        if (estadoSeleccionado == EstadoPedido.Cancelado)
+        {
+            mostrarConfirmacionCancelar = true;
+            return;
+        }
+
+        await EjecutarCambioEstado();
+    }
+
+    private async Task ConfirmarCancelacion()
+    {
+        mostrarConfirmacionCancelar = false;
+        await EjecutarCambioEstado();
+    }
+
+    private void NoCancelar() => mostrarConfirmacionCancelar = false;
+
+    private async Task EjecutarCambioEstado()
+    {
         try
         {
             var solicitud = new ActualizarPedidoSolicitud(
@@ -345,6 +399,7 @@
 
             // actualiza la vista sin recargar la página
             detallePedido.Estado = estadoSeleccionado;
+            detallePedido.FechaCambioEstado = DateTime.Now;
             mostrarModalEstado = false;
         }
         catch (Exception ex)
@@ -352,6 +407,7 @@
             errorMessage = ex.Message;
         }
     }
+
     private string ObtenerNombreMetodoPago(MetodoPago metodo)
     {
         return metodo switch

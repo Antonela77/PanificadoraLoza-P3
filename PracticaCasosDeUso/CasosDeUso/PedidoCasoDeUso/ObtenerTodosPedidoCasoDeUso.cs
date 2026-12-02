@@ -49,7 +49,9 @@ namespace PracticaCasosDeUso.CasosDeUso.PedidoCasoDeUso
                     direccion: pedido.Cliente.Direccion,
                     telefono: pedido.Cliente.Telefono,
                     fechaPedido: pedido.FechaPedido,
-                    estado: pedido.Estado
+                    estado: pedido.Estado,
+                    tipoEntrega: pedido.TipoEntrega,
+                    fechaEntrega: pedido.FechaEntrega
 
                 );
                 pedidoDTO.Add(pedidoRespuesta);

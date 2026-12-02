@@ -44,7 +44,8 @@ namespace Practica.Blazor.Services.PedidoService
                 NombreCliente = dto.NombreCliente,
                 ApellidoCliente = dto.ApellidoCliente,
                 FechaPedido = dto.FechaPedido,
-                Estado = dto.Estado
+                Estado = dto.Estado,
+                FechaEntrega = dto.FechaEntrega
             }).ToList();// convierte la lista de DTOs a una lista de ViewModels
         }
 
@@ -89,6 +90,7 @@ namespace Practica.Blazor.Services.PedidoService
                 FechaPedido = response.Pedido.FechaPedido,
                 TipoEntrega = response.Pedido.TipoEntrega,
                 FechaEntrega = response.Pedido.FechaEntrega,
+                FechaCambioEstado = response.Pedido.FechaCambioEstado,
                 Detalles = response.Detalles
 
                     .Select(d => new DetalleProductoViewModel

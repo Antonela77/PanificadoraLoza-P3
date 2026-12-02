@@ -13,6 +13,7 @@ namespace Practica.Blazor.ViewModels.PedidoViewModels
         public string Telefono { get; set; }
         public DateTime FechaPedido { get; set; }
         public DateTime? FechaEntrega { get; set; }
+        public DateTime? FechaCambioEstado { get; set; }
         public TipoEntrega TipoEntrega { get; set; }
 
         // Lista de productos del pedido

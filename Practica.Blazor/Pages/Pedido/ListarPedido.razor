@@ -16,7 +16,7 @@
         <div class="search-box">
             <i class="bi bi-search search-box-icon"></i>
             <input class="search-box-input"
-                   placeholder="Buscar por cliente..."
+                   placeholder="Buscar por cliente o número..."
                    value="@BusquedaTexto"
                    @oninput="OnBusquedaInput" />
             @* @oninput filtra en cada tecla sin necesitar botón *@
@@ -85,8 +85,10 @@
             <thead>
                 @* cabecera *@
                 <tr>
+                    <th>N°</th>
                     <th>NOMBRE CLIENTE</th>
                     <th>FECHA PEDIDO</th>
+                    <th>FECHA ENTREGA</th>
                     <th>ESTADO</th>
                     <th></th>
                 </tr>
@@ -95,8 +97,10 @@
                 @foreach (var pedido in pedidos) @*recorre la lista de pedidos*@
                 {
                     <tr>
+                        <td style="font-weight:700; color: var(--loza-oscuro);">#@pedido.IdPedido</td>
                         <td>@pedido.NombreCliente.ToUpper()</td>
                         <td>@pedido.FechaPedido.ToString("dd/MM/yyyy")</td>
+                        <td>@(pedido.FechaEntrega.HasValue? pedido.FechaEntrega.Value.ToString("dd/MM/yyyy") : "—")</td>
                         <td>
                             @* badge con color según el estado del pedido *@
                             <span class="badge-estado @ObtenerClaseBadge(pedido.Estado)">
@@ -155,7 +159,7 @@
         try
         {
             var todos = await PedidoService.ObtenerTodosAsync();
-            pedidosBackup = todos.OrderByDescending(p => p.FechaPedido).ToList();
+            pedidosBackup = todos.OrderByDescending(p => p.FechaPedido).ThenByDescending(p => p.IdPedido).ToList();
             pedidos = pedidosBackup.ToList();
         }
         catch (Exception ex)
@@ -189,14 +193,21 @@
 
         // primero filtra por estado si hay uno seleccionado
         if (filtroActivo != null)
-            resultado = resultado.Where(p => p.Estado == filtroActivo); 
+            resultado = resultado.Where(p => p.Estado == filtroActivo);
 
-        // luego filtra por texto si hay algo escrito
+        // luego filtra por texto (nombre del cliente o número de pedido)
         if (!string.IsNullOrWhiteSpace(BusquedaTexto))
+        {
+            var texto = BusquedaTexto.Trim().TrimStart('#');
             resultado = resultado.Where(p =>
-                p.NombreCliente?.Contains(BusquedaTexto, StringComparison.OrdinalIgnoreCase) ?? false);
+                (p.NombreCliente?.Contains(BusquedaTexto.Trim(), StringComparison.OrdinalIgnoreCase) ?? false)
+                || p.IdPedido.ToString() == texto);
+        }
 
-        pedidos = resultado.OrderByDescending(p => p.FechaPedido).ToList();
+        pedidos = resultado
+            .OrderByDescending(p => p.FechaPedido)
+            .ThenByDescending(p => p.IdPedido)
+            .ToList();
     }
 
     private void LimpiarBusqueda()
