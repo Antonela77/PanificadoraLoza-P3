@@ -11,12 +11,14 @@
 @using Practica.Blazor.ViewModels.VentaViewModels
 @using Practica.Entidades.Enums
 @using PracticaReglasDeNegocio.DTOs.VentaDTOs
+@using PracticaReglasDeNegocio.DTOs.ClienteDTOs
 @inject IClienteService ClienteService
 @inject ITipoProductoService TipoProductoService
 @inject IUnidadVentaService UnidadVentaService
 @inject IVentaService VentaService
 @inject SesionUsuario Sesion
 @inject NavigationManager NavManager
+@inject IJSRuntime JS
 
 <style>
     .venta-crear-container {
@@ -144,6 +146,82 @@
         }
     }
 
+    /* títulos de sección numerados */
+    .pedido-seccion-titulo {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: var(--loza-naranja);
+        text-transform: uppercase;
+        border-left: 3px solid var(--loza-naranja);
+        padding-left: 10px;
+        margin-bottom: 16px;
+        margin-top: 28px;
+    }
+
+    .paso-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--loza-naranja);
+        color: #fff;
+        font-size: 0.75rem;
+        letter-spacing: 0;
+        margin-right: 8px;
+    }
+
+    .req { color: #c0392b; font-weight: 700; margin-left: 2px; }
+
+    /* campos con más contraste: se nota dónde se escribe */
+    .venta-crear-container .form-input {
+        border: 1.5px solid #c9a77a;
+        background: #fff;
+    }
+
+        .venta-crear-container .form-input:focus {
+            border-color: var(--loza-naranja);
+            box-shadow: 0 0 0 3px rgba(233, 150, 12, 0.22);
+            outline: none;
+        }
+
+        .venta-crear-container .form-input:disabled {
+            background: #f3ece3;
+            color: var(--loza-muted);
+            border-color: var(--loza-borde);
+        }
+
+    /* barra fija abajo: cancelar, total y registrar siempre a la vista */
+    .venta-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-top: 28px;
+        padding: 14px 0;
+        background: #fff;
+        border-top: 1px solid var(--loza-borde);
+        box-shadow: 0 -6px 10px -6px rgba(92, 26, 26, 0.12);
+    }
+
+    .venta-footer-total {
+        font-weight: 700;
+        color: var(--loza-oscuro);
+        font-size: 1.15rem;
+    }
+
+        .venta-footer-total span {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: var(--loza-muted);
+            margin-right: 6px;
+        }
+
     @@media (max-width: 700px) {
         .venta-agregar-fila,
         .venta-cliente-fecha,
@@ -170,24 +248,39 @@
     </div>
 }
 
+@if (!string.IsNullOrEmpty(avisoCliente))
+{
+    <div class="venta-toast" role="status">
+        <i class="bi bi-check-circle-fill" style="color:#3B6D11; font-size:1.5rem;"></i>
+        <div style="font-weight:700; color: var(--loza-oscuro);">@avisoCliente</div>
+    </div>
+}
+
+@* aviso al salir con una venta a medio cargar *@
 @if (mostrarConfirmarSalida)
 {
-    <div class="modal-loza-overlay">
-        <div class="modal-loza" style="max-width:440px;">
-            <div class="modal-loza-header">
-                <div>
-                    <h5 class="modal-loza-title">@(ventaOriginal != null ? "Cambios sin guardar" : "Venta sin registrar")</h5>
-                    <p class="modal-loza-subtitle">@(ventaOriginal != null ? "Tenés cambios sin guardar" : "Tenés una venta a medio cargar")</p>
-                </div>
+    <div class="modal-loza-overlay" style="align-items:flex-start; padding-top:12vh;" @onclick="SeguirCargando">
+        <div class="modal-loza" style="max-width:400px; text-align:center; padding:28px 28px 24px;"
+             @onclick:stopPropagation="true">
+
+            <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%;
+                            background:#fdecea; color:#c0392b; display:flex; align-items:center;
+                            justify-content:center; font-size:1.9rem;">
+                <i class="bi bi-exclamation-triangle-fill"></i>
             </div>
-            <div class="modal-loza-body">
-                <p style="font-size:0.92rem; color: var(--loza-texto);">
-                    Si salís ahora vas a perder lo que cargaste. ¿Querés seguir completando la venta?
-                </p>
-                <div class="modal-loza-footer">
-                    <button type="button" class="btn btn-cancelar" @onclick="SalirSinGuardar">Salir sin guardar</button>
-                    <button type="button" class="btn btn-guardar" @onclick="SeguirCargando">Seguir cargando</button>
-                </div>
+
+            <h5 style="margin:0 0 8px; font-weight:700; color:var(--loza-oscuro);">
+                @(ventaOriginal != null ? "¿Salir sin guardar los cambios?" : "¿Salir de la venta?")
+            </h5>
+            <p style="margin:0 0 22px; color:var(--loza-muted);">
+                @(ventaOriginal != null
+                            ? "Si salís, se perderán los cambios hechos"
+                            : "Si salís, se perderán los datos cargados")
+        </p>
+
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+                <button type="button" class="btn btn-cancelar" @onclick="SeguirCargando">Volver</button>
+                <button type="button" class="btn btn-danger" @onclick="SalirSinGuardar">Salir</button>
             </div>
         </div>
     </div>
@@ -214,28 +307,38 @@
                 </div>
             }
 
-            <div class="mb-3">
-                <label class="form-label">Vendedor</label>
-                <div style="font-weight:600; color: var(--loza-oscuro);">@Sesion.NombreUsuario</div>
-            </div>
+            <div class="pedido-seccion-titulo" style="margin-top:0;"><span class="paso-num">1</span>Datos de la venta</div>
+
 
             <div class="venta-cliente-fecha mb-3">
                 <div>
-                    <label class="form-label">Cliente</label>
-                    <SelectorBuscable TItem="ClienteRespuestaViewModel"
-                                      Items="clientes"
-                                      ValueSelector="c => c.IdCliente"
-                                      TextSelector="NombreCompleto"
-                                      DetailSelector="DetalleCliente"
-                                      @bind-Value="idClienteSel"
-                                      Placeholder="Consumidor final" />
+                    <label class="form-label">Cliente <span style="color:var(--loza-muted); font-weight:400;">(opcional)</span></label>
+                    <div style="display:flex; gap:8px; align-items:flex-start;">
+                        <div id="sel-cliente" style="flex:1; min-width:0;">
+                            <SelectorBuscable @key="clienteSelectorKey"
+                                              TItem="ClienteRespuestaViewModel"
+                                              Items="clientes"
+                                              ValueSelector="c => c.IdCliente"
+                                              TextSelector="NombreCompleto"
+                                              DetailSelector="DetalleCliente"
+                                              @bind-Value="idClienteSel"
+                                              Placeholder="Consumidor final" />
+                        </div>
+                        <button type="button" class="btn btn-crear" style="height:42px; width:46px; padding:0;"
+                                title="Registrar un cliente nuevo" aria-label="Registrar un cliente nuevo"
+                                @onclick="AbrirNuevoCliente">
+                            <i class="bi bi-person-plus-fill" style="font-size:1.15rem;"></i>
+                        </button>
+                    </div>
                 </div>
                 <div>
                     <label class="form-label">Fecha de la venta</label>
-                    <input type="datetime-local" class="form-input"
-                           max="@FechaMaxima"
-                           @bind="fechaVenta"
-                           @bind:format="yyyy-MM-ddTHH:mm" />
+                    @* la fecha no se elige: una venta nueva se registra con la fecha y hora de ahora *@
+                    <input type="datetime-local" class="form-input" disabled value="@FechaVentaTexto" />
+                    @if (ventaOriginal == null)
+                    {
+                        <small style="color: var(--loza-muted); font-size:0.78rem;">Se registra con la fecha y hora actual.</small>
+                    }
                 </div>
             </div>
 
@@ -263,19 +366,21 @@
                 </div>
             }
 
-            <h5 style="margin-top:24px;">Productos</h5>
+            <div class="pedido-seccion-titulo"><span class="paso-num">2</span>Agregar productos</div>
 
             @* al elegir un producto se agrega solo al detalle (cantidad 1, primera unidad) *@
-            <div class="mb-2" style="max-width:420px;">
-                <label class="form-label">Producto</label>
-                <SelectorBuscable @key="selectorKey"
-                                  TItem="TipoProductoRespuestaViewModel"
-                                  Items="productos"
-                                  ValueSelector="p => p.IdTipoProducto"
-                                  TextSelector="p => p.TipoProducto"
-                                  Value="0"
-                                  ValueChanged="OnProductoSeleccionado"
-                                  Placeholder="Escribí para buscar un producto" />
+            <div style="max-width:520px; margin-bottom:12px;">
+                <div id="sel-producto">
+                    <label class="form-label">Producto</label>
+                    <SelectorBuscable @key="selectorKey"
+                                      TItem="TipoProductoRespuestaViewModel"
+                                      Items="productos"
+                                      ValueSelector="p => p.IdTipoProducto"
+                                      TextSelector="p => p.TipoProducto"
+                                      Value="0"
+                                      ValueChanged="OnProductoSeleccionado"
+                                      Placeholder="Escribí para buscar un producto" />
+                </div>
             </div>
 
             @if (!string.IsNullOrEmpty(errorLinea))
@@ -283,76 +388,77 @@
                 <div class="alert-error-loza mb-2">@errorLinea</div>
             }
 
-            @if (lineas.Count == 0)
-            {
-                <p style="color: var(--loza-muted); font-style: italic; margin-top:12px;">Todavía no agregaste productos.</p>
-            }
-            else
-            {
-                <table class="table table-detalles venta-tabla">
-                    <colgroup>
-                        <col style="width:26%;" />
-                        <col style="width:25%;" />
-                        <col style="width:15%;" />
-                        <col style="width:15%;" />
-                        <col style="width:19%;" />
-                        <col style="width:60px;" />
-                    </colgroup>
-                    <thead>
+            @* el encabezado de la tabla se ve siempre, aunque todavía no haya productos *@
+            <div class="pedido-seccion-titulo"><span class="paso-num">3</span>Detalle de la venta</div>
+            <table class="table table-detalles venta-tabla">
+                <colgroup>
+                    <col style="width:26%;" />
+                    <col style="width:25%;" />
+                    <col style="width:15%;" />
+                    <col style="width:15%;" />
+                    <col style="width:19%;" />
+                    <col style="width:60px;" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th style="text-align:left;">Producto</th>
+                        <th class="col-centro">Unidad</th>
+                        <th class="col-centro">Cantidad</th>
+                        <th class="col-derecha">Precio</th>
+                        <th class="col-derecha">Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (lineas.Count == 0)
+                    {
                         <tr>
-                            <th style="text-align:left;">Producto</th>
-                            <th class="col-centro">Unidad</th>
-                            <th class="col-centro">Cantidad</th>
-                            <th class="col-derecha">Precio</th>
-                            <th class="col-derecha">Subtotal</th>
-                            <th></th>
+                            <td colspan="6" style="text-align:center; color:var(--loza-muted); padding:28px 12px;">
+                                <i class="bi bi-arrow-up-circle me-1"></i>
+                                Todavía no agregaste productos
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var l in lineas)
-                        {
-                            <tr>
-                                <td>@l.NombreProducto</td>
-                                <td class="col-centro">
-                                    @if (unidadesPorProducto.TryGetValue(l.IdTipoProducto, out var unidadesFila) && unidadesFila.Count > 1)
-                                    {
-                                        <select class="form-input" style="width:100%; min-width:170px; max-width:200px; margin:0 auto;" @onchange="e => CambiarUnidad(l, e)">
-                                            @foreach (var u in unidadesFila)
-                                            {
-                                                <option value="@u.IdUnidadVenta" selected="@(u.IdUnidadVenta == l.IdUnidadVenta)">@NombreUnidadCorto(u.Descripcion)</option>
-                                            }
-                                        </select>
-                                    }
-                                    else
-                                    {
-                                        @l.NombreUnidad
-                                    }
-                                </td>
-                                <td class="col-centro">
-                                    <input type="number" class="form-input" style="text-align:center; width:90px; margin:0 auto;"
-                                           min="1" max="10000" step="1"
-                                           value="@l.Cantidad"
-                                           onkeydown="if(['-','+','e','E','.',','].includes(event.key)) return false;"
-                                           @onchange="e => CambiarCantidad(l, e)" />
-                                </td>
-                                <td class="col-derecha">@Moneda(l.Precio)</td>
-                                <td class="col-derecha" style="font-weight:600;">@Moneda(l.Subtotal)</td>
-                                <td style="width:60px; text-align:right;">
-                                    <button type="button" class="btn btn-danger btn-sm" title="Quitar" @onclick="() => QuitarLinea(l)">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                    }
+                    @foreach (var l in lineas)
+                    {
+                        <tr>
+                            <td>@l.NombreProducto</td>
+                            <td class="col-centro">
+                                @if (unidadesPorProducto.TryGetValue(l.IdTipoProducto, out var unidadesFila) && unidadesFila.Count > 1)
+                                {
+                                    <select class="form-input" style="width:100%; min-width:170px; max-width:200px; margin:0 auto;" @onchange="e => CambiarUnidad(l, e)">
+                                        @foreach (var u in unidadesFila)
+                                        {
+                                            <option value="@u.IdUnidadVenta" selected="@(u.IdUnidadVenta == l.IdUnidadVenta)">@NombreUnidadCorto(u.Descripcion)</option>
+                                        }
+                                    </select>
+                                }
+                                else
+                                {
+                                    @l.NombreUnidad
+                                }
+                            </td>
+                            <td class="col-centro">
+                                <input type="number" class="form-input" style="text-align:center; width:90px; margin:0 auto;"
+                                       min="1" max="10000" step="1"
+                                       value="@l.Cantidad"
+                                       onkeydown="if(['-','+','e','E','.',','].includes(event.key)) return false;"
+                                       @onchange="e => CambiarCantidad(l, e)" />
+                            </td>
+                            <td class="col-derecha">@Moneda(l.Precio)</td>
+                            <td class="col-derecha" style="font-weight:600;">@Moneda(l.Subtotal)</td>
+                            <td style="width:60px; text-align:right;">
+                                <button type="button" class="btn btn-danger btn-sm" title="Quitar" @onclick="() => QuitarLinea(l)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
 
-                <p style="text-align:right; font-size:1.2rem; font-weight:700; color: var(--loza-oscuro); margin:12px 0 0;">
-                    Total: @Moneda(total)
-                </p>
-            }
-
-            <div class="venta-pago-fila" style="margin-top:24px;">
+            <div class="pedido-seccion-titulo"><span class="paso-num">4</span>Cobro y entrega</div>
+            <div class="venta-pago-fila">
                 <div>
                     <label class="form-label">Método de pago</label>
                     <select class="form-input" @bind="metodoPagoSel">
@@ -376,9 +482,17 @@
                 <div class="alert-error-loza mt-3">@errorMessage</div>
             }
 
-            <div class="d-flex justify-content-between mt-4">
+            <div class="venta-footer">
                 <button type="button" class="btn btn-cancelar" @onclick="Cancelar" disabled="@guardando">Cancelar</button>
-                <button type="button" class="btn btn-guardar" @onclick="GuardarVenta" disabled="@guardando">
+
+                <div class="venta-footer-total">
+                    @if (lineas.Count > 0)
+                    {
+                        <span>Total</span>@Moneda(total)
+                    }
+                </div>
+
+                <button type="button" class="btn btn-guardar" @onclick="PedirConfirmacion" disabled="@guardando">
                     @if (guardando)
                     {
                         <span class="spinner-border spinner-border-sm me-1" role="status"></span>
@@ -393,6 +507,147 @@
         }
     </div>
 </div>
+
+@* ===== cliente nuevo desde la venta ===== *@
+@if (mostrarNuevoCliente)
+{
+    <div class="modal-loza-overlay">
+        <div class="modal-loza" @onclick:stopPropagation="true">
+            <div class="modal-loza-header">
+                <div>
+                    <h5 class="modal-loza-title">Nuevo cliente</h5>
+                    <p class="modal-loza-subtitle">Al registrarlo queda seleccionado en la venta</p>
+                </div>
+                <button type="button" class="modal-loza-close" @onclick="PedirCerrarNuevoCliente">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-loza-body">
+                @if (idClienteEliminado > 0)
+                {
+                    <p>El DNI ingresado corresponde al cliente eliminado <strong>@textoClienteEliminado</strong>.</p>
+                    <p>¿Querés <strong>restaurarlo</strong> y usarlo en esta venta?</p>
+
+                    @if (!string.IsNullOrEmpty(errorNuevoCliente))
+                    {
+                        <div class="alert-error-loza mb-2">@errorNuevoCliente</div>
+                    }
+
+                    <div class="modal-loza-footer">
+                        <button type="button" class="btn btn-cancelar" @onclick="CorregirDniCliente">Corregir DNI</button>
+                        <button type="button" class="btn btn-guardar" @onclick="RestaurarYUsarCliente" disabled="@guardandoCliente">
+                            Restaurar y usar
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <EditForm Model="nuevoCliente" OnValidSubmit="GuardarNuevoCliente">
+                        <DataAnnotationsValidator />
+
+                        <div class="modal-loza-grid">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre<span class="req">*</span></label>
+                                <InputText class="form-input" @bind-Value="nuevoCliente.NombreCliente" />
+                                <ValidationMessage For="@(() => nuevoCliente.NombreCliente)" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Apellido<span class="req">*</span></label>
+                                <InputText class="form-input" @bind-Value="nuevoCliente.ApellidoCliente" />
+                                <ValidationMessage For="@(() => nuevoCliente.ApellidoCliente)" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">DNI<span class="req">*</span></label>
+                                <input class="form-input" value="@nuevoCliente.Dni"
+                                       @oninput="e => nuevoCliente.Dni = SoloNumeros(e.Value?.ToString())" />
+                                <ValidationMessage For="@(() => nuevoCliente.Dni)" />
+                            </div>
+                        </div>
+
+                        <div class="modal-loza-grid">
+                            <div class="mb-3">
+                                <label class="form-label">Teléfono<span class="req">*</span></label>
+                                <input class="form-input" value="@nuevoCliente.Telefono"
+                                       @oninput="e => nuevoCliente.Telefono = SoloNumeros(e.Value?.ToString())" />
+                                <ValidationMessage For="@(() => nuevoCliente.Telefono)" />
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Correo electrónico</label>
+                                <input class="form-input" value="@nuevoCliente.Correo"
+                                       @oninput="e => nuevoCliente.Correo = LimpiarCorreo(e.Value?.ToString())" />
+                                <ValidationMessage For="@(() => nuevoCliente.Correo)" />
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Dirección<span class="req">*</span></label>
+                            <InputText class="form-input" @bind-Value="nuevoCliente.Direccion" />
+                            <ValidationMessage For="@(() => nuevoCliente.Direccion)" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(errorNuevoCliente))
+                        {
+                            <div class="alert-error-loza mb-2">@errorNuevoCliente</div>
+                        }
+
+                        <div class="modal-loza-footer">
+                            <button type="button" class="btn btn-cancelar" @onclick="PedirCerrarNuevoCliente">Cancelar</button>
+                            <button type="submit" class="btn btn-guardar" disabled="@guardandoCliente">
+                                <i class="bi bi-check-lg me-1"></i> Registrar cliente
+                            </button>
+                        </div>
+                    </EditForm>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@if (mostrarDescartarCliente)
+{
+    <div class="modal-loza-overlay" style="z-index:2000; align-items:flex-start; padding-top:12vh;">
+        <div class="modal-loza" style="max-width:400px; text-align:center; padding:28px 28px 24px;" @onclick:stopPropagation="true">
+            <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%;
+                        background:#fdecea; color:#c0392b; display:flex; align-items:center;
+                        justify-content:center; font-size:1.9rem;">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </div>
+            <h5 style="margin:0 0 8px; font-weight:700; color:var(--loza-oscuro);">¿Descartar el cliente?</h5>
+            <p style="margin:0 0 22px; color:var(--loza-muted);">Se van a perder los datos cargados.</p>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+                <button type="button" class="btn btn-cancelar" @onclick="() => mostrarDescartarCliente = false">Volver</button>
+                <button type="button" class="btn btn-danger" @onclick="DescartarNuevoCliente">Descartar</button>
+            </div>
+        </div>
+    </div>
+}
+@* confirmación antes de registrar la venta *@
+@if (mostrarConfirmarGuardar)
+{
+    <div class="modal-loza-overlay" style="align-items:flex-start; padding-top:12vh;" @onclick="VolverAlFormulario">
+        <div class="modal-loza" style="max-width:400px; text-align:center; padding:28px 28px 24px;"
+             @onclick:stopPropagation="true">
+
+            <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%;
+                            background:#fff3e0; color:var(--loza-naranja); display:flex; align-items:center;
+                            justify-content:center; font-size:1.9rem;">
+                <i class="bi bi-question-circle-fill"></i>
+            </div>
+
+            <h5 style="margin:0 0 22px; font-weight:700; color:var(--loza-oscuro);">
+                @(ventaOriginal != null ? $"¿Guardar los cambios de la venta #{ventaOriginal.IdVenta}?" : "¿Registrar esta venta?")
+            </h5>
+
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+                <button type="button" class="btn btn-cancelar" @onclick="VolverAlFormulario">Volver</button>
+                <button type="button" class="btn btn-guardar" @onclick="ConfirmarGuardar">
+                    <i class="bi bi-check-lg me-1"></i> @(ventaOriginal != null ? "Guardar cambios" : "Registrar venta")
+                </button>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
     // DNI reservado del cliente "Consumidor final": no se ofrece como opción repetida
@@ -451,6 +706,185 @@
     private bool permitirSalir = false;
     private string? destinoPendiente;
 
+    // ── fecha: se muestra bloqueada ──
+    private string FechaVentaTexto => fechaVenta?.ToString("yyyy-MM-ddTHH:mm") ?? "";
+
+    // ── cursor listo: va solo al buscador de producto ──
+    private bool pendienteFocoProducto = false;
+    private int ultimoSelectorKey;
+    private int ultimoClienteEnfocado;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (isLoading)
+            return;
+
+        var enfocar = pendienteFocoProducto;
+
+        // se eligió un cliente: se pasa al producto
+        if (idClienteSel != ultimoClienteEnfocado)
+        {
+            ultimoClienteEnfocado = idClienteSel;
+            enfocar = enfocar || idClienteSel > 0;
+        }
+
+        // se agregó un producto: se vuelve al buscador para el siguiente
+        if (selectorKey != ultimoSelectorKey)
+        {
+            ultimoSelectorKey = selectorKey;
+            enfocar = true;
+        }
+
+        pendienteFocoProducto = false;
+
+        if (enfocar)
+            await Enfocar("sel-producto");
+    }
+
+    private async Task Enfocar(string id)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("eval",
+                $"setTimeout(() => document.querySelector('#{id} input')?.focus(), 50)");
+        }
+        catch { }
+    }
+
+    // ── cliente nuevo desde la venta ──
+    private bool mostrarNuevoCliente;
+    private bool mostrarDescartarCliente;
+    private CrearClienteViewModel nuevoCliente = new();
+    private string? errorNuevoCliente;
+    private bool guardandoCliente;
+    private int idClienteEliminado;
+    private string textoClienteEliminado = "";
+    private int clienteSelectorKey;
+    private string? avisoCliente;
+
+    private static string SoloNumeros(string? valor) =>
+        string.IsNullOrWhiteSpace(valor) ? string.Empty : new string(valor.Where(char.IsDigit).ToArray());
+
+    private static string LimpiarCorreo(string? valor) =>
+        string.IsNullOrWhiteSpace(valor) ? string.Empty : valor.Replace(" ", "").ToLowerInvariant();
+
+    private bool TieneDatosNuevoCliente =>
+        !string.IsNullOrWhiteSpace(nuevoCliente.NombreCliente) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.ApellidoCliente) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Dni) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Telefono) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Correo) ||
+        !string.IsNullOrWhiteSpace(nuevoCliente.Direccion);
+
+    private void AbrirNuevoCliente()
+    {
+        nuevoCliente = new CrearClienteViewModel();
+        errorNuevoCliente = null;
+        idClienteEliminado = 0;
+        mostrarNuevoCliente = true;
+    }
+
+    private void PedirCerrarNuevoCliente()
+    {
+        if (TieneDatosNuevoCliente) mostrarDescartarCliente = true;
+        else mostrarNuevoCliente = false;
+    }
+
+    private void DescartarNuevoCliente()
+    {
+        mostrarDescartarCliente = false;
+        mostrarNuevoCliente = false;
+    }
+
+    private void CorregirDniCliente()
+    {
+        idClienteEliminado = 0;
+        errorNuevoCliente = null;
+    }
+
+    private async Task GuardarNuevoCliente()
+    {
+        errorNuevoCliente = null;
+        guardandoCliente = true;
+        try
+        {
+            var dto = new CrearClienteSolicitudDTO
+            {
+                NombreCliente = nuevoCliente.NombreCliente.Trim().ToUpperInvariant(),
+                ApellidoCliente = nuevoCliente.ApellidoCliente.Trim().ToUpperInvariant(),
+                Dni = nuevoCliente.Dni,
+                Direccion = nuevoCliente.Direccion.Trim().ToUpperInvariant(),
+                Telefono = nuevoCliente.Telefono,
+                Correo = nuevoCliente.Correo?.Trim().ToLowerInvariant()
+            };
+
+            var idEliminado = await ClienteService.CrearAsync(dto);
+
+            if (idEliminado.HasValue)
+            {
+                // el DNI es de un cliente eliminado: se ofrece restaurarlo
+                var eliminados = await ClienteService.ObtenerEliminadosAsync();
+                var e = eliminados.FirstOrDefault(c => c.IdCliente == idEliminado.Value);
+                idClienteEliminado = idEliminado.Value;
+                textoClienteEliminado = e == null
+                    ? $"DNI {nuevoCliente.Dni}"
+                    : $"{e.NombreCliente} {e.ApellidoCliente}".Trim().ToUpperInvariant();
+                return;
+            }
+
+            await SeleccionarClientePorDni(nuevoCliente.Dni, "Cliente registrado y seleccionado");
+        }
+        catch (Exception ex)
+        {
+            errorNuevoCliente = ex.Message;
+        }
+        finally
+        {
+            guardandoCliente = false;
+        }
+    }
+
+    private async Task RestaurarYUsarCliente()
+    {
+        errorNuevoCliente = null;
+        guardandoCliente = true;
+        try
+        {
+            await ClienteService.RestaurarAsync(idClienteEliminado);
+            await SeleccionarClientePorDni(nuevoCliente.Dni, "Cliente restaurado y seleccionado");
+        }
+        catch (Exception ex)
+        {
+            errorNuevoCliente = ex.Message;
+        }
+        finally
+        {
+            guardandoCliente = false;
+        }
+    }
+
+    // recarga la lista y deja seleccionado al cliente (se busca por DNI porque no se repite)
+    private async Task SeleccionarClientePorDni(string dni, string mensaje)
+    {
+        var todos = await ClienteService.ObtenerTodosAsync();
+        clientes = todos.Where(c => c.Dni != DniConsumidorFinal).ToList();
+
+        var cliente = clientes.FirstOrDefault(c => c.Dni == dni);
+        if (cliente != null)
+        {
+            idClienteSel = cliente.IdCliente;
+            clienteSelectorKey++;   // fuerza al buscador a mostrar el cliente elegido
+        }
+
+        mostrarNuevoCliente = false;
+        idClienteEliminado = 0;
+
+        avisoCliente = mensaje;
+        StateHasChanged();
+        await Task.Delay(3000);
+        avisoCliente = null;
+    }
+
     private decimal total => lineas.Sum(l => l.Subtotal);
 
     // Hay datos cargados que se perderían al salir
@@ -486,6 +920,7 @@
         finally
         {
             isLoading = false;
+            pendienteFocoProducto = true;
         }
     }
 
@@ -662,6 +1097,35 @@
         lineas.Remove(linea);
     }
 
+    private bool mostrarConfirmarGuardar = false;
+
+    // primero se validan los datos; si está todo bien, se pide confirmación
+    private void PedirConfirmacion()
+    {
+        errorMessage = null;
+
+        if (lineas.Count == 0)
+        {
+            errorMessage = "Agregá al menos un producto a la venta.";
+            return;
+        }
+        if (tipoEntregaSel == TipoEntrega.EnvioADomicilio && idClienteSel <= 0)
+        {
+            errorMessage = "Para un envío a domicilio elegí un cliente: Consumidor final no tiene domicilio.";
+            return;
+        }
+
+        mostrarConfirmarGuardar = true;
+    }
+
+    private void VolverAlFormulario() => mostrarConfirmarGuardar = false;
+
+    private async Task ConfirmarGuardar()
+    {
+        mostrarConfirmarGuardar = false;
+        await GuardarVenta();
+    }
+
     private async Task GuardarVenta()
     {
         errorMessage = null;
@@ -753,6 +1217,7 @@
         fechaVenta = fechaInicial;
         errorMessage = null;
         errorLinea = null;
+        pendienteFocoProducto = true;
     }
 
     // ── Aviso flotante ──
