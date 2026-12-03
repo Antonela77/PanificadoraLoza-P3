@@ -12,32 +12,28 @@
 <div class="page-container">
 
     <div class="section-header">
-        <div>
-            <h1>Lista de Usuarios</h1>
-            <p>Administrá los usuarios del sistema.</p>
+        <h1 style="margin-bottom:0; flex-shrink:0;">Lista de Usuarios</h1>
+
+        <div class="search-box">
+            <i class="bi bi-search search-box-icon"></i>
+            <input class="search-box-input"
+                   placeholder="Buscar por nombre o correo..."
+                   value="@textoBusqueda"
+                   @oninput="e => textoBusqueda = e.Value?.ToString() ?? string.Empty" />
+            @if (!string.IsNullOrEmpty(textoBusqueda))
+            {
+                <button class="search-box-clear"
+                        type="button"
+                        title="Limpiar búsqueda"
+                        @onclick="() => textoBusqueda = string.Empty">
+                    <i class="bi bi-x"></i>
+                </button>
+            }
         </div>
 
         <button class="btn btn-crear" @onclick="AbrirCrear">
-            <i class="bi bi-person-plus"></i>
-            Nuevo Usuario
+            <i class="bi bi-person-plus me-1"></i> Nuevo Usuario
         </button>
-    </div>
-
-    @if (!string.IsNullOrEmpty(mensajeExito))
-    {
-        <div class="alert-success-loza mb-3">
-            <i class="bi bi-check-circle me-1"></i> <strong>@mensajeExito</strong>
-        </div>
-    }
-
-    <div class="search-box mb-4">
-        <i class="bi bi-search"></i>
-
-        <input type="text"
-               class="form-control"
-               placeholder="Buscar por nombre o correo..."
-               @bind="textoBusqueda"
-               @bind:event="oninput" />
     </div>
 
     @if (cargando)
