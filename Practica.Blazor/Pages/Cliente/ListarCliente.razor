@@ -346,8 +346,15 @@
                     <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-cancelar" @onclick="ConfirmarDescartarCrear">Cancelar</button>
-                    <button type="button" class="btn btn-guardar" @onclick="() => mostrarConfirmarCancelarCrear = false">Seguir editando</button>
+                    <button type="button" class="btn btn-cancelar"
+                            @onclick="() => mostrarConfirmarCancelarCrear = false">
+                        Seguir editando
+                    </button>
+
+                    <button type="button" class="btn btn-guardar"
+                            @onclick="ConfirmarDescartarCrear">
+                        Cancelar
+                    </button>
                 </div>
             </div>
         </div>
