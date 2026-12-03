@@ -237,32 +237,22 @@
         </div>
     </div>
 
-    @* confirmación antes de cancelar: cancelar no se puede deshacer *@
-    @* aviso de confirmación antes de cancelar: cancelar no se puede deshacer *@
+    @* confirmación antes de cancelar el pedido: cancelar no se puede deshacer *@
     @if (mostrarConfirmacionCancelar)
     {
-        <div class="modal-loza-overlay" style="align-items:flex-start; padding-top:12vh;" @onclick="NoCancelar">
-            <div class="modal-loza" style="max-width:400px; text-align:center; padding:28px 28px 24px;"
-                 @onclick:stopPropagation="true">
-
-                <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%;
-                                background:#fdecea; color:#c0392b; display:flex; align-items:center;
-                                justify-content:center; font-size:1.9rem;">
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                </div>
-
-                <h5 style="margin:0 0 8px; font-weight:700; color:var(--loza-oscuro);">
-                    ¿Cancelar el pedido #@detallePedido?.IdPedido?
-                </h5>
-                <p style="margin:0 0 22px; color:var(--loza-muted);">
-                    Esta acción no se puede deshacer
-                </p>
-
-                <div style="display:flex; justify-content:space-between; gap:12px;">
-                    <button type="button" class="btn btn-cancelar" @onclick="NoCancelar">Volver</button>
-                    <button type="button" class="btn btn-danger" @onclick="ConfirmarCancelacion">
-                        Cancelar pedido
-                    </button>
+        <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2100;">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Cancelar pedido</h5>
+                    </div>
+                    <div class="modal-body">
+                        <p>¿Está seguro que desea cancelar el pedido #@detallePedido?.IdPedido? Esta acción no se puede deshacer.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-cancelar" @onclick="NoCancelar">Volver</button>
+                        <button type="button" class="btn btn-danger" @onclick="ConfirmarCancelacion">Cancelar pedido</button>
+                    </div>
                 </div>
             </div>
         </div>

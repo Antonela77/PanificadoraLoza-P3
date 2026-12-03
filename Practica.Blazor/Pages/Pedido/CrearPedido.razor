@@ -318,50 +318,42 @@
 @* aviso al salir del pedido con datos cargados *@
 @if (mostrarConfirmacion)
 {
-    <div class="modal-loza-overlay" style="align-items:flex-start; padding-top:12vh;" @onclick="SeguirEditando">
-        <div class="modal-loza" style="max-width:400px; text-align:center; padding:28px 28px 24px;"
-             @onclick:stopPropagation="true">
-
-            <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%;
-                            background:#fdecea; color:#c0392b; display:flex; align-items:center;
-                            justify-content:center; font-size:1.9rem;">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-            </div>
-
-            <h5 style="margin:0 0 8px; font-weight:700; color:var(--loza-oscuro);">¿Salir del pedido?</h5>
-            <p style="margin:0 0 22px; color:var(--loza-muted);">
-                Si salís, se van a perder los datos cargados.
-            </p>
-
-            <div style="display:flex; justify-content:space-between; gap:12px;">
-                <button type="button" class="btn btn-cancelar" @onclick="SeguirEditando">Volver</button>
-                <button type="button" class="btn btn-danger" @onclick="ConfirmarSalida">Salir</button>
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Cancelar pedido</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="ConfirmarSalida">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="SeguirEditando">Seguir editando</button>
+                </div>
             </div>
         </div>
     </div>
 }
 
-@* confirmación antes de crear el pedido, con un resumen para revisar *@
+@* confirmación antes de crear el pedido *@
 @if (mostrarConfirmarCrear)
 {
-    <div class="modal-loza-overlay" style="align-items:flex-start; padding-top:12vh;" @onclick="VolverAlFormulario">
-        <div class="modal-loza" style="max-width:400px; text-align:center; padding:28px 28px 24px;"
-             @onclick:stopPropagation="true">
-
-            <div style="width:60px; height:60px; margin:0 auto 14px; border-radius:50%;
-                            background:#fff3e0; color:var(--loza-naranja); display:flex; align-items:center;
-                            justify-content:center; font-size:1.9rem;">
-                <i class="bi bi-question-circle-fill"></i>
-            </div>
-
-            <h5 style="margin:0 0 22px; font-weight:700; color:var(--loza-oscuro);">¿Confirmar este pedido?</h5>
-            <p style="margin:0 0 4px; color:var(--loza-muted);"></p>
-
-            <div style="display:flex; justify-content:space-between; gap:12px;">
-                <button type="button" class="btn btn-cancelar" @onclick="VolverAlFormulario">Volver</button>
-                <button type="button" class="btn btn-guardar" @onclick="ConfirmarCrear">
-                    <i class="bi bi-check-lg me-1"></i> Crear pedido
-                </button>
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar pedido</h5>
+                </div>
+                <div class="modal-body">
+                    <p>¿Está seguro que desea crear el pedido?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="VolverAlFormulario">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarCrear">
+                        <i class="bi bi-check-lg me-1"></i> Crear
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -462,18 +454,21 @@
     </div>
 }
 
+@* aviso al descartar el cliente nuevo con datos cargados *@
 @if (mostrarDescartarCliente)
 {
-    <div class="modal-loza-overlay" style="z-index:2000;">
-        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
-            <div class="modal-loza-header">
-                <h5 class="modal-loza-title">Descartar cliente</h5>
-            </div>
-            <div class="modal-loza-body">
-                <p>Si cancelás, se pierden los datos cargados del cliente. ¿Seguro?</p>
-                <div class="modal-loza-footer">
-                    <button type="button" class="btn btn-cancelar" @onclick="() => mostrarDescartarCliente = false">Seguir editando</button>
-                    <button type="button" class="btn btn-guardar" @onclick="DescartarNuevoCliente">Sí, descartar</button>
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2100;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Descartar cliente</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="DescartarNuevoCliente">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="() => mostrarDescartarCliente = false">Seguir editando</button>
                 </div>
             </div>
         </div>

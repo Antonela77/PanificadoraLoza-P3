@@ -192,23 +192,21 @@
   </div>
 </div>
 
+@* aviso al salir del formulario con datos cargados *@
 @if (mostrarConfirmacion)
 {
-    <div class="modal-loza-overlay" @onclick="SeguirEditando">
-        <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
-            <div class="modal-loza-header">
-                <div>
-                    <h5 class="modal-loza-title">@(EsEdicion ? "Cancelar edición" : "Cancelar producto")</h5>
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">@(EsEdicion ? "Cancelar edición" : "Cancelar producto")</h5>
                 </div>
-                <button type="button" class="modal-loza-close" @onclick="SeguirEditando">
-                    <i class="bi bi-x-lg"></i>
-                </button>
-            </div>
-            <div class="modal-loza-body">
-                <p>¿Seguro que desea cancelar? Se van a perder los cambios.</p>
-                <div class="modal-loza-footer">
-                    <button type="button" class="btn btn-cancelar" @onclick="SeguirEditando">Seguir editando</button>
-                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarSalida">Sí, cancelar</button>
+                <div class="modal-body">
+                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="ConfirmarSalida">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="SeguirEditando">Seguir editando</button>
                 </div>
             </div>
         </div>
