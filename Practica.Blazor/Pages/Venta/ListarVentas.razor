@@ -302,30 +302,30 @@
     </div>
 }
 
-@* ── Modal anular venta ── *@
+@* ── Aviso para anular venta ── *@
 @if (ventaAAnular != null)
 {
-    <div class="modal-loza-overlay" @onclick="CerrarAnular">
-        <div class="modal-loza" style="max-width:460px;" @onclick:stopPropagation="true">
-            <div class="modal-loza-header">
-                <div>
-                    <h5 class="modal-loza-title">Anular venta #@ventaAAnular.IdVenta</h5>
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Anular venta #@ventaAAnular.IdVenta</h5>
                 </div>
-                <button class="modal-loza-close" @onclick="CerrarAnular"><i class="bi bi-x-lg"></i></button>
-            </div>
-            <div class="modal-loza-body">
-                <div class="mb-3">
+                <div class="modal-body">
+                    <p>¿Está seguro que desea anular la venta? Esta acción no se puede deshacer.</p>
+
                     <label class="form-label">Motivo de la anulación</label>
                     <textarea class="form-input" rows="3" maxlength="200"
                               placeholder="Ej: error de carga, cliente devolvió el pedido..."
                               @bind="motivoAnulacion" @bind:event="oninput"></textarea>
                     <small style="color: var(--loza-muted);">@(motivoAnulacion?.Length ?? 0)/200</small>
+
+                    @if (!string.IsNullOrEmpty(errorAnular))
+                    {
+                        <div class="alert-error-loza mt-2">@errorAnular</div>
+                    }
                 </div>
-                @if (!string.IsNullOrEmpty(errorAnular))
-                {
-                    <div class="alert-error-loza mb-2">@errorAnular</div>
-                }
-                <div class="modal-loza-footer">
+                <div class="modal-footer">
                     <button type="button" class="btn btn-cancelar" @onclick="CerrarAnular" disabled="@anulando">Cancelar</button>
                     <button type="button" class="btn btn-danger" @onclick="ConfirmarAnular" disabled="@anulando">
                         @if (anulando)
@@ -339,7 +339,6 @@
         </div>
     </div>
 }
-
 @code {
     private enum Periodo { Todos, Hoy, Semana, Mes, Anuladas }
 

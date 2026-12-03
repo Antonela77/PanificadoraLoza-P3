@@ -338,20 +338,24 @@
             </tbody>
         </table>
 
+        @* aviso antes de eliminar un producto *@
         @if (MostrarConfirmacion)
         {
-            <div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-                <div class="modal-dialog">
-                    <div class="modal-content" style="border-radius:12px;">
+            <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
                         <div class="modal-header">
                             <h5 class="modal-title">Confirmar Eliminación</h5>
                         </div>
                         <div class="modal-body">
-                            <p>¿Estás segura que deseas eliminar este producto?</p>
+                            <p>
+                                ¿Está seguro que desea eliminar el producto
+                                <strong>@(tiposBackup.FirstOrDefault(t => t.IdTipoProducto == TipoProductoIdAEliminar)?.TipoProducto?.ToUpper())</strong>?
+                            </p>
                         </div>
                         <div class="modal-footer">
-                            <button class="btn btn-cancelar" @onclick="CancelarEliminar">Cancelar</button>
-                            <button class="btn btn-danger" @onclick="EliminarTipoProducto">Eliminar</button>
+                            <button type="button" class="btn btn-cancelar" @onclick="CancelarEliminar">Cancelar</button>
+                            <button type="button" class="btn btn-danger" @onclick="EliminarTipoProducto">Eliminar</button>
                         </div>
                     </div>
                 </div>
