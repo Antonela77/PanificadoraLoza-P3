@@ -54,7 +54,32 @@ namespace Practica.Blazor.Pages.Pedido
         protected override async Task OnInitializedAsync()
         {
             clientes = await clienteService.ObtenerTodosAsync();
-            tipos = await tipoService.ObtenerTodosAsync();
+            var todosTipos = await tipoService.ObtenerTodosAsync();
+
+            // Se consultan los precios de todos los productos a la vez
+            var consultas = todosTipos.Select(async t =>
+            {
+                try
+                {
+                    var unidades = await unidadVentaService.ObtenerPorTipoProductoAsync(t.IdTipoProducto);
+                    return (Tipo: t, Unidades: unidades);
+                }
+                catch
+                {
+                    return (Tipo: t, Unidades: null);
+                }
+            }).ToList();
+
+            var resultados = await Task.WhenAll(consultas);
+
+            // Solo quedan los que tienen al menos un precio cargado
+            foreach (var r in resultados.Where(r => r.Unidades != null && r.Unidades.Count > 0))
+                unidadesPorProducto[r.Tipo.IdTipoProducto] = r.Unidades!;
+
+            tipos = resultados
+                .Where(r => r.Unidades != null && r.Unidades.Count > 0)
+                .Select(r => r.Tipo)
+                .ToList();
         }
 
 
@@ -475,6 +500,13 @@ namespace Practica.Blazor.Pages.Pedido
             }
             catch { }
         }
+
+        private ClienteRespuestaViewModel? clienteSeleccionado =>
+            pedidoModelo.IdCliente > 0 ? clientes.FirstOrDefault(c => c.IdCliente == pedidoModelo.IdCliente) : null;
+
+        // Muestra "—" cuando el dato está vacío o es "-"
+        private static string Dato(string? valor) =>
+            string.IsNullOrWhiteSpace(valor) || valor.Trim() == "-" ? "—" : valor.Trim();
 
     }
 }

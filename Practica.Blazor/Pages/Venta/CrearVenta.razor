@@ -35,15 +35,6 @@
         margin-top: 12px;
     }
 
-    .venta-correccion {
-        background: var(--badge-pend-bg);
-        border: 1px solid var(--badge-pend-brd);
-        color: var(--badge-pend-txt);
-        border-radius: 8px;
-        padding: 10px 14px;
-        font-size: 0.9rem;
-    }
-
     .venta-cliente-fecha {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -53,9 +44,9 @@
 
     .venta-pago-fila {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
         gap: 16px;
-        max-width: 560px;
+        max-width: 320px;
     }
 
     /* Tabla del detalle: columnas de ancho fijo y contenido centrado para que quede pareja */
@@ -173,7 +164,11 @@
         margin-right: 8px;
     }
 
-    .req { color: #c0392b; font-weight: 700; margin-left: 2px; }
+    .req {
+        color: #c0392b;
+        font-weight: 700;
+        margin-left: 2px;
+    }
 
     /* campos con más contraste: se nota dónde se escribe */
     .venta-crear-container .form-input {
@@ -264,7 +259,7 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
                 <div class="modal-header">
-                    <h5 class="modal-title">@(ventaOriginal != null ? "Cancelar edición" : "Cancelar venta")</h5>
+                    <h5 class="modal-title">Cancelar venta</h5>
                 </div>
                 <div class="modal-body">
                     <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
@@ -281,6 +276,7 @@
 <div class="page-container">
     <EscapeKey OnEscape="Cancelar" />
     <h3>@(ventaOriginal != null ? $"Editar venta #{ventaOriginal.IdVenta}" : "Nueva venta")</h3>
+    <h3>Nueva venta</h3>
 
     <div class="form-container venta-crear-container">
         @if (isLoading)
@@ -292,14 +288,6 @@
         }
         else
         {
-            @if (ventaOriginal != null)
-            {
-                <div class="venta-correccion mb-3">
-                    <i class="bi bi-pencil-square me-1"></i>
-                    Estás editando la <strong>venta #@ventaOriginal.IdVenta</strong>
-                </div>
-            }
-
             <div class="pedido-seccion-titulo" style="margin-top:0;"><span class="paso-num">1</span>Datos de la venta</div>
 
 
@@ -328,10 +316,7 @@
                     <label class="form-label">Fecha de la venta</label>
                     @* la fecha no se elige: una venta nueva se registra con la fecha y hora de ahora *@
                     <input type="datetime-local" class="form-input" disabled value="@FechaVentaTexto" />
-                    @if (ventaOriginal == null)
-                    {
-                        <small style="color: var(--loza-muted); font-size:0.78rem;">Se registra con la fecha y hora actual.</small>
-                    }
+                    <small style="color: var(--loza-muted); font-size:0.78rem;">Se registra con la fecha y hora actual.</small>
                 </div>
             </div>
 
@@ -340,7 +325,7 @@
                 <div class="venta-cliente-datos mb-3" style="margin-top:0;">
                     <div class="detalle-cliente-campos">
                         <div>
-                            <span class="detalle-campo-label">Documento</span>
+                            <span class="detalle-campo-label">DNI</span>
                             <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Dni)</span>
                         </div>
                         <div>
@@ -372,7 +357,8 @@
                                       TextSelector="p => p.TipoProducto"
                                       Value="0"
                                       ValueChanged="OnProductoSeleccionado"
-                                      Placeholder="Escribí para buscar un producto" />
+                                      Placeholder="Escribí para buscar un producto"
+                                      AbrirAlEnfocar="false" />
                 </div>
             </div>
 
@@ -450,7 +436,7 @@
                 </tbody>
             </table>
 
-            <div class="pedido-seccion-titulo"><span class="paso-num">4</span>Cobro y entrega</div>
+            <div class="pedido-seccion-titulo"><span class="paso-num">4</span>Cobro</div>
             <div class="venta-pago-fila">
                 <div>
                     <label class="form-label">Método de pago</label>
@@ -459,13 +445,6 @@
                         <option value="Transferencia">Transferencia</option>
                         <option value="TarjetaDebito">Tarjeta de débito</option>
                         <option value="TarjetaCredito">Tarjeta de crédito</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="form-label">Entrega</label>
-                    <select class="form-input" @bind="tipoEntregaSel">
-                        <option value="EnElLocal">En el local</option>
-                        <option value="EnvioADomicilio">Envío a domicilio</option>
                     </select>
                 </div>
             </div>
@@ -481,7 +460,8 @@
                 <div class="venta-footer-total">
                     @if (lineas.Count > 0)
                     {
-                        <span>Total</span>@Moneda(total)
+                        <span>Total</span>
+                        @Moneda(total)
                     }
                 </div>
 
@@ -494,7 +474,7 @@
                     {
                         <i class="bi bi-check-lg me-1"></i>
                     }
-                    @(ventaOriginal != null ? "Guardar cambios" : "Registrar venta")
+                    Registrar venta
                 </button>
             </div>
         }
@@ -619,6 +599,7 @@
         </div>
     </div>
 }
+
 @* confirmación antes de registrar la venta *@
 @if (mostrarConfirmarGuardar)
 {
@@ -627,35 +608,26 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
                 <div class="modal-header">
-                    <h5 class="modal-title">@(ventaOriginal != null ? "Confirmar cambios" : "Confirmar venta")</h5>
+                    <h5 class="modal-title">Confirmar venta</h5>
                 </div>
                 <div class="modal-body">
-                    <p>
-                        @(ventaOriginal != null
-                                            ? $"¿Está seguro que desea guardar los cambios de la venta #{ventaOriginal.IdVenta}?"
-                                            : "¿Está seguro que desea registrar la venta?")
-                </p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-cancelar" @onclick="VolverAlFormulario">Cancelar</button>
-                <button type="button" class="btn btn-guardar" @onclick="ConfirmarGuardar">
-                    <i class="bi bi-check-lg me-1"></i> @(ventaOriginal != null ? "Sí, guardar" : "Sí, registrar")
-                </button>
+                    <p>¿Está seguro que desea registrar la venta?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="VolverAlFormulario">Cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="ConfirmarGuardar">
+                        <i class="bi bi-check-lg me-1"></i> Sí, registrar
+                    </button>
+                </div>
             </div>
         </div>
     </div>
-</div>
 }
 
 @code {
     // DNI reservado del cliente "Consumidor final": no se ofrece como opción repetida
     private const string DniConsumidorFinal = "00000000";
 
-    // Llega desde el listado: /ventas/crear?editar=15
-    [Parameter, SupplyParameterFromQuery(Name = "editar")]
-    public int? IdVentaAEditar { get; set; }
-
-    private VentaRespuestaViewModel? ventaOriginal;
     private string toastDetalle = "Ya podés cargar la siguiente.";
 
     private class LineaVenta
@@ -682,12 +654,13 @@
     private int idClienteSel = 0;
 
     private MetodoPago metodoPagoSel = MetodoPago.Efectivo;
+
+    // Las ventas se registran siempre "en el local" (ya no hay envío a domicilio)
     private TipoEntrega tipoEntregaSel = TipoEntrega.EnElLocal;
 
     // La fecha viene con "ahora" por defecto. Si no se toca, se manda vacía y el servidor guarda la hora exacta del registro.
     private DateTime fechaInicial;
     private DateTime? fechaVenta;
-    private string FechaMaxima => DateTime.Now.ToString("yyyy-MM-ddTHH:mm", System.Globalization.CultureInfo.InvariantCulture);
 
     private bool isLoading = true;
     private bool guardando = false;
@@ -906,10 +879,32 @@
         {
             var todosClientes = await ClienteService.ObtenerTodosAsync();
             clientes = todosClientes.Where(c => c.Dni != DniConsumidorFinal).ToList();
-            productos = await TipoProductoService.ObtenerTodosAsync();
+            var todosProductos = await TipoProductoService.ObtenerTodosAsync();
 
-            if (IdVentaAEditar.HasValue)
-                await CargarVentaAEditar(IdVentaAEditar.Value);
+            // Se consultan los precios de todos los productos a la vez
+            var consultas = todosProductos.Select(async p =>
+            {
+                try
+                {
+                    var unidades = await UnidadVentaService.ObtenerPorTipoProductoAsync(p.IdTipoProducto);
+                    return (Producto: p, Unidades: unidades);
+                }
+                catch
+                {
+                    return (Producto: p, Unidades: null);
+                }
+            }).ToList();
+
+            var resultados = await Task.WhenAll(consultas);
+
+            // Solo quedan los que tienen al menos un precio cargado
+            foreach (var r in resultados.Where(r => r.Unidades != null && r.Unidades.Count > 0))
+                unidadesPorProducto[r.Producto.IdTipoProducto] = r.Unidades!;
+
+            productos = resultados
+                .Where(r => r.Unidades != null && r.Unidades.Count > 0)
+                .Select(r => r.Producto)
+                .ToList();
         }
         catch (Exception ex)
         {
@@ -920,38 +915,6 @@
             isLoading = false;
             pendienteFocoProducto = true;
         }
-    }
-
-    // Carga la venta que se va a editar: al guardar se actualiza la misma venta (mismo número)
-    private async Task CargarVentaAEditar(int idVenta)
-    {
-        var original = await VentaService.ObtenerPorIdAsync(idVenta);
-
-        if (original.EstaAnulada)
-        {
-            errorMessage = $"La venta #{idVenta} está anulada: no se puede editar.";
-            return;
-        }
-
-        ventaOriginal = original;
-
-        // "Consumidor final" no está en la lista de clientes: queda sin elegir
-        idClienteSel = clientes.Any(c => c.IdCliente == original.IdCliente) ? original.IdCliente : 0;
-        metodoPagoSel = (MetodoPago)original.MetodoPago;
-        tipoEntregaSel = (TipoEntrega)original.TipoEntrega;
-
-        // Conserva la fecha original, porque es la misma venta
-        var f = original.Fecha;
-        fechaVenta = new DateTime(f.Year, f.Month, f.Day, f.Hour, f.Minute, 0);
-
-        lineas = original.Detalles.Select(d => new LineaVenta
-        {
-            IdUnidadVenta = d.IdUnidadVenta,
-            NombreProducto = d.NombreProducto,
-            NombreUnidad = NombreUnidadCorto(d.Unidad),
-            Cantidad = d.Cantidad,
-            Precio = d.Precio
-        }).ToList();
     }
 
     private static string Moneda(decimal monto) => "$" + monto.ToString("N2");
@@ -1107,11 +1070,6 @@
             errorMessage = "Agregá al menos un producto a la venta.";
             return;
         }
-        if (tipoEntregaSel == TipoEntrega.EnvioADomicilio && idClienteSel <= 0)
-        {
-            errorMessage = "Para un envío a domicilio elegí un cliente: Consumidor final no tiene domicilio.";
-            return;
-        }
 
         mostrarConfirmarGuardar = true;
     }
@@ -1138,41 +1096,10 @@
             errorMessage = "No se pudo identificar al vendedor. Cerrá sesión y volvé a entrar.";
             return;
         }
-        if (tipoEntregaSel == TipoEntrega.EnvioADomicilio && idClienteSel <= 0)
-        {
-            errorMessage = "Para un envío a domicilio elegí un cliente: Consumidor final no tiene domicilio.";
-            return;
-        }
 
         guardando = true;
         try
         {
-            // Edición de una venta existente: se actualiza la misma venta, conserva su número
-            if (ventaOriginal != null)
-            {
-                var idEditada = ventaOriginal.IdVenta;
-
-                await VentaService.EditarAsync(new EditarVentaSolicitudDTO
-                {
-                    IdVenta = idEditada,
-                    IdUsuario = Sesion.IdUsuario,
-                    IdCliente = idClienteSel > 0 ? idClienteSel : (int?)null,
-                    MetodoPago = metodoPagoSel,
-                    TipoEntrega = tipoEntregaSel,
-                    Fecha = fechaVenta,
-                    Detalles = lineas.Select(l => new CrearDetalleVentaSolicitudDTO
-                    {
-                        IdUnidadVenta = l.IdUnidadVenta,
-                        Cantidad = l.Cantidad
-                    }).ToList()
-                });
-
-                // vuelve al listado, donde se avisa que la venta fue editada
-                permitirSalir = true;
-                NavManager.NavigateTo($"/ventas?editada={idEditada}");
-                return;
-            }
-
             var idVenta = await VentaService.CrearAsync(new CrearVentaSolicitudDTO
             {
                 IdCliente = idClienteSel > 0 ? idClienteSel : (int?)null,
@@ -1206,7 +1133,6 @@
 
     private void LimpiarFormulario()
     {
-        ventaOriginal = null;
         lineas = new();
         idClienteSel = 0;
         metodoPagoSel = MetodoPago.Efectivo;

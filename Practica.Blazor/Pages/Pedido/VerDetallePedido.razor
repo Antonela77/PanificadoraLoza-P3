@@ -314,12 +314,11 @@
 
     private void AbrirModalEstado()
     {
-        estadoSeleccionado = detallePedido.Estado;
+        estadoSeleccionado = EstadoPedido.Entregado;
         metodoPagoSeleccionado = null; // resetea el método de pago cada vez que se abre
         errorMetodoPago = null;
         errorMessage = null;
         mostrarModalEstado = true;
-        mostrarConfirmacionCancelar = false;
     }
 
     private void CerrarModalEstado() => mostrarModalEstado = false;

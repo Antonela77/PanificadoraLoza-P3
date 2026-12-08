@@ -126,6 +126,14 @@
             outline: none;
         }
 
+    .venta-cliente-datos {
+        background: var(--loza-crema);
+        border: 1px solid var(--loza-borde);
+        border-radius: 10px;
+        padding: 12px 16px;
+        margin-top: 12px;
+    }
+
 </style>
 
 <div class="page-container">
@@ -186,7 +194,29 @@
                     <ValidationMessage For="@(() => pedidoModelo.FechaEntrega)" />
                 </div>
             </div>
-
+            @if (clienteSeleccionado != null)
+            {
+                <div class="venta-cliente-datos mb-3" style="margin-top:0;">
+                    <div class="detalle-cliente-campos">
+                        <div>
+                            <span class="detalle-campo-label">DNI</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Dni)</span>
+                        </div>
+                        <div>
+                            <span class="detalle-campo-label">Domicilio</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Direccion)</span>
+                        </div>
+                        <div>
+                            <span class="detalle-campo-label">Teléfono</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Telefono)</span>
+                        </div>
+                        <div>
+                            <span class="detalle-campo-label">Correo</span>
+                            <span class="detalle-campo-valor">@Dato(clienteSeleccionado.Correo)</span>
+                        </div>
+                    </div>
+                </div>
+            }
             <div class="pedido-seccion-titulo"><span class="paso-num">2</span>Agregar productos</div>
 
             <div style="max-width:520px; margin-bottom:12px;">
@@ -201,7 +231,8 @@
                                       TextSelector="t => t.TipoProducto"
                                       Value="0"
                                       ValueChanged="OnProductoElegido"
-                                      Placeholder="Buscar" />
+                                      Placeholder="Buscar" 
+                                      AbrirAlEnfocar="false" />
                 </div>
             </div>
 
