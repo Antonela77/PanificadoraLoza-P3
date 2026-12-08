@@ -1,0 +1,28 @@
+﻿@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@code {
+    [Parameter] public EventCallback OnEscape { get; set; }
+
+    private readonly string _id = Guid.NewGuid().ToString();
+    private DotNetObjectReference<EscapeKey>? _ref;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ref = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("window.escStack.push", _id, _ref);
+        }
+    }
+
+    [JSInvokable]
+    public async Task HandleEscape() => await OnEscape.InvokeAsync();
+
+    public async ValueTask DisposeAsync()
+    {
+        try { await JS.InvokeVoidAsync("window.escStack.remove", _id); }
+        catch (JSDisconnectedException) { }
+        _ref?.Dispose();
+    }
+}

@@ -90,6 +90,7 @@
 }
 
 <div class="page-container">
+    <EscapeKey OnEscape="PedirCancelar" />
   <div class="producto-centro">
     <h1 style="margin:0 0 20px; text-align:center;">@(EsEdicion ? "Editar producto" : "Nuevo producto")</h1>
 
@@ -195,6 +196,7 @@
 @* aviso al salir del formulario con datos cargados *@
 @if (mostrarConfirmacion)
 {
+    <EscapeKey OnEscape="SeguirEditando" />
     <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">

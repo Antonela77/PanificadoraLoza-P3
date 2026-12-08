@@ -15,6 +15,7 @@
 </style>
 
 <div class="page-container">
+    <EscapeKey OnEscape="SolicitarCancelar" />
     <h3>Nueva receta</h3>
 
     <div class="form-container receta-crear-container">
@@ -122,7 +123,7 @@
                 }
 
                 <div class="d-flex justify-content-between mt-4">
-                    <button type="button" class="btn btn-cancelar" @onclick="Cancelar">Cancelar</button>
+                    <button type="button" class="btn btn-cancelar" @onclick="SolicitarCancelar">Cancelar</button>
                     <button type="submit" class="btn btn-guardar">
                         <i class="bi bi-check-lg me-1"></i> Crear receta
                     </button>
@@ -131,7 +132,32 @@
         }
     </div>
 </div>
+@if (mostrarConfirmarCancelar)
+{
+    <EscapeKey OnEscape="() => mostrarConfirmarCancelar = false" />
 
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Descartar receta</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-guardar"
+                            @onclick="() => mostrarConfirmarCancelar = false">
+                        Seguir editando
+                    </button>
+                    <button type="button" class="btn btn-cancelar" @onclick="ConfirmarDescartar">
+                        Sí, cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 @code {
     private CrearRecetaViewModel recetaModelo = new();
     private List<TipoProductoRespuestaViewModel> productos = new();
@@ -139,7 +165,25 @@
     private EditContext editContext = default!;
     private bool isLoading = true;
     private string? errorMessage;
+    private bool mostrarConfirmarCancelar = false;
 
+    private bool TieneDatos =>
+        recetaModelo.IdProducto > 0 ||
+        recetaModelo.CantidadBase > 0 ||
+        !string.IsNullOrWhiteSpace(recetaModelo.UnidadBase) ||
+        recetaModelo.Ingredientes.Count > 0;
+
+    private void SolicitarCancelar()
+    {
+        if (TieneDatos) mostrarConfirmarCancelar = true;
+        else NavManager.NavigateTo("/recetas");
+    }
+
+    private void ConfirmarDescartar()
+    {
+        mostrarConfirmarCancelar = false;
+        NavManager.NavigateTo("/recetas");
+    }
     protected override async Task OnInitializedAsync()
     {
         editContext = new EditContext(recetaModelo);

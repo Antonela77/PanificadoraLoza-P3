@@ -297,6 +297,7 @@
 
     @if (mostrarConfirmacionReceta)
     {
+        <EscapeKey OnEscape="() => mostrarConfirmacionReceta = false" />
         <div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
             <div class="modal-dialog">
                 <div class="modal-content" style="border-radius:12px;">
@@ -313,6 +314,7 @@
 
     @if (mostrarConfirmacionIngrediente)
     {
+        <EscapeKey OnEscape="() => mostrarConfirmacionIngrediente = false" />
         <div class="modal d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
             <div class="modal-dialog">
                 <div class="modal-content" style="border-radius:12px;">
@@ -331,14 +333,16 @@
 @* ── Modal Editar Receta ── *@
 @if (mostrarModalEditar)
 {
-    <div class="modal-loza-overlay" @onclick="CerrarModalEditar">
+
+    <EscapeKey OnEscape="SolicitarCerrarEditar" />
+                <div class="modal-loza-overlay" @onclick="SolicitarCerrarEditar">
         <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Editar Receta</h5>
                     <p class="modal-loza-subtitle">@recetaEditando?.NombreProducto</p>
                 </div>
-                <button class="modal-loza-close" @onclick="CerrarModalEditar"><i class="bi bi-x-lg"></i></button>
+                            <button class="modal-loza-close" @onclick="SolicitarCerrarEditar"><i class="bi bi-x-lg"></i></button>
             </div>
             <div class="modal-loza-body">
                 @if (editContextEditar == null)
@@ -371,7 +375,7 @@
                             <div class="alert-error-loza mb-2">@errorModalEditar</div>
                         }
                         <div class="modal-loza-footer">
-                            <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditar">Cancelar</button>
+                                        <button type="button" class="btn btn-cancelar" @onclick="SolicitarCerrarEditar">Cancelar</button>
                             <button type="submit" class="btn btn-guardar">
                                 <i class="bi bi-check-lg me-1"></i> Guardar cambios
                             </button>
@@ -382,10 +386,35 @@
         </div>
     </div>
 }
-
+@if (mostrarConfirmarCancelarEditar)
+{
+    <EscapeKey OnEscape="() => mostrarConfirmarCancelarEditar = false" />
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Descartar cambios</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Si cancelás, se perderán los cambios realizados. ¿Está seguro que desea continuar?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-guardar"
+                            @onclick="() => mostrarConfirmarCancelarEditar = false">
+                        Seguir editando
+                    </button>
+                    <button type="button" class="btn btn-cancelar" @onclick="ConfirmarDescartarEditar">
+                        Sí, cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 @* ── Modal Crear Ingrediente ── *@
 @if (mostrarModalCrearIngrediente)
 {
+    <EscapeKey OnEscape="CerrarModalCrearIngrediente" />
     <div class="modal-loza-overlay" @onclick="CerrarModalCrearIngrediente">
         <div class="modal-loza" style="max-width:400px;" @onclick:stopPropagation="true">
             <div class="modal-loza-header">
@@ -424,6 +453,7 @@
 @* ── Modal Editar Ingrediente ── *@
 @if (mostrarModalEditarIngrediente)
 {
+    <EscapeKey OnEscape="CerrarModalEditarIngrediente" />
     <div class="modal-loza-overlay" @onclick="CerrarModalEditarIngrediente">
         <div class="modal-loza" style="max-width:400px;" @onclick:stopPropagation="true">
             <div class="modal-loza-header">
@@ -482,7 +512,25 @@
     private RecetaRespuestaViewModel? recetaEditando;
     private EditContext? editContextEditar;
     private string? errorModalEditar;
+    private bool mostrarConfirmarCancelarEditar = false;
+    private decimal cantidadBaseOriginal;
+    private string unidadBaseOriginal = "";
 
+    private bool HayCambiosReceta =>
+        recetaEditar.CantidadBase != cantidadBaseOriginal ||
+        (recetaEditar.UnidadBase ?? "") != unidadBaseOriginal;
+
+    private void SolicitarCerrarEditar()
+    {
+        if (HayCambiosReceta) mostrarConfirmarCancelarEditar = true;
+        else CerrarModalEditar();
+    }
+
+    private void ConfirmarDescartarEditar()
+    {
+        mostrarConfirmarCancelarEditar = false;
+        CerrarModalEditar();
+    }
     // Receta eliminar
     private bool mostrarConfirmacionReceta = false;
     private int idRecetaAEliminar;
@@ -552,6 +600,9 @@
         editContextEditar = new EditContext(recetaEditar);
         errorModalEditar = null;
         mostrarModalEditar = true;
+        cantidadBaseOriginal = recetaEditar.CantidadBase;
+        unidadBaseOriginal = recetaEditar.UnidadBase ?? "";
+        mostrarConfirmarCancelarEditar = false;
     }
 
     private void CerrarModalEditar()

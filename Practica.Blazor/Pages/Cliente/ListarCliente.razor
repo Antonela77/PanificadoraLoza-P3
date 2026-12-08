@@ -185,6 +185,7 @@
         @* Modal confirmación eliminar *@
         @if (MostrarConfirmacion)
         {
+            <EscapeKey OnEscape="CancelarEliminar" />
             <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
                 <div class="modal-dialog" role="document">
                     <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
@@ -215,6 +216,7 @@
 @* ================================ *@
 @if (mostrarModalCrear)
 {
+    <EscapeKey OnEscape="SolicitarCerrarCrear" />
     <div class="modal-loza-overlay" @onclick="SolicitarCerrarCrear">
         <div class="modal-loza" @onclick:stopPropagation="true">
 
@@ -304,6 +306,7 @@
 @* ================================ *@
 @if (mostrarConfirmarRegistro)
 {
+    <EscapeKey OnEscape="CancelarRegistro" />
     <div class="modal-loza-overlay" style="z-index: 2000;">
         <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
 
@@ -336,6 +339,7 @@
 @* ================================ *@
 @if (mostrarConfirmarCancelarCrear)
 {
+    <EscapeKey OnEscape="() => mostrarConfirmarCancelarCrear = false" />
     <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
@@ -366,6 +370,7 @@
 @* ================================ *@
 @if (mostrarModalRestaurar)
 {
+    <EscapeKey OnEscape="CancelarRestaurar" />
     <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
@@ -396,6 +401,7 @@
 @* ================================ *@
 @if (mostrarConfirmarRestaurarLista)
 {
+    <EscapeKey OnEscape="CancelarRestaurarDesdeLista" />
     <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
@@ -425,6 +431,7 @@
 @* ================================ *@
 @if (mostrarModalEditar)
 {
+    <EscapeKey OnEscape="CerrarModalEditar" />
     <div class="modal-loza-overlay" @onclick="CerrarModalEditar">
         <div class="modal-loza" @onclick:stopPropagation="true">
 
@@ -455,13 +462,13 @@
                         <div class="modal-loza-grid">
                             <div class="mb-3">
                                 <label class="form-label">Nombre</label>
-                                <input class="form-input" @bind="modeloEditar.NombreCliente" disabled />
+                                <input class="form-input" @bind="modeloEditar.NombreCliente"  />
                                 <ValidationMessage For="@(() => modeloEditar.NombreCliente)" />
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label">Apellido</label>
-                                <input class="form-input" @bind="modeloEditar.ApellidoCliente" disabled />
+                                <input class="form-input" @bind="modeloEditar.ApellidoCliente"  />
                                 <ValidationMessage For="@(() => modeloEditar.ApellidoCliente)" />
                             </div>
 
@@ -520,6 +527,7 @@
 @* ================================ *@
 @if (mostrarConfirmarEdicion)
 {
+    <EscapeKey OnEscape="CancelarEdicion" />
     <div class="modal-loza-overlay" style="z-index: 2000;">
         <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
 

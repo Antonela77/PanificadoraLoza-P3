@@ -259,6 +259,7 @@
 @* aviso al salir con una venta a medio cargar *@
 @if (mostrarConfirmarSalida)
 {
+    <EscapeKey OnEscape="SeguirCargando" />
     <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
@@ -278,6 +279,7 @@
 }
 
 <div class="page-container">
+    <EscapeKey OnEscape="Cancelar" />
     <h3>@(ventaOriginal != null ? $"Editar venta #{ventaOriginal.IdVenta}" : "Nueva venta")</h3>
 
     <div class="form-container venta-crear-container">
@@ -502,6 +504,7 @@
 @* ===== cliente nuevo desde la venta ===== *@
 @if (mostrarNuevoCliente)
 {
+    <EscapeKey OnEscape="PedirCerrarNuevoCliente" />
     <div class="modal-loza-overlay">
         <div class="modal-loza" @onclick:stopPropagation="true">
             <div class="modal-loza-header">
@@ -598,6 +601,7 @@
 @* aviso al descartar el cliente nuevo con datos cargados *@
 @if (mostrarDescartarCliente)
 {
+    <EscapeKey OnEscape="() => mostrarDescartarCliente = false" />
     <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2100;">
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
@@ -618,6 +622,7 @@
 @* confirmación antes de registrar la venta *@
 @if (mostrarConfirmarGuardar)
 {
+    <EscapeKey OnEscape="VolverAlFormulario" />
     <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
         <div class="modal-dialog" role="document">
             <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">

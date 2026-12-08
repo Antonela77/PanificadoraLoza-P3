@@ -184,6 +184,7 @@
 @* modal para cambiar el estado del pedido *@
 @if (mostrarModalEstado)
 {
+    <EscapeKey OnEscape="CerrarModalEstado" />
     <div class="modal-loza-overlay" @onclick="CerrarModalEstado">
         <div class="modal-loza" style="max-width:380px;" @onclick:stopPropagation="true">
             @* stopPropagation evita que el click dentro del modal lo cierre *@
@@ -240,6 +241,7 @@
     @* confirmación antes de cancelar el pedido: cancelar no se puede deshacer *@
     @if (mostrarConfirmacionCancelar)
     {
+        <EscapeKey OnEscape="NoCancelar" />
         <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2100;">
             <div class="modal-dialog" role="document">
                 <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
