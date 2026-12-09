@@ -10,7 +10,7 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
 {
     public class ActualizarIngredienteCasoDeUso : IActualizarIngredientePuertoDeEntrada
     {
-        private static readonly string[] UnidadesValidas = { "Gramo", "Kilogramo", "Mililitro", "Litro", "Unidad" };
+        private static readonly string[] UnidadesValidas = { "Gramos", "Kilogramos", "Mililitros", "Litros", "Unidades" };
 
         private readonly IRecetaRepositorio _repositorio;
         private readonly IActualizarIngredientePuertoDeSalida _presentador;
@@ -41,7 +41,7 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
                 Validador.Contra(solicitud.Unidad, "Unidad").NotNullOrEmpty().MaxLength(45);
 
                 if (!UnidadesValidas.Contains(solicitud.Unidad?.Trim()))
-                    throw new Exception("La unidad debe ser Gramo, Kilogramo, Mililitro, Litro o Unidad.");
+                    throw new Exception("La unidad debe ser Gramos, Kilogramos, Mililitros, Litros o Unidades.");
 
                 if (solicitud.Cantidad <= 0)
                     throw new Exception("La cantidad debe ser mayor a cero.");

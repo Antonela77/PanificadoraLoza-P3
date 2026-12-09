@@ -1,0 +1,52 @@
+﻿@if (TotalPaginas > 1)
+{
+    <div class="loza-pagination-wrapper">
+        <div class="loza-pagination-container">
+            <button class="pag-nav-item" type="button"
+                    @onclick="() => Cambiar(PaginaActual - 1)"
+                    disabled="@(PaginaActual == 1)">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+
+            <div class="pag-numbers-group">
+                @for (int i = 1; i <= TotalPaginas; i++)
+                {
+                    var pagina = i;
+                    <button type="button"
+                            class=@($"pag-number-item {(pagina == PaginaActual ? "active" : "")}")
+                            @onclick="() => Cambiar(pagina)">
+                        @pagina
+                    </button>
+                }
+            </div>
+
+            <button class="pag-nav-item" type="button"
+                    @onclick="() => Cambiar(PaginaActual + 1)"
+                    disabled="@(PaginaActual == TotalPaginas)">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+
+        <div class="pag-status-text">
+            Página <strong>@PaginaActual</strong> de <strong>@TotalPaginas</strong>
+            <span class="dot-separator">•</span>
+            <strong>@TotalItems</strong> @Etiqueta en total
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int PaginaActual { get; set; }
+    [Parameter] public EventCallback<int> PaginaActualChanged { get; set; }
+    [Parameter] public int TotalItems { get; set; }
+    [Parameter] public int ItemsPorPagina { get; set; } = 10;
+    [Parameter] public string Etiqueta { get; set; } = "registros";
+
+    private int TotalPaginas => (int)Math.Ceiling(TotalItems / (double)ItemsPorPagina);
+
+    private async Task Cambiar(int pagina)
+    {
+        if (pagina < 1 || pagina > TotalPaginas) return;
+        await PaginaActualChanged.InvokeAsync(pagina);
+    }
+}

@@ -87,19 +87,19 @@
     }
 
     <div class="filtros-estado">
-        <button class="filtro-btn @(periodo == Periodo.Todos ? "activo" : "")" @onclick="() => periodo = Periodo.Todos">
+        <button class="filtro-btn @(periodo == Periodo.Todos ? "activo" : "")" @onclick="() => CambiarPeriodo(Periodo.Todos)">
             Todas <span class="filtro-count">@Contar(Periodo.Todos)</span>
         </button>
-        <button class="filtro-btn @(periodo == Periodo.Hoy ? "activo" : "")" @onclick="() => periodo = Periodo.Hoy">
+        <button class="filtro-btn @(periodo == Periodo.Hoy ? "activo" : "")" @onclick="() => CambiarPeriodo(Periodo.Hoy)">
             Hoy <span class="filtro-count">@Contar(Periodo.Hoy)</span>
         </button>
-        <button class="filtro-btn @(periodo == Periodo.Semana ? "activo" : "")" @onclick="() => periodo = Periodo.Semana">
+        <button class="filtro-btn @(periodo == Periodo.Semana ? "activo" : "")" @onclick="() => CambiarPeriodo(Periodo.Semana)">
             Esta semana <span class="filtro-count">@Contar(Periodo.Semana)</span>
         </button>
-        <button class="filtro-btn @(periodo == Periodo.Mes ? "activo" : "")" @onclick="() => periodo = Periodo.Mes">
+        <button class="filtro-btn @(periodo == Periodo.Mes ? "activo" : "")" @onclick="() => CambiarPeriodo(Periodo.Mes)">
             Este mes <span class="filtro-count">@Contar(Periodo.Mes)</span>
         </button>
-        <button class="filtro-btn @(periodo == Periodo.Anuladas ? "activo" : "")" @onclick="() => periodo = Periodo.Anuladas">
+        <button class="filtro-btn @(periodo == Periodo.Anuladas ? "activo" : "")" @onclick="() => CambiarPeriodo(Periodo.Anuladas)">
             Anuladas <span class="filtro-count">@Contar(Periodo.Anuladas)</span>
         </button>
     </div>
@@ -139,7 +139,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var v in ventasFiltradas)
+                @foreach (var v in VentasPaginadas)
                 {
                     <tr>
                         <td style="color: var(--loza-muted);">#@v.IdVenta</td>
@@ -175,6 +175,11 @@
                 }
             </tbody>
         </table>
+
+        <Paginacion @bind-PaginaActual="PaginaActual"
+                    TotalItems="ventasFiltradas.Count"
+                    ItemsPorPagina="PorPagina"
+                    Etiqueta="ventas" />
     }
 </div>
 
@@ -316,9 +321,25 @@
     private List<VentaRespuestaViewModel> ventasBackup = new();
     private Periodo periodo = Periodo.Todos;
     private string busquedaTexto = "";
+
+    // Paginación
+    private int PaginaActual = 1;
+    private const int PorPagina = 10;
+
+    private List<VentaRespuestaViewModel> VentasPaginadas =>
+        ventasFiltradas
+            .Skip((PaginaActual - 1) * PorPagina)
+            .Take(PorPagina)
+            .ToList();
     private bool isLoading = true;
     private string? errorMessage;
 
+    // Filtrar
+    private void CambiarPeriodo(Periodo p)
+    {
+        periodo = p;
+        PaginaActual = 1;
+    }
     // Detalle
     private VentaRespuestaViewModel? ventaDetalle;
 
@@ -364,6 +385,9 @@
         {
             errorMessage = null;
             ventasBackup = await VentaService.ObtenerTodasAsync();
+
+            var maxPag = Math.Max(1, (int)Math.Ceiling(ventasFiltradas.Count / (double)PorPagina));
+            if (PaginaActual > maxPag) PaginaActual = maxPag;
         }
         catch (Exception ex)
         {
@@ -403,11 +427,13 @@
     private void OnBusquedaInput(ChangeEventArgs e)
     {
         busquedaTexto = e.Value?.ToString() ?? "";
+        PaginaActual = 1;
     }
 
     private void LimpiarBusqueda()
     {
         busquedaTexto = "";
+        PaginaActual = 1;
     }
 
     // ── Detalle ──

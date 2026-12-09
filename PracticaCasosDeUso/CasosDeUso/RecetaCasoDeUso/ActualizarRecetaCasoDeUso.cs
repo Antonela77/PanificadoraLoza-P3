@@ -10,7 +10,7 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
 {
     public class ActualizarRecetaCasoDeUso : IActualizarRecetaPuertoDeEntrada
     {
-        private static readonly string[] UnidadesValidas = { "Unidad", "Kilogramo", "Docena" };
+        private static readonly string[] UnidadesValidas = { "Unidades", "Kilogramos", "Docenas" };
         private readonly IRecetaRepositorio _repositorio;
         private readonly IActualizarRecetaPuertoDeSalida _presentador;
 
@@ -39,7 +39,7 @@ namespace PracticaCasosDeUso.CasosDeUso.RecetaCasosDeUso
                 Validador.Contra(solicitud.UnidadBase, "Unidad base").NotNullOrEmpty().MaxLength(45);
 
                 if (!UnidadesValidas.Contains(solicitud.UnidadBase?.Trim()))
-                    throw new Exception("La unidad base debe ser Unidad, Kilogramo o Docena.");
+                    throw new Exception("La unidad base debe ser Unidades, Kilogramos o Docenas.");
 
                 if (solicitud.CantidadBase <= 0)
                     throw new Exception("La cantidad base debe ser mayor a cero.");

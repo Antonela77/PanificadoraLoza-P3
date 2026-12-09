@@ -234,7 +234,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var tipo in tiposdeproductos)
+                @foreach (var tipo in ProductosPaginados)
                 {
                     var estaExpandido = expandidos.Contains(tipo.IdTipoProducto);
                     var cantidadUnidades = unidadesPorProducto.ContainsKey(tipo.IdTipoProducto)
@@ -338,6 +338,11 @@
             </tbody>
         </table>
 
+        <Paginacion @bind-PaginaActual="PaginaActual"
+                    TotalItems="tiposdeproductos.Count"
+                    ItemsPorPagina="PorPagina"
+                    Etiqueta="productos" />
+
         @* aviso antes de eliminar un producto *@
         @if (MostrarConfirmacion)
         {
@@ -386,12 +391,24 @@
     private HashSet<int> cargandoUnidades = new();
     private string? errorUnidad;
 
+    private int PaginaActual = 1;
+    private const int PorPagina = 10;
+
+    private List<TipoProductoRespuestaViewModel> ProductosPaginados =>
+        tiposdeproductos?
+            .Skip((PaginaActual - 1) * PorPagina)
+            .Take(PorPagina)
+            .ToList() ?? new();
+
     protected override async Task OnInitializedAsync()
     {
         try
         {
             tiposdeproductos = await TipoProductoService.ObtenerTodosAsync();
             tiposBackup = tiposdeproductos.ToList();
+
+            var maxPag = Math.Max(1, (int)Math.Ceiling(tiposdeproductos.Count / (double)PorPagina));
+            if (PaginaActual > maxPag) PaginaActual = maxPag;
         }
         catch (Exception ex)
         {
@@ -474,6 +491,7 @@
 
     private void FiltrarProductos()
     {
+        PaginaActual = 1;
         if (string.IsNullOrWhiteSpace(BusquedaTexto))
         {
             tiposdeproductos = tiposBackup.ToList();
@@ -488,6 +506,7 @@
     {
         tiposdeproductos = tiposBackup;
         BusquedaTexto = "";
+        PaginaActual = 1;
     }
 
     private void ConfirmarEliminar(int idTipoProducto)
@@ -515,4 +534,5 @@
         MostrarConfirmacion = false;
         TipoProductoIdAEliminar = 0;
     }
+   
 }

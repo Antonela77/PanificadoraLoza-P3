@@ -94,7 +94,7 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var pedido in pedidos) @*recorre la lista de pedidos*@
+                @foreach (var pedido in PedidosPaginados) @*recorre la lista de pedidos*@
                 {
                     <tr>
                         <td style="font-weight:700; color: var(--loza-oscuro);">#@pedido.IdPedido</td>
@@ -119,7 +119,10 @@
                 }
             </tbody>
         </table>
-
+        <Paginacion @bind-PaginaActual="PaginaActual"
+                    TotalItems="pedidos.Count"
+                    ItemsPorPagina="PorPagina"
+                    Etiqueta="pedidos" />
         @* modal de eliminacion removido: los pedidos no se eliminan por auditoria,
            para cancelar un pedido usar el botón Ver y cambiar el estado desde el detalle *@
     }
@@ -153,7 +156,14 @@
             _ => "badge-cancelado"
         };
     }
+    private int PaginaActual = 1;
+    private const int PorPagina = 10;
 
+    private List<PedidoRespuestaViewModel> PedidosPaginados =>
+        pedidos?
+            .Skip((PaginaActual - 1) * PorPagina)
+            .Take(PorPagina)
+            .ToList() ?? new();
     protected override async Task OnInitializedAsync()
     {
         try
@@ -175,6 +185,8 @@
     // aplica el filtro de estado y respeta la búsqueda activa
     private void AplicarFiltro(EstadoPedido? estado)
     {
+        PaginaActual = 1;
+        var resultado = pedidosBackup.AsEnumerable();
         filtroActivo = estado;
         AplicarFiltros();
     }
