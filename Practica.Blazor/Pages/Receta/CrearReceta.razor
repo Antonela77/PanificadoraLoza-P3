@@ -205,7 +205,7 @@
                         <div>
                             <h5>Datos de producción</h5>
                             <p class="receta-ayuda">
-                                Seleccioná el producto y definí para qué cantidad se prepara la receta.
+                                Seleccione el producto y defina para qué cantidad se prepara la receta.
                             </p>
                         </div>
                     </div>
@@ -215,7 +215,7 @@
 
                         <InputSelect class="form-input"
                                      @bind-Value="recetaModelo.IdProducto">
-                            <option value="0">Seleccioná un producto</option>
+                            <option value="0">Seleccione un producto</option>
 
                             @foreach (var producto in productosDisponibles)
                             {
@@ -249,7 +249,7 @@
 
                             <InputSelect class="form-input"
                                          @bind-Value="recetaModelo.UnidadBase">
-                                <option value="">Seleccioná una unidad</option>
+                                <option value="">Seleccione una unidad</option>
                                 <option value="Unidades">Unidades</option>
                                 <option value="Kilogramos">Kilogramos</option>
                                 <option value="Docenas">Docenas</option>
@@ -276,7 +276,7 @@
                             <div>
                                 <h5>Ingredientes</h5>
                                 <p class="receta-ayuda">
-                                    Indicá qué ingredientes necesitás y en qué cantidades.
+                                    Indique qué ingredientes necesita y en qué cantidades.
                                 </p>
                             </div>
                         </div>
@@ -305,7 +305,7 @@
                             <p>Todavía no hay ingredientes</p>
 
                             <small>
-                                Agregá los ingredientes que forman parte de esta receta.
+                                Agregue los ingredientes que forman parte de esta receta.
                             </small>
 
                             <div class="mt-3">
@@ -409,7 +409,7 @@
                 </div>
 
                 <div class="modal-body">
-                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                    <p>Si cancela, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
                 </div>
 
                 <div class="modal-footer">
@@ -535,7 +535,7 @@
 
             if (ingredientesValidos.Count != recetaModelo.Ingredientes.Count)
             {
-                errorMessage = "Completá todos los ingredientes correctamente o eliminá los que estén vacíos.";
+                errorMessage = "Complete todos los ingredientes correctamente o elimine los que estén vacíos.";
                 return;
             }
             if (recetaModelo.Ingredientes.Any(i =>

@@ -148,7 +148,7 @@
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Nuevo Usuario</h5>
-                    <p class="modal-loza-subtitle">Completá los datos del nuevo usuario</p>
+                    <p class="modal-loza-subtitle">Complete los datos del nuevo usuario</p>
                 </div>
 
                 <button type="button"
@@ -265,7 +265,7 @@
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Editar Usuario</h5>
-                    <p class="modal-loza-subtitle">Modificá los datos del usuario</p>
+                    <p class="modal-loza-subtitle">Modifique los datos del usuario</p>
                 </div>
 
                 <button type="button"
@@ -344,7 +344,7 @@
                         </div>
 
                         <small class="text-muted d-block mb-2">
-                            Dejá las contraseñas vacías si querés conservar la actual.
+                            Deje las contraseñas vacías si desea conservar la actual.
                         </small>
 
                         @if (!string.IsNullOrEmpty(errorEditar))
@@ -389,7 +389,7 @@
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Confirmar cambios</h5>
-                    <p class="modal-loza-subtitle">Ingresá tu contraseña de administrador para continuar</p>
+                    <p class="modal-loza-subtitle">Ingrese su contraseña de administrador para continuar</p>
                 </div>
 
                 <button type="button"
@@ -402,7 +402,7 @@
             <div class="modal-loza-body">
 
                 <div class="mb-3">
-                    <label class="form-label">Tu contraseña de administrador</label>
+                    <label class="form-label">Su contraseña de administrador</label>
 
                     <input class="form-input"
                            type="password"
@@ -462,7 +462,7 @@
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Confirmar creación</h5>
-                    <p class="modal-loza-subtitle">Ingresá tu contraseña de administrador para continuar</p>
+                    <p class="modal-loza-subtitle">Ingrese su contraseña de administrador para continuar</p>
                 </div>
                 <button type="button" class="modal-loza-close" @onclick="CerrarModalAdminCrear">
                     <i class="bi bi-x-lg"></i>
@@ -471,7 +471,7 @@
 
             <div class="modal-loza-body">
                 <div class="mb-3">
-                    <label class="form-label">Tu contraseña de administrador</label>
+                    <label class="form-label">Su contraseña de administrador</label>
                     <input class="form-input"
                            type="password"
                            @bind="contraseñaAdminCrear"
@@ -504,7 +504,7 @@
                     <h5 class="modal-title">Descartar usuario</h5>
                 </div>
                 <div class="modal-body">
-                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                    <p>Si cancela, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-guardar"
@@ -731,7 +731,7 @@
     {
         if (string.IsNullOrWhiteSpace(contraseñaAdminCrear))
         {
-            errorAdminCrear = "Ingresá tu contraseña de administrador.";
+            errorAdminCrear = "Ingrese su contraseña de administrador.";
             return;
         }
 
@@ -848,7 +848,7 @@
     {
         if (string.IsNullOrWhiteSpace(modeloEditar.ContraseñaAdmin))
         {
-            errorAdmin = "Ingresá tu contraseña de administrador.";
+            errorAdmin = "Ingrese su contraseña de administrador.";
             return;
         }
 

@@ -30,6 +30,20 @@
         margin-bottom: 12px;
     }
 
+    .toast-loza {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 4000;
+        background: #fff;
+        border: 1px solid #b7dfc2;
+        border-left: 5px solid #2e9e57;
+        border-radius: 10px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+        padding: 14px 20px;
+        color: #1f6b3b;
+        font-weight: 600;
+    }
     @@media (max-width: 600px) {
         .editar-ingrediente-fila {
             grid-template-columns: 1fr 1fr;
@@ -42,6 +56,13 @@
 </style>
 
 <div class="page-container">
+    @if (mostrarToast)
+    {
+        <div class="toast-loza">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @mensajeToast
+        </div>
+    }
     <div class="section-header">
         <h1 style="margin-bottom:0; flex-shrink:0;">Recetas</h1>
 
@@ -110,7 +131,7 @@
             </thead>
 
             <tbody>
-                @foreach (var receta in RecetasPaginadas)
+                @foreach (var receta in recetas)
                 {
                     <tr>
                         <td style="font-weight:600;">
@@ -154,11 +175,6 @@
                 }
             </tbody>
         </table>
-
-        <Paginacion @bind-PaginaActual="PaginaActual"
-                    TotalItems="recetas.Count"
-                    ItemsPorPagina="PorPagina"
-                    Etiqueta="recetas" />
     }
 
     @* Confirmación eliminar receta *@
@@ -175,7 +191,7 @@
                     </div>
 
                     <div class="modal-body">
-                        <p>¿Estás segura que deseas eliminar esta receta?</p>
+                        <p>¿Está seguro que desea eliminar esta receta?</p>
                     </div>
 
                     <div class="modal-footer">
@@ -304,7 +320,8 @@
                     </p>
                 </div>
 
-                <button class="modal-loza-close"
+                <button type="button"
+                        class="modal-loza-close"
                         @onclick="SolicitarCerrarEditar">
                     <i class="bi bi-x-lg"></i>
                 </button>
@@ -321,7 +338,7 @@
                 else
                 {
                     <EditForm EditContext="@editContextEditar"
-                              OnValidSubmit="GuardarEdicionReceta">
+                              OnValidSubmit="SolicitarConfirmarGuardarEditar">
 
                         <DataAnnotationsValidator />
 
@@ -441,13 +458,57 @@
     </div>
 }
 
+@* Confirmar guardado de receta *@
+@if (mostrarConfirmarGuardarEditar)
+{
+    <EscapeKey OnEscape="CancelarConfirmacionGuardar" />
+
+    <div class="modal d-block" tabindex="-1" role="dialog"
+         style="background-color:rgba(0,0,0,0.5); z-index:3100;">
+
+        <div class="modal-dialog" role="document">
+            <div class="modal-content"
+                 style="border-radius:12px; border:1px solid var(--loza-borde);">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar cambios</h5>
+                </div>
+
+                <div class="modal-body">
+                    <p>
+                        ¿Está seguro que desea guardar los cambios en la receta
+                        <strong>@recetaEditando?.NombreProducto</strong>?
+                    </p>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button"
+                            class="btn btn-cancelar"
+                            @onclick="CancelarConfirmacionGuardar">
+                        Cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-guardar"
+                            @onclick="ConfirmarGuardarEdicion"
+                            disabled="@guardandoEdicion">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Confirmar
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
 @* Confirmación descartar edición *@
 @if (mostrarConfirmarCancelarEditar)
 {
     <EscapeKey OnEscape="() => mostrarConfirmarCancelarEditar = false" />
 
     <div class="modal d-block" tabindex="-1" role="dialog"
-         style="background-color:rgba(0,0,0,0.5); z-index:2000;">
+         style="background-color:rgba(0,0,0,0.5); z-index:3000;">
 
         <div class="modal-dialog" role="document">
             <div class="modal-content"
@@ -466,15 +527,15 @@
 
                 <div class="modal-footer">
                     <button type="button"
-                            class="btn btn-guardar"
-                            @onclick="() => mostrarConfirmarCancelarEditar = false">
-                        Seguir editando
-                    </button>
-
-                    <button type="button"
                             class="btn btn-cancelar"
                             @onclick="ConfirmarDescartarEditar">
                         Sí, cancelar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-guardar"
+                            @onclick="() => mostrarConfirmarCancelarEditar = false">
+                        Seguir editando
                     </button>
                 </div>
             </div>
@@ -487,15 +548,6 @@
     private List<RecetaRespuestaViewModel> recetasBackup = new();
 
     private string busquedaTexto = "";
-    private int PaginaActual = 1;
-    private const int PorPagina = 10;
-
-    private List<RecetaRespuestaViewModel> RecetasPaginadas =>
-        recetas
-            .Skip((PaginaActual - 1) * PorPagina)
-            .Take(PorPagina)
-            .ToList();
-
     private bool isLoading = true;
     private string? errorMessage;
 
@@ -520,24 +572,25 @@
     private string? errorModalEditar;
     private bool mostrarConfirmarCancelarEditar = false;
 
-    private decimal cantidadBaseOriginal;
-    private string unidadBaseOriginal = "";
-
     private List<ActualizarIngredienteViewModel> ingredientesEditar = new();
     private List<int> ingredientesAEliminar = new();
+    // Confirmación de guardado
+    private bool mostrarConfirmarGuardarEditar = false;
+    private bool guardandoEdicion = false;
 
-    private bool HayCambiosReceta =>
-        recetaEditar.CantidadBase != cantidadBaseOriginal ||
-        (recetaEditar.UnidadBase ?? "") != unidadBaseOriginal ||
-        ingredientesAEliminar.Count > 0 ||
-        ingredientesEditar.Count != (recetaEditando?.Ingredientes.Count ?? 0) ||
-        ingredientesEditar.Any(i =>
-            i.IdIngrediente == 0 ||
-            !(recetaEditando?.Ingredientes.Any(original =>
-                original.IdIngrediente == i.IdIngrediente &&
-                original.Nombre == i.Nombre &&
-                original.Cantidad == i.Cantidad &&
-                original.Unidad == i.Unidad) ?? false));
+    // Notificación de éxito
+    private bool mostrarToast = false;
+    private string mensajeToast = "";
+    // "Foto" de los datos al abrir el modal, para saber si hubo cambios
+    private string datosOriginalesEditar = "";
+
+    private string DatosActualesEditar =>
+        $"{recetaEditar.CantidadBase}|{recetaEditar.UnidadBase}|"
+        + string.Join(";", ingredientesEditar.Select(i =>
+            $"{i.IdIngrediente},{i.Nombre?.Trim()},{i.Cantidad},{i.Unidad}"))
+        + "|" + string.Join(",", ingredientesAEliminar);
+
+    private bool HayCambiosReceta => DatosActualesEditar != datosOriginalesEditar;
 
     // Receta eliminar
     private bool mostrarConfirmacionReceta = false;
@@ -552,9 +605,6 @@
 
             recetas = await RecetaService.ObtenerTodasAsync();
             recetasBackup = recetas.ToList();
-
-            var maxPag = Math.Max(1, (int)Math.Ceiling(recetas.Count / (double)PorPagina));
-            if (PaginaActual > maxPag) PaginaActual = maxPag;
         }
         catch (Exception ex)
         {
@@ -570,7 +620,6 @@
     private void OnBusquedaInput(ChangeEventArgs e)
     {
         busquedaTexto = e.Value?.ToString() ?? "";
-        PaginaActual = 1;
 
         recetas = string.IsNullOrWhiteSpace(busquedaTexto)
             ? recetasBackup.ToList()
@@ -584,7 +633,6 @@
     private void MostrarTodos()
     {
         busquedaTexto = "";
-        PaginaActual = 1;
         recetas = recetasBackup.ToList();
     }
 
@@ -597,7 +645,7 @@
         {
             IdReceta = receta.IdReceta,
             CantidadBase = receta.CantidadBase,
-            UnidadBase = receta.UnidadBase
+            UnidadBase = NormalizarUnidadBase(receta.UnidadBase)
         };
 
         ingredientesEditar = receta.Ingredientes.Select(i =>
@@ -606,20 +654,41 @@
                 IdIngrediente = i.IdIngrediente,
                 Nombre = i.Nombre,
                 Cantidad = i.Cantidad,
-                Unidad = i.Unidad
+                Unidad = NormalizarUnidadIngrediente(i.Unidad)
             }).ToList();
 
         ingredientesAEliminar.Clear();
 
         editContextEditar = new EditContext(recetaEditar);
         errorModalEditar = null;
-        mostrarModalEditar = true;
-
-        cantidadBaseOriginal = recetaEditar.CantidadBase;
-        unidadBaseOriginal = recetaEditar.UnidadBase ?? "";
-
         mostrarConfirmarCancelarEditar = false;
+
+        // guarda cómo estaba la receta al abrir
+        datosOriginalesEditar = DatosActualesEditar;
+
+        mostrarModalEditar = true;
     }
+
+    // El servidor solo acepta Unidades, Kilogramos o Docenas (en plural).
+    // Si la receta quedó guardada en singular, se corrige al abrir el modal.
+    private static string NormalizarUnidadBase(string? unidad) => unidad?.Trim() switch
+    {
+        "Kilogramo" or "Kilogramos" => "Kilogramos",
+        "Unidad" or "Unidades" => "Unidades",
+        "Docena" or "Docenas" => "Docenas",
+        _ => unidad ?? ""
+    };
+
+    // Los ingredientes se guardan en singular: Gramo, Kilogramo, Mililitro, Litro o Unidad.
+    private static string NormalizarUnidadIngrediente(string? unidad) => unidad?.Trim() switch
+    {
+        "Gramo" or "Gramos" => "Gramos",
+        "Kilogramo" or "Kilogramos" => "Kilogramos",
+        "Mililitro" or "Mililitros" => "Mililitros",
+        "Litro" or "Litros" => "Litros",
+        "Unidad" or "Unidades" => "Unidades",
+        _ => unidad ?? ""
+    };
 
     private void AgregarIngredienteEdicion()
     {
@@ -628,7 +697,7 @@
             "Kilogramos" => "Gramos",
             "Docenas" => "Unidades",
             "Unidades" => "Unidades",
-            _ => "Gramos"
+            _ => "Gramo"
         };
 
         ingredientesEditar.Add(new ActualizarIngredienteViewModel
@@ -674,10 +743,47 @@
         ingredientesAEliminar.Clear();
     }
 
+    private void SolicitarConfirmarGuardarEditar()
+{
+    errorModalEditar = null;
+
+    if (ingredientesEditar.Any(i =>
+        string.IsNullOrWhiteSpace(i.Nombre) ||
+        i.Cantidad <= 0 ||
+        i.Cantidad != Math.Truncate(i.Cantidad) ||
+        string.IsNullOrWhiteSpace(i.Unidad)))
+    {
+        errorModalEditar =
+            "Complete todos los ingredientes correctamente. Las cantidades deben ser números enteros.";
+        return;
+    }
+
+    mostrarConfirmarGuardarEditar = true;
+}
+
+private void CancelarConfirmacionGuardar()
+{
+    mostrarConfirmarGuardarEditar = false;
+}
+
+private async Task ConfirmarGuardarEdicion()
+{
+    if (guardandoEdicion)
+        return;
+
+    mostrarConfirmarGuardarEditar = false;
+
+    await GuardarEdicionReceta();
+}
+
     private async Task GuardarEdicionReceta()
     {
+        if (guardandoEdicion)
+            return;
+
         try
         {
+            guardandoEdicion = true;
             errorModalEditar = null;
 
             if (ingredientesEditar.Any(i =>
@@ -687,7 +793,7 @@
                 string.IsNullOrWhiteSpace(i.Unidad)))
             {
                 errorModalEditar =
-                    "Completá todos los ingredientes correctamente. Las cantidades deben ser números enteros.";
+                    "Complete todos los ingredientes correctamente. Las cantidades deben ser números enteros.";
                 return;
             }
 
@@ -730,14 +836,21 @@
             }
 
             CerrarModalEditar();
+
             await OnInitializedAsync();
+
+            mensajeToast = "La receta se actualizó correctamente.";
+            mostrarToast = true;
         }
         catch (Exception ex)
         {
             errorModalEditar = ex.Message;
         }
+        finally
+        {
+            guardandoEdicion = false;
+        }
     }
-
     // Receta eliminar
     private void ConfirmarEliminarReceta(int idReceta)
     {

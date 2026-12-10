@@ -194,7 +194,7 @@
                         </div>
                         <div class="modal-body">
                             <p>
-                                ¿Estás seguro que deseas eliminar el cliente
+                                ¿Está seguro que desea eliminar el cliente
                                 <strong>@NombreClienteAEliminar @ApellidoClienteAEliminar</strong>
                                 (DNI <strong>@DniClienteAEliminar</strong>)?
                             </p>
@@ -223,7 +223,7 @@
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Nuevo Cliente</h5>
-                    <p class="modal-loza-subtitle">Completá los datos del nuevo cliente</p>
+                    <p class="modal-loza-subtitle">Complete los datos del nuevo cliente</p>
                 </div>
                 <button class="modal-loza-close" @onclick="SolicitarCerrarCrear">
                     <i class="bi bi-x-lg"></i>
@@ -313,7 +313,7 @@
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Confirmar registro</h5>
-                    <p class="modal-loza-subtitle">Revisá los datos antes de continuar</p>
+                    <p class="modal-loza-subtitle">Revise los datos antes de continuar</p>
                 </div>
             </div>
 
@@ -347,17 +347,17 @@
                     <h5 class="modal-title">Descartar cliente</h5>
                 </div>
                 <div class="modal-body">
-                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                    <p>Si cancela, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
                 </div>
                 <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar"
+                            @onclick="ConfirmarDescartarCrear">
+                        Sí, cancelar
+                    </button>
+
                     <button type="button" class="btn btn-guardar"
                             @onclick="() => mostrarConfirmarCancelarCrear = false">
                         Seguir editando
-                    </button>
-
-                    <button type="button" class="btn btn-cancelar"
-                            @onclick="ConfirmarDescartarCrear">
-                        Si,cancelar
                     </button>
                 </div>
             </div>
@@ -379,7 +379,7 @@
                 </div>
                 <div class="modal-body">
                     <p>El DNI ingresado corresponde al cliente eliminado <strong>@textoRestaurarCrear</strong>.</p>
-                    <p>¿Deseas <strong>restaurarlo</strong> con sus datos originales?</p>
+                    <p>¿Desea <strong>restaurarlo</strong> con sus datos originales?</p>
 
                     @if (!string.IsNullOrEmpty(errorModalRestaurar))
                     {
@@ -431,16 +431,16 @@
 @* ================================ *@
 @if (mostrarModalEditar)
 {
-    <EscapeKey OnEscape="CerrarModalEditar" />
-    <div class="modal-loza-overlay" @onclick="CerrarModalEditar">
+    <EscapeKey OnEscape="SolicitarCerrarEditar" />
+    <div class="modal-loza-overlay" @onclick="SolicitarCerrarEditar">
         <div class="modal-loza" @onclick:stopPropagation="true">
 
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Editar Cliente</h5>
-                    <p class="modal-loza-subtitle">Modificá los datos del cliente</p>
+                    <p class="modal-loza-subtitle">Modifique los datos del cliente</p>
                 </div>
-                <button class="modal-loza-close" @onclick="CerrarModalEditar">
+                <button class="modal-loza-close" @onclick="SolicitarCerrarEditar">
                     <i class="bi bi-x-lg"></i>
                 </button>
             </div>
@@ -462,13 +462,13 @@
                         <div class="modal-loza-grid">
                             <div class="mb-3">
                                 <label class="form-label">Nombre</label>
-                                <input class="form-input" @bind="modeloEditar.NombreCliente"  />
+                                <input class="form-input" @bind="modeloEditar.NombreCliente" />
                                 <ValidationMessage For="@(() => modeloEditar.NombreCliente)" />
                             </div>
 
                             <div class="mb-3">
                                 <label class="form-label">Apellido</label>
-                                <input class="form-input" @bind="modeloEditar.ApellidoCliente"  />
+                                <input class="form-input" @bind="modeloEditar.ApellidoCliente" />
                                 <ValidationMessage For="@(() => modeloEditar.ApellidoCliente)" />
                             </div>
 
@@ -511,7 +511,7 @@
                         }
 
                         <div class="modal-loza-footer">
-                            <button type="button" class="btn btn-cancelar" @onclick="CerrarModalEditar">Cancelar</button>
+                            <button type="button" class="btn btn-cancelar" @onclick="SolicitarCerrarEditar">Cancelar</button>
                             <button type="submit" class="btn btn-guardar">
                                 <i class="bi bi-check-lg me-1"></i> Guardar cambios
                             </button>
@@ -534,7 +534,7 @@
             <div class="modal-loza-header">
                 <div>
                     <h5 class="modal-loza-title">Confirmar cambios</h5>
-                    <p class="modal-loza-subtitle">Revisá los datos antes de continuar</p>
+                    <p class="modal-loza-subtitle">Revise los datos antes de continuar</p>
                 </div>
             </div>
 
@@ -549,6 +549,30 @@
                     <button type="button" class="btn btn-guardar" @onclick="ConfirmarEdicion">
                         <i class="bi bi-check-lg me-1"></i> Sí, guardar
                     </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* ================================ *@
+@*   CONFIRMAR CANCELAR EDICIÓN     *@
+@* ================================ *@
+@if (mostrarConfirmarCancelarEditar)
+{
+    <EscapeKey OnEscape="() => mostrarConfirmarCancelarEditar = false" />
+    <div class="modal d-block" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5); z-index: 2000;">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content" style="border-radius:12px; border:1px solid var(--loza-borde);">
+                <div class="modal-header">
+                    <h5 class="modal-title">Descartar cambios</h5>
+                </div>
+                <div class="modal-body">
+                    <p>Si cancela, se perderán los cambios realizados. ¿Está seguro que desea continuar?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-cancelar" @onclick="ConfirmarDescartarEditar">Sí, cancelar</button>
+                    <button type="button" class="btn btn-guardar" @onclick="() => mostrarConfirmarCancelarEditar = false">Seguir editando</button>
                 </div>
             </div>
         </div>
@@ -607,6 +631,29 @@
     private ActualizarClienteViewModel modeloEditar = new();
     private string? errorModalEditar;
     private bool mostrarConfirmarEdicion = false;
+
+    // ---- CONFIRMAR CANCELAR EDICIÓN ----
+    private bool mostrarConfirmarCancelarEditar = false;
+    private string datosOriginalesEditar = "";
+
+    private string DatosActualesEditar =>
+        $"{modeloEditar.NombreCliente}|{modeloEditar.ApellidoCliente}|{modeloEditar.Direccion}|{modeloEditar.Telefono}|{modeloEditar.Correo}";
+
+    private void SolicitarCerrarEditar()
+    {
+        if (mostrarConfirmarCancelarEditar) return;
+
+        if (!cargandoEditar && DatosActualesEditar != datosOriginalesEditar)
+            mostrarConfirmarCancelarEditar = true;
+        else
+            CerrarModalEditar();
+    }
+
+    private void ConfirmarDescartarEditar()
+    {
+        mostrarConfirmarCancelarEditar = false;
+        CerrarModalEditar();
+    }
 
     // ---- PAGINACIÓN ----
     private int PaginaActual = 1;
@@ -939,6 +986,7 @@
         idClienteEditar = idCliente;
         modeloEditar = new ActualizarClienteViewModel();
         errorModalEditar = null;
+        mostrarConfirmarCancelarEditar = false;
         cargandoEditar = true;
         mostrarModalEditar = true;
 
@@ -953,6 +1001,9 @@
             modeloEditar.Direccion = cliente.Direccion;
             modeloEditar.Telefono = cliente.Telefono;
             modeloEditar.Correo = cliente.Correo;
+
+            // guarda cómo estaba el cliente al abrir, para saber si hubo cambios
+            datosOriginalesEditar = DatosActualesEditar;
         }
         catch (Exception ex)
         {

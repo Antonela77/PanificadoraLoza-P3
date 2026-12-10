@@ -262,7 +262,7 @@
                     <h5 class="modal-title">Cancelar venta</h5>
                 </div>
                 <div class="modal-body">
-                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                    <p>Si cancela, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-cancelar" @onclick="SalirSinGuardar">Cancelar</button>
@@ -394,7 +394,7 @@
                         <tr>
                             <td colspan="6" style="text-align:center; color:var(--loza-muted); padding:28px 12px;">
                                 <i class="bi bi-arrow-up-circle me-1"></i>
-                                Todavía no agregaste productos
+                                Todavía no agregó productos
                             </td>
                         </tr>
                     }
@@ -501,7 +501,7 @@
                 @if (idClienteEliminado > 0)
                 {
                     <p>El DNI ingresado corresponde al cliente eliminado <strong>@textoClienteEliminado</strong>.</p>
-                    <p>¿Querés <strong>restaurarlo</strong> y usarlo en esta venta?</p>
+                    <p>¿Desea <strong>restaurarlo</strong> y usarlo en esta venta?</p>
 
                     @if (!string.IsNullOrEmpty(errorNuevoCliente))
                     {
@@ -589,7 +589,7 @@
                     <h5 class="modal-title">Descartar cliente</h5>
                 </div>
                 <div class="modal-body">
-                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                    <p>Si cancela, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-cancelar" @onclick="DescartarNuevoCliente">Cancelar</button>
@@ -628,7 +628,7 @@
     // DNI reservado del cliente "Consumidor final": no se ofrece como opción repetida
     private const string DniConsumidorFinal = "00000000";
 
-    private string toastDetalle = "Ya podés cargar la siguiente.";
+    private string toastDetalle = "Ya puede cargar la siguiente venta.";
 
     private class LineaVenta
     {
@@ -1067,7 +1067,7 @@
 
         if (lineas.Count == 0)
         {
-            errorMessage = "Agregá al menos un producto a la venta.";
+            errorMessage = "Agregue al menos un producto a la venta.";
             return;
         }
 
@@ -1088,12 +1088,12 @@
 
         if (lineas.Count == 0)
         {
-            errorMessage = "Agregá al menos un producto a la venta.";
+            errorMessage = "Agregue al menos un producto a la venta.";
             return;
         }
         if (Sesion.IdUsuario <= 0)
         {
-            errorMessage = "No se pudo identificar al vendedor. Cerrá sesión y volvé a entrar.";
+            errorMessage = "No se pudo identificar al vendedor. Cierre sesión y vuelva a ingresar.";
             return;
         }
 
@@ -1114,7 +1114,7 @@
                 }).ToList()
             });
 
-            toastDetalle = "Ya podés cargar la siguiente.";
+            toastDetalle = "Ya puede cargar la siguiente venta.";
 
             // Se queda en el formulario, limpio, listo para la siguiente venta
             LimpiarFormulario();

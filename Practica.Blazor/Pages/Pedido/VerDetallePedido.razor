@@ -215,7 +215,7 @@
                         <label class="form-label">Método de pago</label>
                         <select class="form-input" value="@metodoPagoSeleccionado"
                                 @onchange="OnMetodoPagoChange">
-                            <option value="">-- Seleccioná un método --</option>
+                            <option value="">-- Seleccione un método --</option>
                             @foreach (var metodo in Enum.GetValues<MetodoPago>())
                             {
                                 <option value="@metodo">@ObtenerNombreMetodoPago(metodo)</option>

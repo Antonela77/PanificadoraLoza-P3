@@ -255,7 +255,7 @@
                         <tr>
                             <td colspan="6" style="text-align:center; color:var(--loza-muted); padding:28px 12px;">
                                 <i class="bi bi-arrow-up-circle me-1"></i>
-                                Todavía no agregaste productos
+                                Todavía no agregó productos
                             </td>
                         </tr>
                     }
@@ -358,7 +358,7 @@
                     <h5 class="modal-title">Cancelar pedido</h5>
                 </div>
                 <div class="modal-body">
-                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                    <p>Si cancela, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-cancelar" @onclick="ConfirmarSalida">Cancelar</button>
@@ -412,7 +412,7 @@
                 @if (idClienteEliminado > 0)
                 {
                     <p>El DNI ingresado corresponde al cliente eliminado <strong>@textoClienteEliminado</strong>.</p>
-                    <p>¿Querés <strong>restaurarlo</strong> y usarlo en este pedido?</p>
+                    <p>¿Quiere <strong>restaurarlo</strong> y usarlo en este pedido?</p>
 
                     @if (!string.IsNullOrEmpty(errorNuevoCliente))
                     {
@@ -500,7 +500,7 @@
                     <h5 class="modal-title">Descartar cliente</h5>
                 </div>
                 <div class="modal-body">
-                    <p>Si cancelás, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
+                    <p>Si cancela, se perderán los datos cargados. ¿Está seguro que desea continuar?</p>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-cancelar" @onclick="DescartarNuevoCliente">Cancelar</button>
