@@ -116,50 +116,17 @@
         </div>
 
         <button class="btn-logout"
-                @onclick="PedirCerrarSesion"
+                @onclick="() => OnPedirLogout.InvokeAsync()"
                 title="Cerrar sesión">
             <i class="bi bi-power"></i>
         </button>
-
     </div>
-    @if (mostrarConfirmarLogout)
-    {
-        <EscapeKey OnEscape="CancelarCerrarSesion" />
-
-        <div class="modal-loza-overlay" style="z-index: 3000;">
-            <div class="modal-loza" style="max-width:380px;">
-                <div class="modal-loza-header">
-                    <div>
-                        <h5 class="modal-loza-title">Cerrar sesión</h5>
-                        <p class="modal-loza-subtitle">@Sesion.NombreUsuario</p>
-                    </div>
-                </div>
-                <div class="modal-loza-body">
-                    <p>¿Está seguro que desea cerrar sesión?</p>
-
-                    <div class="modal-loza-footer">
-                        <button type="button" class="btn btn-cancelar" @onclick="CancelarCerrarSesion">Cancelar</button>
-                        <button type="button" class="btn btn-guardar" @onclick="CerrarSesion">
-                            <i class="bi bi-box-arrow-right me-1"></i> Sí, cerrar sesión
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
+</div>
+    
+    
     @code {
-        private bool mostrarConfirmarLogout = false;
+        [Parameter] public EventCallback OnPedirLogout { get; set; }
 
-        private void PedirCerrarSesion() => mostrarConfirmarLogout = true;
-
-        private void CancelarCerrarSesion() => mostrarConfirmarLogout = false;
-
-        private async Task CerrarSesion()
-        {
-            mostrarConfirmarLogout = false;
-            await Proveedor.Logout();
-            NavManager.NavigateTo("/");
-        }
         protected override async Task OnInitializedAsync()
         {
             // fuerza la restauración de la sesión desde localStorage antes de decidir qué mostrar
@@ -174,4 +141,3 @@
         => AuthProvider.AuthenticationStateChanged -= AlCambiarAutenticacion;
     }
 
-</div>

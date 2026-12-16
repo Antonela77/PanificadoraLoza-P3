@@ -141,6 +141,12 @@
         margin-top: 28px;
     }
 
+    /* NUEVO: campo de ingrediente incompleto */
+    .input-incompleto {
+        border-color: #A32D2D !important;
+        box-shadow: 0 0 0 3px rgba(163, 45, 45, 0.15);
+    }
+
     @@media (max-width: 600px) {
         .receta-cantidad-unidad {
             grid-template-columns: 1fr;
@@ -286,12 +292,15 @@
                                 @recetaModelo.Ingredientes.Count
                             </span>
 
-                            <button type="button"
-                                    class="btn btn-crear btn-sm"
-                                    @onclick="AgregarIngrediente">
-                                <i class="bi bi-plus-lg me-1"></i>
-                                Agregar
-                            </button>
+                            @if (recetaModelo.Ingredientes.Count > 0)
+                            {
+                                <button type="button"
+                                        class="btn btn-crear btn-sm"
+                                        @onclick="AgregarIngrediente">
+                                    <i class="bi bi-plus-lg me-1"></i>
+                                    Agregar
+                                </button>
+                            }
                         </div>
                     </div>
 
@@ -326,7 +335,7 @@
                                 <div class="ingrediente-nombre">
                                     <label class="form-label">Ingrediente</label>
 
-                                    <InputText class="form-input"
+                                    <InputText class="@($"form-input {(mostrarErrorIngrediente && !IngredienteCompleto(ingrediente) ? "input-incompleto" : "")}")"
                                                @bind-Value="ingrediente.Nombre"
                                                placeholder="Ej. Harina 000" />
                                 </div>
@@ -368,6 +377,14 @@
                         }
                     }
                 </section>
+
+                @* NUEVO: aviso de ingrediente incompleto (se oculta solo al completarlo) *@
+                @if (mostrarErrorIngrediente && !recetaModelo.Ingredientes.All(IngredienteCompleto))
+                {
+                    <div class="alert-error-loza mb-2">
+                        Complete el ingrediente actual antes de agregar uno nuevo.
+                    </div>
+                }
 
                 @if (!string.IsNullOrEmpty(errorMessage))
                 {
@@ -446,6 +463,15 @@
     private string? errorMessage;
     private bool mostrarConfirmarCancelar = false;
 
+    // NUEVO
+    private bool mostrarErrorIngrediente = false;
+
+    // NUEVO
+    private bool IngredienteCompleto(IngredienteFormViewModel i) =>
+        !string.IsNullOrWhiteSpace(i.Nombre)
+        && i.Cantidad > 0
+        && !string.IsNullOrWhiteSpace(i.Unidad);
+
     private bool TieneDatos =>
         recetaModelo.IdProducto > 0 ||
         recetaModelo.CantidadBase != 1 ||
@@ -494,8 +520,20 @@
         }
     }
 
+    // MODIFICADO
     private void AgregarIngrediente()
     {
+        var ultimo = recetaModelo.Ingredientes.LastOrDefault();
+
+        // Si el último ingrediente está incompleto, no deja agregar otro
+        if (ultimo != null && !IngredienteCompleto(ultimo))
+        {
+            mostrarErrorIngrediente = true;
+            return;
+        }
+
+        mostrarErrorIngrediente = false;
+
         var unidadPorDefecto = recetaModelo.UnidadBase switch
         {
             "Kilogramos" => "Gramos",
@@ -510,9 +548,11 @@
         });
     }
 
+    // MODIFICADO
     private void EliminarIngrediente(IngredienteFormViewModel ingrediente)
     {
         recetaModelo.Ingredientes.Remove(ingrediente);
+        mostrarErrorIngrediente = false;
     }
 
     private async Task GuardarReceta()

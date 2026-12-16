@@ -13,7 +13,7 @@ namespace PracticaReglasDeNegocio.DTOs.ClienteDTOs
         public string Dni { get; set; }
         public string Direccion { get; set; }
         public string Telefono { get; set; }
-        public string Correo { get; set; }
+        public string? Correo { get; set; }
     }
 }
 //DTO que se usa para la transferencia de datos cuando se va a crear un nuevo cliente

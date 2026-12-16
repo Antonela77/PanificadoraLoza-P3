@@ -100,10 +100,12 @@ namespace PracticaCasosDeUso.CasosDeUso.ClienteCasosDeUso
                    .MaxLength(15)
                    .SoloNumeros();
 
-                Validador.Contra(clienteDTO.Correo, "Correo")
-                    .NotNullOrEmpty()
-                    .InvalidEmail()
-                    .MaxLength(100);
+                if (!string.IsNullOrWhiteSpace(clienteDTO.Correo))
+                {
+                    Validador.Contra(clienteDTO.Correo, "Correo")
+                        .InvalidEmail()
+                        .MaxLength(100);
+                }
 
 
 

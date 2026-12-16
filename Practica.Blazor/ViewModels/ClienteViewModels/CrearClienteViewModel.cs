@@ -25,10 +25,10 @@ namespace Practica.Blazor.ViewModels.ClienteViewModels
 
 
 
-            [Required(ErrorMessage = "La dirección es obligatoria.")]
+            
             [MinLength(5, ErrorMessage = "Debe tener al menos 5 caracteres.")]
             [MaxLength(80, ErrorMessage = "Debe tener como máximo 80 caracteres.")]
-            public string Direccion { get; set; }
+            public string? Direccion { get; set; }
 
 
 
@@ -42,7 +42,7 @@ namespace Practica.Blazor.ViewModels.ClienteViewModels
         [RegularExpression(@"^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9\-]+(\.[a-zA-Z0-9\-]+)*\.[a-zA-Z]{2,}$",
          ErrorMessage = "El correo debe tener un formato válido")]
         [MaxLength(100, ErrorMessage = "El correo no puede tener más de 100 caracteres.")]
-        public string Correo { get; set; }
+        public string? Correo { get; set; }
 
             
 

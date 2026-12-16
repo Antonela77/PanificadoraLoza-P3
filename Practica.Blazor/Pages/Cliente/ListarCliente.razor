@@ -307,7 +307,7 @@
 @if (mostrarConfirmarRegistro)
 {
     <EscapeKey OnEscape="CancelarRegistro" />
-    <div class="modal-loza-overlay" style="z-index: 2000;">
+    <div class="modal-loza-overlay" style="z-index: 3000;">
         <div class="modal-loza" style="max-width:420px;" @onclick:stopPropagation="true">
 
             <div class="modal-loza-header">
@@ -875,7 +875,7 @@
                 Dni = nuevoCliente.Dni,
                 Direccion = nuevoCliente.Direccion.ToUpperInvariant(),
                 Telefono = nuevoCliente.Telefono,
-                Correo = nuevoCliente.Correo
+                Correo = string.IsNullOrWhiteSpace(nuevoCliente.Correo) ? null : nuevoCliente.Correo
             };
 
             var idEliminado = await ClienteService.CrearAsync(dtoCrear);
@@ -898,9 +898,9 @@
         }
         catch (Exception ex)
         {
-            messageStoreCrear.Add(editContextCrear.Field(nameof(nuevoCliente.Dni)), ex.Message);
-            editContextCrear.NotifyValidationStateChanged();
+            errorModalCrear = ex.Message;
         }
+        //toma el mensaje de error que lanzó CrearAsync y lo guarda en la variable errorModalCrear//
     }
 
     // ========================
@@ -1000,7 +1000,7 @@
             modeloEditar.Dni = cliente.Dni;
             modeloEditar.Direccion = cliente.Direccion;
             modeloEditar.Telefono = cliente.Telefono;
-            modeloEditar.Correo = cliente.Correo;
+            modeloEditar.Correo = string.IsNullOrWhiteSpace(cliente.Correo) ? null : cliente.Correo;
 
             // guarda cómo estaba el cliente al abrir, para saber si hubo cambios
             datosOriginalesEditar = DatosActualesEditar;
