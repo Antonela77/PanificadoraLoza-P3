@@ -4,6 +4,7 @@
 @using Practica.Blazor.ViewModels.RecetaViewModels
 @using Practica.Blazor.ViewModels.TipoProductoViewModels
 @using PracticaReglasDeNegocio.DTOs.RecetaDTOs
+@using Practica.Blazor.Components
 @inject IRecetaService RecetaService
 @inject ITipoProductoService TipoProductoService
 @inject NavigationManager NavManager
@@ -216,23 +217,22 @@
                         </div>
                     </div>
 
+
                     <div class="mb-3">
                         <label class="form-label">Producto</label>
 
-                        <InputSelect class="form-input"
-                                     @bind-Value="recetaModelo.IdProducto">
-                            <option value="0">Seleccione un producto</option>
-
-                            @foreach (var producto in productosDisponibles)
-                            {
-                                <option value="@producto.IdTipoProducto">
-                                    @producto.TipoProducto
-                                </option>
-                            }
-                        </InputSelect>
+                        <SelectorBuscable TItem="TipoProductoRespuestaViewModel"
+                                          Items="productosDisponibles"
+                                          ValueSelector="p => p.IdTipoProducto"
+                                          TextSelector="p => p.TipoProducto"
+                                          Value="@recetaModelo.IdProducto"
+                                          ValueChanged="CambiarProducto"
+                                          Placeholder="Escribí para buscar un producto"
+                                          AbrirAlEnfocar="false" />
 
                         <ValidationMessage For="@(() => recetaModelo.IdProducto)" />
                     </div>
+
 
                     <div class="receta-cantidad-unidad">
                         <div>
@@ -463,10 +463,9 @@
     private string? errorMessage;
     private bool mostrarConfirmarCancelar = false;
 
-    // NUEVO
     private bool mostrarErrorIngrediente = false;
-
-    // NUEVO
+    private int productoSelectorKey = 0;
+    
     private bool IngredienteCompleto(IngredienteFormViewModel i) =>
         !string.IsNullOrWhiteSpace(i.Nombre)
         && i.Cantidad > 0
@@ -520,7 +519,7 @@
         }
     }
 
-    // MODIFICADO
+ 
     private void AgregarIngrediente()
     {
         var ultimo = recetaModelo.Ingredientes.LastOrDefault();
@@ -548,7 +547,7 @@
         });
     }
 
-    // MODIFICADO
+    
     private void EliminarIngrediente(IngredienteFormViewModel ingrediente)
     {
         recetaModelo.Ingredientes.Remove(ingrediente);
@@ -599,4 +598,16 @@
             errorMessage = ex.Message;
         }
     }
+
+    private Task CambiarProducto(int idProducto)
+    {
+        recetaModelo.IdProducto = idProducto;
+
+        editContext.NotifyFieldChanged(
+            FieldIdentifier.Create(() => recetaModelo.IdProducto)
+        );
+
+        return Task.CompletedTask;
+    }
+
 }
